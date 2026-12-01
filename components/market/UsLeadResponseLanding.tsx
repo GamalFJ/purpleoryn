@@ -25,6 +25,7 @@ import {
   X,
   ArrowSquareOut,
   Info,
+  List,
 } from '@phosphor-icons/react';
 import { buttonClass } from '@/components/ui/button';
 import { IconTile } from '@/components/ui/IconTile';
@@ -40,6 +41,7 @@ interface UsLeadResponseLandingProps {
 export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
   // Demo Booking Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [selectedPackage, setSelectedPackage] = useState<'starter' | 'premium'>('premium');
   const [tradeSelection, setTradeSelection] = useState<'HVAC' | 'Plumbing' | 'Other'>('HVAC');
 
@@ -85,8 +87,21 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
     };
   }, [isModalOpen]);
 
+  // Close mobile nav on Escape key
+  useEffect(() => {
+    if (!isMobileNavOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsMobileNavOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMobileNavOpen]);
+
   const openDemoModal = (pkg: 'starter' | 'premium' = 'premium') => {
     triggerHaptic(12);
+    setIsMobileNavOpen(false);
     setSelectedPackage(pkg);
     setSubmitResult(null);
     setFieldErrors({});
@@ -130,53 +145,53 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
     <div className="min-h-screen bg-paper text-body selection:bg-accent selection:text-accent-ink">
       {/* ─── Sticky Header ───────────────────────────────────────────── */}
       <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
-          <Link href="/us" className="flex shrink-0 items-center gap-2.5">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
+          <Link href="/us" className="flex min-w-0 shrink items-center gap-2 sm:gap-2.5">
             <Image
               src="/media/logo.webp"
               alt="Purple Oryn Logo"
               width={34}
               height={34}
-              className="h-8 w-8 sm:h-8.5 sm:w-8.5 rounded-full"
+              className="h-8 w-8 shrink-0 rounded-full sm:h-8.5 sm:w-8.5"
               priority
             />
-            <div className="flex items-center gap-2">
-              <span className="font-display text-[17px] font-semibold tracking-tight text-ink">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="truncate font-display text-[15px] font-semibold tracking-tight text-ink sm:text-[17px]">
                 Purple Oryn
               </span>
-              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-mono font-medium text-accent">
+              <span className="hidden whitespace-nowrap rounded-full bg-accent-soft px-2 py-0.5 font-mono text-[11px] font-medium text-accent sm:inline-flex">
                 U.S. Home Services
               </span>
             </div>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-muted">
-            <a href="#challenges" className="hover:text-ink transition-colors">
+          <nav aria-label="Primary" className="hidden xl:flex items-center gap-4 2xl:gap-6 text-sm font-medium text-muted">
+            <a href="#challenges" className="whitespace-nowrap hover:text-ink transition-colors">
               Challenges
             </a>
-            <a href="#how-it-works" className="hover:text-ink transition-colors">
+            <a href="#how-it-works" className="whitespace-nowrap hover:text-ink transition-colors">
               How It Works
             </a>
-            <a href="#workflow-demo" className="hover:text-ink transition-colors">
+            <a href="#workflow-demo" className="whitespace-nowrap hover:text-ink transition-colors">
               Workflow Demo
             </a>
-            <a href="#pricing" className="hover:text-ink transition-colors">
+            <a href="#pricing" className="whitespace-nowrap hover:text-ink transition-colors">
               Packages &amp; Pricing
             </a>
-            <a href="#implementation" className="hover:text-ink transition-colors">
+            <a href="#implementation" className="whitespace-nowrap hover:text-ink transition-colors">
               Implementation
             </a>
-            <a href="#faq" className="hover:text-ink transition-colors">
+            <a href="#faq" className="whitespace-nowrap hover:text-ink transition-colors">
               FAQ
             </a>
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <a
               href="https://demo.us.purpleoryn.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:border-accent/40 hover:text-ink transition-colors"
+              className="hidden md:inline-flex whitespace-nowrap items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:border-accent/40 hover:text-ink transition-colors"
             >
               <span>See Live Demo</span>
               <ArrowSquareOut size={13} weight="bold" />
@@ -184,13 +199,74 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
             <button
               type="button"
               onClick={() => openDemoModal('premium')}
-              className={buttonClass('primary', 'sm', 'px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm')}
+              className={buttonClass('primary', 'sm', 'h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm shrink-0')}
             >
               <CalendarCheck size={16} weight="bold" />
               <span>Book Demo</span>
             </button>
+            <button
+              type="button"
+              onClick={() => setIsMobileNavOpen((v) => !v)}
+              aria-expanded={isMobileNavOpen}
+              aria-controls="us-mobile-nav"
+              aria-label={isMobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="xl:hidden -mr-1 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-accent-soft transition-colors touch-manipulation"
+            >
+              {isMobileNavOpen ? <X size={20} weight="bold" /> : <List size={20} weight="bold" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile / Tablet Navigation Drawer */}
+        {isMobileNavOpen && (
+          <div
+            id="us-mobile-nav"
+            className="xl:hidden border-t border-line bg-paper/98 px-4 pb-5 pt-2 shadow-[0_24px_40px_-24px_rgb(28_16_48/0.35)] backdrop-blur-md max-h-[calc(100dvh-4rem)] overflow-y-auto"
+          >
+            <nav aria-label="Mobile navigation">
+              <ul className="divide-y divide-line">
+                {[
+                  { href: '#challenges', label: 'Challenges' },
+                  { href: '#how-it-works', label: 'How It Works' },
+                  { href: '#workflow-demo', label: 'Workflow Demo' },
+                  { href: '#pricing', label: 'Packages & Pricing' },
+                  { href: '#implementation', label: 'Implementation' },
+                  { href: '#faq', label: 'FAQ' },
+                ].map((item) => (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      onClick={() => setIsMobileNavOpen(false)}
+                      className="flex h-12 items-center text-base font-medium text-ink hover:text-accent transition-colors"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <div className="mt-4 flex flex-col sm:flex-row gap-2.5">
+              <a
+                href="https://demo.us.purpleoryn.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setIsMobileNavOpen(false)}
+                className={buttonClass('secondary', 'md', 'w-full justify-center')}
+              >
+                <span>See Live Demo</span>
+                <ArrowSquareOut size={15} weight="bold" />
+              </a>
+              <button
+                type="button"
+                onClick={() => openDemoModal('premium')}
+                className={buttonClass('primary', 'md', 'w-full justify-center')}
+              >
+                <CalendarCheck size={16} weight="bold" />
+                <span>Book a Free Demo</span>
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* ─── Hero Section ────────────────────────────────────────────── */}
@@ -205,8 +281,8 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
           <div className="animate-drift absolute bottom-[-8rem] left-[35%] h-[20rem] w-[20rem] rounded-full bg-warm/15 blur-3xl [--drift-x:40px] [--drift-y:-20px] [animation-duration:22s]" />
         </div>
 
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-10 sm:px-6 md:grid-cols-[1.3fr_0.7fr] md:gap-12 md:pt-16">
-          <div className="pb-4 md:pb-12">
+        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-10 sm:px-6 lg:grid-cols-[1.25fr_0.75fr] lg:gap-12 md:pt-16">
+          <div className="min-w-0 pb-4 lg:pb-12">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/20 bg-accent-soft px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent">
                 <Sparkle size={14} weight="fill" />
@@ -217,7 +293,7 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
               </span>
             </div>
 
-            <h1 className="text-gradient-brand mt-4 text-[2.1rem] xs:text-[2.6rem] font-semibold leading-[1.08] sm:text-[3.1rem] lg:text-[3.5rem] break-words">
+            <h1 className="text-gradient-brand mt-4 text-[2rem] min-[420px]:text-[2.45rem] font-semibold leading-[1.08] sm:text-[3.1rem] lg:text-[3.5rem] break-words">
               {"Your Next Customer Shouldn't Have to Wait."}
             </h1>
 
@@ -245,9 +321,9 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
               <button
                 type="button"
                 onClick={() => openDemoModal('premium')}
-                className={buttonClass('primary', 'lg', 'w-full sm:w-auto')}
+                className={buttonClass('primary', 'lg', 'w-full sm:w-auto px-5 sm:px-7 whitespace-normal text-center')}
               >
-                <CalendarCheck size={18} weight="bold" />
+                <CalendarCheck size={18} weight="bold" className="shrink-0" />
                 <span>Book a Free 15-Minute Demo</span>
               </button>
 
@@ -255,10 +331,10 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
                 href="https://demo.us.purpleoryn.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={buttonClass('secondary', 'lg', 'w-full sm:w-auto')}
+                className={buttonClass('secondary', 'lg', 'w-full sm:w-auto px-5 sm:px-7 whitespace-normal text-center')}
               >
                 <span>See the Live Demonstration</span>
-                <ArrowSquareOut size={16} weight="bold" />
+                <ArrowSquareOut size={16} weight="bold" className="shrink-0" />
               </a>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
@@ -270,7 +346,7 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
           </div>
 
           {/* Hero Visual Workflow Card */}
-          <div className="relative mx-auto w-full max-w-sm overflow-hidden rounded-[24px] sm:rounded-[28px] border border-line bg-surface p-5 sm:p-6 shadow-[0_24px_50px_-20px_rgb(28_16_48/0.2)] md:max-w-none">
+          <div className="relative mx-auto w-full min-w-0 max-w-md overflow-hidden rounded-[24px] sm:rounded-[28px] border border-line bg-surface p-5 sm:p-6 shadow-[0_24px_50px_-20px_rgb(28_16_48/0.2)] lg:max-w-none">
             <div className="flex items-center gap-3.5 border-b border-line pb-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
                 <RocketLaunch size={26} weight="duotone" />
@@ -329,7 +405,7 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
             <WarningCircle size={16} weight="bold" />
             Common Operational Headaches
           </span>
-          <h2 className="mt-2 text-2xl xs:text-3xl font-semibold leading-tight sm:text-4xl text-ink break-words">
+          <h2 className="mt-2 text-2xl min-[420px]:text-3xl font-semibold leading-tight sm:text-4xl text-ink break-words">
             {"What Happens Between a Customer's Call and Your Callback?"}
           </h2>
           <p className="mt-3 sm:mt-4 text-base sm:text-lg leading-relaxed text-body">
@@ -408,7 +484,7 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
           <span className="text-xs font-semibold uppercase tracking-wider text-accent">
             The Solution
           </span>
-          <h2 className="mt-2 text-2xl xs:text-3xl font-semibold leading-tight sm:text-4xl text-ink break-words">
+          <h2 className="mt-2 text-2xl min-[420px]:text-3xl font-semibold leading-tight sm:text-4xl text-ink break-words">
             A Practical Four-Step Response Workflow
           </h2>
           <p className="mt-3 sm:mt-4 text-base sm:text-lg leading-relaxed text-body">
@@ -416,7 +492,7 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
           </p>
         </div>
 
-        <ol className="mt-12 grid gap-6 md:grid-cols-4 md:items-stretch">
+        <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4 md:items-stretch">
           {/* Step 1 */}
           <li className="relative flex flex-col rounded-[var(--radius-panel)] border border-line bg-surface p-6 shadow-xs">
             <span className="tabular flex h-7 w-7 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
@@ -489,7 +565,7 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
           <span className="text-xs font-semibold uppercase tracking-wider text-teal-ink">
             Interactive Walkthrough
           </span>
-          <h2 className="mt-2 text-2xl xs:text-3xl font-semibold leading-tight sm:text-4xl text-ink break-words">
+          <h2 className="mt-2 text-2xl min-[420px]:text-3xl font-semibold leading-tight sm:text-4xl text-ink break-words">
             See the Lead Response Workflow in Action
           </h2>
           <p className="mt-3 sm:mt-4 text-base sm:text-lg leading-relaxed text-body">
@@ -516,15 +592,15 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
             href="https://demo.us.purpleoryn.com/"
             target="_blank"
             rel="noopener noreferrer"
-            className={buttonClass('primary', 'lg', 'shrink-0 gap-2 shadow-sm font-semibold')}
+            className={buttonClass('primary', 'lg', 'w-full sm:w-auto shrink-0 gap-2 px-5 sm:px-7 whitespace-normal text-center shadow-sm font-semibold')}
           >
             <span>See the Live Demonstration</span>
-            <ArrowSquareOut size={16} weight="bold" />
+            <ArrowSquareOut size={16} weight="bold" className="shrink-0" />
           </a>
         </div>
 
         {/* Trade Switcher Tabs */}
-        <div className="mt-8 flex items-center gap-2">
+        <div className="mt-8 flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setActiveWorkflowTab('hvac')}
@@ -556,17 +632,17 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
         {/* Interactive Mock Container */}
         <div className="mt-6 grid gap-8 lg:grid-cols-[1.1fr_0.9fr] items-start">
           {/* Customer Facing Assistant Simulation */}
-          <div className="overflow-hidden rounded-[24px] border border-line bg-surface shadow-md">
-            <div className="border-b border-line bg-paper/80 px-4 py-3 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-3 w-3 rounded-full bg-success"></span>
+          <div className="min-w-0 overflow-hidden rounded-[24px] border border-line bg-surface shadow-md">
+            <div className="border-b border-line bg-paper/80 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-3 w-3 shrink-0 rounded-full bg-success"></span>
                 <span className="text-xs font-semibold text-ink">
                   {activeWorkflowTab === 'hvac'
                     ? 'Apex Heating & Air Assistant (Website / Inbound Voice)'
                     : 'BlueLine Plumbing Assistant (Website / Inbound Voice)'}
                 </span>
               </div>
-              <span className="rounded bg-accent-soft px-2 py-0.5 text-[10px] font-mono text-accent">
+              <span className="shrink-0 rounded bg-accent-soft px-2 py-0.5 text-[10px] font-mono text-accent">
                 Active Simulation
               </span>
             </div>
@@ -629,14 +705,14 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
           </div>
 
           {/* Business Owner / Dispatcher Notification View */}
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
             <div className="rounded-[24px] border border-line bg-surface p-5 sm:p-6 shadow-md">
-              <div className="flex items-center justify-between border-b border-line pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-ink">
-                  <CheckSquare size={16} weight="bold" />
+                  <CheckSquare size={16} className="shrink-0" weight="bold" />
                   <span>Dispatcher &amp; Technician Mobile Alert</span>
                 </div>
-                <span className="rounded-full bg-teal-soft px-2 py-0.5 text-[11px] font-mono font-semibold text-teal-ink">
+                <span className="shrink-0 rounded-full bg-teal-soft px-2 py-0.5 text-[11px] font-mono font-semibold text-teal-ink">
                   Delivered in 12s
                 </span>
               </div>
@@ -683,17 +759,17 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
                   href="https://demo.us.purpleoryn.com/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={buttonClass('secondary', 'md', 'w-full justify-center')}
+                  className={buttonClass('secondary', 'md', 'w-full justify-center whitespace-normal text-center')}
                 >
                   <span>See the Live Demonstration</span>
-                  <ArrowSquareOut size={15} weight="bold" />
+                  <ArrowSquareOut size={15} className="shrink-0" weight="bold" />
                 </a>
                 <button
                   type="button"
                   onClick={() => openDemoModal('premium')}
-                  className={buttonClass('primary', 'md', 'w-full justify-center')}
+                  className={buttonClass('primary', 'md', 'w-full justify-center whitespace-normal text-center')}
                 >
-                  <CalendarCheck size={16} weight="bold" />
+                  <CalendarCheck size={16} className="shrink-0" weight="bold" />
                   <span>Request Custom Demo</span>
                 </button>
               </div>
@@ -715,7 +791,7 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
           <span className="text-xs font-semibold uppercase tracking-wider text-warm-ink">
             Packages &amp; Pricing
           </span>
-          <h2 className="mt-2 text-2xl xs:text-3xl font-semibold leading-tight sm:text-4xl text-ink break-words">
+          <h2 className="mt-2 text-2xl min-[420px]:text-3xl font-semibold leading-tight sm:text-4xl text-ink break-words">
             Transparent Pricing for Home-Service Contractors
           </h2>
           <p className="mt-3 sm:mt-4 text-base sm:text-lg leading-relaxed text-body">
@@ -725,9 +801,9 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
 
         <div className="mt-12 grid gap-8 md:grid-cols-2 items-stretch">
           {/* STARTER PACKAGE */}
-          <div className="flex">
+          <div className="flex min-w-0">
             <article className="group relative flex w-full flex-col overflow-hidden rounded-[var(--radius-panel)] border border-line bg-surface p-6 sm:p-8 shadow-xs hover:border-accent/40 transition-all">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-teal/20 bg-teal-soft px-3 py-1 text-xs font-semibold uppercase text-teal-ink">
                   <Sparkle size={14} weight="fill" />
                   Starter
@@ -818,14 +894,14 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
           </div>
 
           {/* PREMIUM PACKAGE (FEATURED) */}
-          <div className="flex">
+          <div className="flex min-w-0">
             <article className="group relative flex w-full flex-col overflow-hidden rounded-[var(--radius-panel)] border-2 border-accent bg-surface p-6 sm:p-8 shadow-[0_28px_56px_-30px_rgb(109_47_216/0.4)]">
               {/* Highlight ribbon */}
               <span
                 aria-hidden="true"
                 className="absolute inset-x-0 top-0 h-1.5 bg-gradient-action"
               />
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-semibold uppercase text-accent-ink">
                   <RocketLaunch size={14} weight="fill" />
                   Premium • Recommended
@@ -931,7 +1007,7 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
           <span className="text-xs font-semibold uppercase tracking-wider text-accent">
             Process
           </span>
-          <h2 className="mt-2 text-2xl xs:text-3xl font-semibold leading-tight sm:text-4xl text-ink break-words">
+          <h2 className="mt-2 text-2xl min-[420px]:text-3xl font-semibold leading-tight sm:text-4xl text-ink break-words">
             How Implementation Works
           </h2>
           <p className="mt-3 sm:mt-4 text-base sm:text-lg leading-relaxed text-body">
@@ -1023,7 +1099,7 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
           <span className="text-xs font-semibold uppercase tracking-wider text-accent">
             FAQ
           </span>
-          <h2 className="mt-2 text-2xl xs:text-3xl font-semibold sm:text-4xl text-ink break-words">
+          <h2 className="mt-2 text-2xl min-[420px]:text-3xl font-semibold sm:text-4xl text-ink break-words">
             Frequently Asked Questions
           </h2>
           <p className="mt-3 text-base sm:text-lg text-body">
@@ -1065,20 +1141,20 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
               <Sparkle size={14} weight="fill" />
               Get Started
             </span>
-            <h2 className="mt-4 font-display text-2xl xs:text-3xl sm:text-4xl font-semibold text-plum-ink leading-tight break-words">
+            <h2 className="mt-4 font-display text-2xl min-[420px]:text-3xl sm:text-4xl font-semibold text-plum-ink leading-tight break-words">
               See What a Faster Lead Response Process Looks Like for Your Business.
             </h2>
             <p className="mt-4 text-base sm:text-lg leading-relaxed text-plum-muted">
               Book a free 15-minute demo to see how Purple Oryn captures, qualifies, and routes customer inquiries for your trade.
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <button
                 type="button"
                 onClick={() => openDemoModal('premium')}
-                className={buttonClass('onPlum', 'lg', 'w-full sm:w-auto')}
+                className={buttonClass('onPlum', 'lg', 'w-full sm:w-auto px-5 sm:px-7 whitespace-normal text-center')}
               >
-                <CalendarCheck size={18} weight="bold" />
+                <CalendarCheck size={18} className="shrink-0" weight="bold" />
                 <span>Book Your Free 15-Minute Demo</span>
               </button>
 
@@ -1086,10 +1162,10 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
                 href="https://demo.us.purpleoryn.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={buttonClass('onPlumSecondary', 'lg', 'w-full sm:w-auto')}
+                className={buttonClass('onPlumSecondary', 'lg', 'w-full sm:w-auto px-5 sm:px-7 whitespace-normal text-center')}
               >
                 <span>See the Live Demonstration</span>
-                <ArrowSquareOut size={16} weight="bold" />
+                <ArrowSquareOut size={16} className="shrink-0" weight="bold" />
               </a>
 
               <a
@@ -1427,7 +1503,7 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px] text-muted pt-2 border-t border-line/60">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted pt-2 border-t border-line/60">
                       <a
                         href="https://demo.us.purpleoryn.com/"
                         target="_blank"
