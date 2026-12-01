@@ -6,7 +6,7 @@ import { TIER_THEME } from "@/components/tiers/theme";
 import { IconTile } from "@/components/ui/IconTile";
 import { ADDONS_ANCHOR, type Addon } from "@/lib/addons";
 import { cn } from "@/lib/cn";
-import type { Tier } from "@/lib/tiers";
+import { TIER_CLARITY, type Tier } from "@/lib/tiers";
 import { TONE } from "@/lib/tone";
 import { StairStep } from "./StairStep";
 
@@ -19,16 +19,17 @@ export function TierStairs({ tiers, addons }: { tiers: Tier[]; addons: Addon[] }
     <section aria-labelledby="planes-titulo" className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 md:pt-32">
       <div className="max-w-2xl">
         <h2 id="planes-titulo" className="text-2xl xs:text-3xl font-semibold leading-tight sm:text-4xl break-words">
-          Tres planes para su negocio
+          Tres planes de Oryn Presence según la etapa de su negocio
         </h2>
         <p className="mt-4 text-base sm:text-lg leading-relaxed text-body">
-          Cada plan amplía el alcance de su presencia digital y automatización. Agende una asesoría para evaluar si califica para Oryn Presence.
+          Si necesita página web, presencia en Google y atención automática para sus clientes, elija el nivel que mejor se adapte a su negocio.
         </p>
       </div>
 
       <ol className="mt-10 sm:mt-12 grid gap-4 md:grid-cols-3 md:items-end">
         {tiers.map((tier, i) => {
           const theme = TIER_THEME[tier.slug];
+          const clarity = TIER_CLARITY[tier.slug];
           return (
             <li key={tier.slug}>
               <StairStep index={i}>
@@ -46,10 +47,11 @@ export function TierStairs({ tiers, addons }: { tiers: Tier[]; addons: Addon[] }
                     {tier.recommended && <RecommendedBadge />}
                   </div>
                   <h3 className={cn("mt-4 text-2xl font-semibold", TONE[theme.tone].text)}>{tier.name}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-body">{tier.tagline}</p>
+                  <p className="mt-2 text-sm font-medium leading-snug text-ink">{clarity?.forWho ?? tier.tagline}</p>
+                  {clarity?.summary && <p className="mt-2 text-[14px] leading-relaxed text-muted">{clarity.summary}</p>}
 
-                  <ul className="mt-6 space-y-2.5 text-[15px]">
-                    {tier.highlights.map((h) => (
+                  <ul className="mt-5 space-y-2.5 text-[15px]">
+                    {(clarity?.highlights ?? tier.highlights).map((h) => (
                       <li key={h} className="flex gap-2.5">
                         <CheckCircle size={20} weight="duotone" className={cn("mt-px shrink-0", TONE[theme.tone].text)} aria-hidden="true" />
                         <span>{h}</span>

@@ -2,8 +2,10 @@ import { DownloadLink } from "@/components/documents/DownloadLink";
 import { ClosingCta } from "@/components/layout/ClosingCta";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { OrynRespondeShowcase } from "@/components/oryn-responde/OrynRespondeShowcase";
 import { JsonLd, offerCatalogSchema } from "@/components/seo/JsonLd";
 import { AddonSection } from "@/components/servicios/AddonSection";
+import { HowItWorksSummary } from "@/components/servicios/HowItWorksSummary";
 import { OfferBlock } from "@/components/servicios/OfferBlock";
 import { LeadForm } from "@/components/servicios/LeadForm";
 import { PlanSelectionProvider } from "@/components/servicios/PlanSelection";
@@ -34,7 +36,11 @@ export default async function ServiciosPage() {
           <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 md:pt-16">
             <h1 className="text-gradient-brand pb-[0.1em] text-[2.35rem] font-semibold leading-[1.06] sm:text-5xl">Planes y alcance</h1>
             <p className="mt-4 max-w-[58ch] text-lg leading-relaxed text-body">
-              Cada plan amplía el alcance de su presencia digital y automatización. Agende una asesoría de 20 minutos para evaluar si su negocio califica para Oryn Presence.
+              Compare nuestros planes de Oryn Presence en lenguaje claro. Si ya tiene sitio web o redes activas y solo necesita mejorar la atención a sus mensajes, también puede ver{" "}
+              <a href="#oryn-responde" className="font-semibold text-accent underline-offset-4 hover:underline">
+                Oryn Responde
+              </a>{" "}
+              más abajo.
             </p>
             <p className="mt-3 text-[15px] text-muted">
               ¿Desea todo el detalle del sistema antes de agendar?{" "}
@@ -49,6 +55,8 @@ export default async function ServiciosPage() {
             </p>
           </div>
           <TierComparison tiers={tiers} />
+          <HowItWorksSummary />
+          <OrynRespondeShowcase marketId={marketId} locationPrefix="servicios_oryn_responde" />
           <AddonSection addons={addons} marketId={marketId} />
           <OfferBlock />
           <LeadForm tiers={tiers} addons={addons} marketId={marketId} />

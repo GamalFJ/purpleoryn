@@ -9,6 +9,7 @@ import { TierStairs } from "@/components/home/TierStairs";
 import { ClosingCta } from "@/components/layout/ClosingCta";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { OrynRespondeShowcase } from "@/components/oryn-responde/OrynRespondeShowcase";
 import { ProcesoTeaser } from "@/components/proceso/ProcesoTeaser";
 import { getAddons, getPortfolio, getSiteSettings, getTiers } from "@/lib/content";
 import { getCurrentMarket } from "@/lib/market";
@@ -54,6 +55,7 @@ export default async function HomePage() {
         <Solution />
         <ProcesoTeaser />
         <TierStairs tiers={tiers} addons={addons} />
+        <OrynRespondeShowcase marketId={currentMarket.market?.id ?? "do"} compact locationPrefix="home_oryn_responde" />
         <Stats />
         <PortfolioPreview items={portfolio} />
         <About settings={settings} marketId={currentMarket.market?.id ?? "do"} />

@@ -6,7 +6,7 @@ import { ROW_THEME, TIER_THEME } from "@/components/tiers/theme";
 import { IconTile } from "@/components/ui/IconTile";
 import { RecommendedBadge } from "@/components/tiers/RecommendedBadge";
 import { cn } from "@/lib/cn";
-import { TIER_ROWS, type Tier } from "@/lib/tiers";
+import { TIER_CLARITY, TIER_ROWS, type Tier } from "@/lib/tiers";
 import { TONE } from "@/lib/tone";
 
 export function TierTabs({ tiers }: { tiers: Tier[] }) {
@@ -48,7 +48,7 @@ export function TierTabs({ tiers }: { tiers: Tier[] }) {
             <IconTile icon={TIER_THEME[t.slug].icon} tone={TIER_THEME[t.slug].tone} />
             {t.recommended && <RecommendedBadge />}
           </div>
-          <p className="text-[15px] leading-relaxed text-body">{t.tagline}</p>
+          <p className="text-[15px] leading-relaxed text-body">{TIER_CLARITY[t.slug]?.summary ?? t.tagline}</p>
           <dl className="mt-6 space-y-5">
             {TIER_ROWS.map((row) => (
               <div key={row.label}>

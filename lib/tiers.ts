@@ -26,27 +26,108 @@ export interface Tier {
   recommended: boolean;
 }
 
+export interface TierClarity {
+  forWho: string;
+  summary: string;
+  highlights: string[];
+  ctaLabel: string;
+  rows: {
+    website: string;
+    seo: string;
+    gbp: string;
+    analytics: string;
+    aiAgent: string;
+    support: string;
+  };
+}
+
+// Outcome-focused Dominican Spanish copy for each Oryn Presence tier.
+// Preserves all capabilities and pricing while translating technical jargon
+// into clear business benefits.
+export const TIER_CLARITY: Record<TierSlug, TierClarity> = {
+  presencia: {
+    forWho: "Ideal para negocios que quieren empezar a aparecer en Google y atender por WhatsApp sin complicaciones.",
+    summary:
+      "Le damos una página profesional y un asistente que responde dudas básicas, toma los datos del interesado y se lo pasa a su WhatsApp.",
+    highlights: [
+      "Que sus clientes lo encuentren cuando buscan su servicio en Google",
+      "Una página clara con sus servicios, confianza y botón directo a WhatsApp",
+      "Asistente que responde preguntas frecuentes aunque usted esté ocupado",
+      "Cada interesado llega a su WhatsApp con sus datos ya organizados",
+    ],
+    ctaLabel: "Empezar con Presencia",
+    rows: {
+      website: "Página principal enfocada en convertir visitas: presentación clara, servicios, reseñas y botón directo a su WhatsApp.",
+      seo: "Preparación completa para que Google entienda qué vende, dónde trabaja y muestre su negocio correctamente.",
+      gbp: "Configuración completa de su ficha en Google Maps: categorías, horarios, fotos reales y publicaciones iniciales.",
+      analytics: "Medición básica para saber cuántas personas visitan su página y hacen clic para escribirle.",
+      aiAgent: "Responde preguntas frecuentes, hace de 3 a 5 preguntas clave y le envía al cliente por WhatsApp con el resumen listo.",
+      support: "Atención estándar por correo y WhatsApp.",
+    },
+  },
+  conversion: {
+    forWho: "Ideal para negocios con varios servicios que ya reciben consultas y quieren convertir más visitas en clientes.",
+    summary:
+      "Cada servicio tiene su propia página, su ficha en Google se mantiene activa y el asistente da seguimiento automático para que no se enfríe ningún interesado.",
+    highlights: [
+      "Páginas dedicadas para cada servicio, catálogo o solicitud de citas",
+      "Contenido mensual y actividad constante para ganar visibilidad local en Google",
+      "Respuestas asistidas a reseñas y reporte mensual claro de resultados",
+      "Seguimiento automático a las 24 horas si un interesado no completó su consulta",
+    ],
+    ctaLabel: "Elegir Conversión",
+    rows: {
+      website: "Sitio de varias páginas: una página dedicada por cada servicio principal más sección de reservas o catálogo.",
+      seo: "Todo lo de Presencia, más presencia en directorios locales, mejoras para destacar en Google y 1 artículo útil al mes.",
+      gbp: "Todo lo de Presencia, más publicaciones mensuales en Google y ayuda para responder las reseñas de sus clientes.",
+      analytics: "Todo lo de Presencia, más un reporte mensual claro para ver qué está funcionando mejor.",
+      aiAgent: "Todo lo de Presencia, más prioridad según el interés del cliente, seguimiento automático a las 24 horas y vista simple de oportunidades.",
+      support: "Todo lo de Presencia, más una reunión mensual de seguimiento.",
+    },
+  },
+  autoridad: {
+    forWho: "Ideal para negocios en crecimiento que buscan mayor volumen de citas, pedidos organizados y atención prioritaria.",
+    summary:
+      "El nivel más completo: optimizamos su página de forma continua, impulsamos sus reseñas y su asistente agenda citas o toma pedidos directamente.",
+    highlights: [
+      "Asistente completo que agenda citas en su calendario y toma pedidos",
+      "Campaña activa para conseguir más reseñas reales y publicaciones semanales",
+      "Panel ordenado para ver y dar seguimiento a todas sus oportunidades",
+      "Mejoras continuas en su página y revisión estratégica trimestral",
+    ],
+    ctaLabel: "Solicitar Autoridad",
+    rows: {
+      website: "Todo lo de Conversión, más mejoras y pruebas continuas para que cada vez más visitantes se conviertan en clientes.",
+      seo: "Todo lo de Conversión, más seguimiento a su competencia, calendario completo de contenido y prioridad de indexación.",
+      gbp: "Todo lo de Conversión, más publicaciones semanales y campaña para invitar a sus clientes satisfechos a dejar reseñas.",
+      analytics: "Todo lo de Conversión, más recomendaciones prácticas cada mes y llamada estratégica trimestral.",
+      aiAgent: "Asistente completo: agenda citas en Google Calendar, toma pedidos y organiza cada oportunidad en un panel claro.",
+      support: "Llamada estratégica trimestral y canal de atención prioritario.",
+    },
+  },
+};
+
 export function conversationsText(t: Pick<Tier, "conversationsIncluded" | "conversationOverage">): string {
   return `${formatCount(t.conversationsIncluded)} conversaciones incluidas al mes.`;
 }
 
 // Rows of the comparison table (and the agent's plan facts), in order.
 export const TIER_ROWS: { label: string; value: (t: Tier) => string }[] = [
-  { label: "Sitio web", value: (t) => t.website },
-  { label: "SEO", value: (t) => t.seo },
-  { label: "Google Business Profile", value: (t) => t.gbp },
-  { label: "Analítica", value: (t) => t.analytics },
-  { label: "Agente de IA", value: (t) => t.aiAgent },
-  { label: "Conversaciones del agente", value: conversationsText },
-  { label: "Soporte", value: (t) => t.support },
+  { label: "Para quién es", value: (t) => TIER_CLARITY[t.slug]?.forWho ?? t.tagline },
+  { label: "Su página web", value: (t) => TIER_CLARITY[t.slug]?.rows.website ?? t.website },
+  { label: "Visibilidad en Google", value: (t) => TIER_CLARITY[t.slug]?.rows.seo ?? t.seo },
+  { label: "Ficha en Google Maps", value: (t) => TIER_CLARITY[t.slug]?.rows.gbp ?? t.gbp },
+  { label: "Reportes y medición", value: (t) => TIER_CLARITY[t.slug]?.rows.analytics ?? t.analytics },
+  { label: "Asistente de IA", value: (t) => TIER_CLARITY[t.slug]?.rows.aiAgent ?? t.aiAgent },
+  { label: "Conversaciones al mes", value: conversationsText },
+  { label: "Acompañamiento", value: (t) => TIER_CLARITY[t.slug]?.rows.support ?? t.support },
 ];
 
-// Each plan's call to action uses its own words. Autoridad opens the call
-// booking; the other two preselect the plan in the /servicios form.
+// Each plan's call to action.
 export const TIER_CTA: Record<TierSlug, { label: string; action: "form" | "call" }> = {
-  presencia: { label: "Agendar asesoría", action: "form" },
-  conversion: { label: "Agendar asesoría", action: "form" },
-  autoridad: { label: "Agendar asesoría", action: "form" },
+  presencia: { label: TIER_CLARITY.presencia.ctaLabel, action: "form" },
+  conversion: { label: TIER_CLARITY.conversion.ctaLabel, action: "form" },
+  autoridad: { label: TIER_CLARITY.autoridad.ctaLabel, action: "form" },
 };
 
 export function recommendedTier(tiers: Tier[]): Tier {
@@ -59,16 +140,16 @@ export const DEFAULT_TIERS: Tier[] = [
     name: "Presencia",
     oneTime: 15499.99,
     monthly: 4499.99,
-    website: "Sitio de una página enfocado en conversión: portada, servicios, sellos de confianza, testimonios y botón de WhatsApp",
-    seo: "SEO on-page básico: meta etiquetas, datos estructurados (schema), sitemap y velocidad",
-    gbp: "Configuración completa: categorías, horario, fotos y publicaciones iniciales",
-    analytics: "GA4 y Search Console con seguimiento básico de conversiones",
-    aiAgent: "Smart Qualifier: responde preguntas frecuentes, hace de 3 a 5 preguntas de calificación y pasa el cliente a WhatsApp con la información organizada",
+    website: TIER_CLARITY.presencia.rows.website,
+    seo: TIER_CLARITY.presencia.rows.seo,
+    gbp: TIER_CLARITY.presencia.rows.gbp,
+    analytics: TIER_CLARITY.presencia.rows.analytics,
+    aiAgent: TIER_CLARITY.presencia.rows.aiAgent,
     conversationsIncluded: 150,
     conversationOverage: 18,
-    support: "Correo y WhatsApp, atención estándar",
-    tagline: "Para aparecer en Google y empezar a recibir clientes por WhatsApp.",
-    highlights: ["Sitio de una página", "Google Business Profile configurado", "GA4 y Search Console", "Agente que califica y pasa a WhatsApp"],
+    support: TIER_CLARITY.presencia.rows.support,
+    tagline: TIER_CLARITY.presencia.forWho,
+    highlights: TIER_CLARITY.presencia.highlights,
     recommended: false,
   },
   {
@@ -76,16 +157,16 @@ export const DEFAULT_TIERS: Tier[] = [
     name: "Conversión",
     oneTime: 21999.99,
     monthly: 8499.99,
-    website: "Sitio de varias páginas: agrega páginas por servicio y una página de reservas o catálogo",
-    seo: "Todo lo de Presencia, más citaciones locales, datos estructurados para resultados enriquecidos y 1 artículo de blog al mes",
-    gbp: "Todo lo de Presencia, más publicaciones mensuales en Google y respuestas a reseñas asistidas por IA",
-    analytics: "Todo lo de Presencia, más reporte mensual de rendimiento",
-    aiAgent: "Todo lo de Presencia, más puntuación de prospectos, seguimiento automático a las 24 horas y vista simple del pipeline",
+    website: TIER_CLARITY.conversion.rows.website,
+    seo: TIER_CLARITY.conversion.rows.seo,
+    gbp: TIER_CLARITY.conversion.rows.gbp,
+    analytics: TIER_CLARITY.conversion.rows.analytics,
+    aiAgent: TIER_CLARITY.conversion.rows.aiAgent,
     conversationsIncluded: 300,
     conversationOverage: 16,
-    support: "Todo lo de Presencia, más reunión de seguimiento mensual",
-    tagline: "Para convertir más visitas con páginas por servicio y seguimiento automático.",
-    highlights: ["Sitio de varias páginas con reservas o catálogo", "1 artículo de blog al mes", "Reporte mensual de rendimiento", "Seguimiento automático a las 24 horas"],
+    support: TIER_CLARITY.conversion.rows.support,
+    tagline: TIER_CLARITY.conversion.forWho,
+    highlights: TIER_CLARITY.conversion.highlights,
     recommended: true,
   },
   {
@@ -93,16 +174,16 @@ export const DEFAULT_TIERS: Tier[] = [
     name: "Autoridad",
     oneTime: 28999.99,
     monthly: 13499.99,
-    website: "Todo lo de Conversión, más optimización continua de conversión con pruebas A/B",
-    seo: "Todo lo de Conversión, más monitoreo de competidores, calendario de contenido completo e indexación prioritaria",
-    gbp: "Todo lo de Conversión, más campaña para generar reseñas y publicaciones semanales",
-    analytics: "Todo lo de Conversión, más recomendaciones en el reporte mensual y llamada trimestral",
-    aiAgent: "Agente de IA completo: agenda citas en Google Calendar, toma pedidos y panel real de prospectos (CRM ligero)",
+    website: TIER_CLARITY.autoridad.rows.website,
+    seo: TIER_CLARITY.autoridad.rows.seo,
+    gbp: TIER_CLARITY.autoridad.rows.gbp,
+    analytics: TIER_CLARITY.autoridad.rows.analytics,
+    aiAgent: TIER_CLARITY.autoridad.rows.aiAgent,
     conversationsIncluded: 600,
     conversationOverage: 14,
-    support: "Llamada trimestral y canal prioritario",
-    tagline: "Para crecer con contenido constante y un agente que agenda y toma pedidos.",
-    highlights: ["Pruebas A/B continuas", "Campaña de reseñas y publicaciones semanales", "Agente que agenda en Google Calendar", "Panel de prospectos (CRM ligero)"],
+    support: TIER_CLARITY.autoridad.rows.support,
+    tagline: TIER_CLARITY.autoridad.forWho,
+    highlights: TIER_CLARITY.autoridad.highlights,
     recommended: false,
   },
 ];

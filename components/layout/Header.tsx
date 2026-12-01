@@ -3,24 +3,42 @@ import Link from "next/link";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { buttonClass } from "@/components/ui/button";
 import { calUrl } from "@/lib/links";
+import { getSeasonalState } from "@/lib/seasonal";
 import { CTA, NAV_LINKS, SITE } from "@/lib/site";
 import { MobileMenu } from "./MobileMenu";
 
 export function Header() {
+  const seasonal = getSeasonalState("dr");
+
   return (
-    <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/85 backdrop-blur-md">
+    <header
+      className={`sticky top-0 z-40 border-b backdrop-blur-md ${
+        seasonal.isChristmas ? "border-warm-line/50 bg-paper/90" : "border-line/70 bg-paper/85"
+      }`}
+    >
+      {seasonal.isChristmas && (
+        <span
+          aria-hidden="true"
+          className="block h-0.5 w-full bg-linear-to-r from-rose via-warm to-teal"
+        />
+      )}
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label={`${SITE.name}, inicio`}>
-          <Image src="/media/logo.webp" alt="" width={36} height={36} className="h-9 w-9 rounded-full" priority />
+          <Image
+            src={seasonal.logoSrc}
+            alt=""
+            width={40}
+            height={40}
+            className="h-9 w-9 rounded-full object-cover sm:h-10 sm:w-10"
+            priority
+          />
           <span className="hidden font-display text-[17px] font-semibold tracking-tight sm:inline">{SITE.name}</span>
         </Link>
 
-        {/* lg, not md: at 768px this nav (now 4 links) plus the CTA button no
-            longer fit next to the logo without overflowing the viewport.
-            Tablets get the hamburger menu instead; MobileMenu below must
-            switch at the same breakpoint. */}
+        {/* lg, not md: at 768px this nav plus the CTA button no longer fit
+            next to the logo without overflowing the viewport. */}
         <nav aria-label="Principal" className="ml-auto hidden lg:block">
-          <ul className="flex items-center gap-7 text-[15px] text-muted">
+          <ul className="flex items-center gap-5 text-[15px] text-muted xl:gap-7">
             {NAV_LINKS.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="transition-colors hover:text-ink">

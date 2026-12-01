@@ -7,6 +7,8 @@ import { AttributionCapture } from "@/components/analytics/Attribution";
 import { GoogleTagManagerNoScript, GoogleTagManagerScript } from "@/components/analytics/GoogleTagManager";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { JsonLd, businessSchema, websiteSchema } from "@/components/seo/JsonLd";
+import { ChristmasAccents } from "@/components/seasonal/ChristmasAccents";
+import { getSeasonalState } from "@/lib/seasonal";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -56,9 +58,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     reqHeaders.get("x-market-locale") ||
     (market === "dr" ? "es" : market === "us" ? "en" : market === "ht" ? "fr" : "en");
   const htmlLang = locale === "es" ? "es-DO" : locale === "fr" ? "fr" : "en";
+  const seasonal = getSeasonalState(market);
 
   return (
-    <html lang={htmlLang} className={`${bricolage.variable} ${geist.variable}`}>
+    <html
+      lang={htmlLang}
+      data-market={market}
+      data-season={seasonal.season}
+      className={`${bricolage.variable} ${geist.variable}`}
+    >
       <head>
         <GoogleTagManagerScript />
         <noscript>
@@ -74,8 +82,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Saltar al contenido
         </a>
         <MotionProvider>{children}</MotionProvider>
+        {seasonal.isChristmas && market === "dr" && <ChristmasAccents />}
         <AttributionCapture />
-        <ChatLauncher market={market} locale={locale} />
+        <ChatLauncher market={market} locale={locale} orynIconSrc={seasonal.orynIconSrc} isChristmas={seasonal.isChristmas} />
         <JsonLd data={businessSchema()} />
         <JsonLd data={websiteSchema()} />
         <Analytics />

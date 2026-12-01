@@ -276,3 +276,34 @@
     animation: none;
   }
 }
+
+/* ─── Dominican Republic Christmas seasonal accents (auto-reverts Jan 6, 2027) ─ */
+html[data-market="dr"][data-season="christmas"] {
+  --warm: #d4a017;
+  --warm-line: #eab308;
+}
+
+@keyframes christmas-snowfall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(14px, 50vh, 0);
+  }
+  100% {
+    transform: translate3d(-10px, 105vh, 0);
+  }
+}
+
+.christmas-flake {
+  animation-name: christmas-snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snow-layer {
+    display: none;
+  }
+}

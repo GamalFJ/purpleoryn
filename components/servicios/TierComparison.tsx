@@ -4,7 +4,7 @@ import { IconTile } from "@/components/ui/IconTile";
 import { cn } from "@/lib/cn";
 import { TONE } from "@/lib/tone";
 import { RecommendedBadge } from "@/components/tiers/RecommendedBadge";
-import { TIER_ROWS, type Tier } from "@/lib/tiers";
+import { TIER_CLARITY, TIER_ROWS, type Tier } from "@/lib/tiers";
 import { TierTabs } from "./TierTabs";
 
 export function TierComparison({ tiers }: { tiers: Tier[] }) {
@@ -35,7 +35,7 @@ export function TierComparison({ tiers }: { tiers: Tier[] }) {
                     <span className={cn("font-display text-2xl font-semibold", TONE[TIER_THEME[t.slug].tone].text)}>{t.name}</span>
                     {t.recommended && <RecommendedBadge />}
                   </span>
-                  <p className="mt-4 min-h-[3rem] text-[15px] leading-relaxed text-body">{t.tagline}</p>
+                  <p className="mt-4 min-h-[3.5rem] text-[15px] leading-relaxed text-body">{TIER_CLARITY[t.slug]?.summary ?? t.tagline}</p>
                   <TierCta tier={t} location="comparison_table" mode="select" size="sm" className="mt-5 w-full" />
                 </th>
               ))}

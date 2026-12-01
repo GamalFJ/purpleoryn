@@ -1,42 +1,50 @@
-// Every answer is derived from the tier table, the ROI method, the GBP service
-// area or the client payment policy (brand/docs/pcl-politica-cliente.pdf).
-// Nothing about delivery times or plan changes is stated because neither is
-// defined yet.
+// Every answer is derived from the tier table, Oryn Responde spec, the GBP
+// service area or the client payment policy. No unverified guarantees are made.
 import { BONUSES_TEXT, CAP_TEXT, GUARANTEE_TEXT } from "@/lib/offer";
 import { SHOW_GUARANTEE } from "@/lib/site";
 
 export const FAQ_ITEMS: { id: string; q: string; a: string }[] = [
   {
-    id: "incluye",
-    q: "¿Qué incluye Oryn Presence?",
-    a: "Oryn Presence incluye el diseño y desarrollo de su sitio web enfocado en conversión, la configuración completa de su Google Business Profile, analítica digital y un agente de IA que atiende clientes 24/7 y los transfiere calificados a WhatsApp. Cada nivel amplía el alcance de estas áreas según las metas de su negocio.",
+    id: "diferencia",
+    q: "¿Cuál es la diferencia entre Oryn Presence y Oryn Responde?",
+    a: "Oryn Responde es para negocios que ya tienen página web o redes sociales y principalmente necesitan responder rápido, calificar consultas y organizar el seguimiento de sus clientes. Oryn Presence es para negocios que quieren una presencia digital completa: página web, visibilidad en Google, ficha en Google Maps y asistente de IA integrado.",
   },
   {
-    id: "retorno",
-    q: "¿Cómo sé si mi negocio califica para Oryn Presence?",
-    a: "Agende una asesoría de 20 minutos con nosotros. Evaluamos su volumen actual de clientes, su proceso de atención y sus metas comerciales para confirmar si Oryn Presence es la solución adecuada para su negocio.",
+    id: "oryn-responde-web",
+    q: "¿Necesito comprar una página web para usar Oryn Responde?",
+    a: "No. Oryn Responde funciona de forma independiente para negocios que ya tienen presencia en línea (redes sociales, Google Maps o sitio web actual) y quieren dejar de perder mensajes cuando están ocupados.",
+  },
+  {
+    id: "oryn-responde-pago",
+    q: "¿Cómo se paga Oryn Responde?",
+    a: "Oryn Responde tiene un único pago de implementación (entre RD$8,500 y RD$12,500 según la configuración) y una mensualidad aparte por el servicio continuo (entre RD$2,500 y RD$3,500 al mes). Si su configuración usa WhatsApp Business API o consumo adicional de mensajería/IA de terceros, esos costos externos se informan antes de iniciar.",
+  },
+  {
+    id: "incluye",
+    q: "¿Qué incluye Oryn Presence?",
+    a: "Oryn Presence incluye el diseño de su página web enfocada en convertir visitas en clientes, la configuración completa de su ficha en Google Maps, medición clara de resultados y un asistente de IA que atiende consultas y las pasa organizadas a su WhatsApp.",
   },
   {
     id: "empezar",
-    q: "¿Necesito tener sitio web o perfil en Google antes de empezar?",
-    a: "No. Los tres planes incluyen el sitio web y la configuración completa de su Google Business Profile.",
+    q: "¿Qué necesito aportar como dueño del negocio para empezar?",
+    a: "Solo necesitamos su lista de servicios, horarios, preguntas frecuentes de sus clientes, fotos reales de su negocio (si tiene) y que apruebe el resultado antes de publicar. Nosotros nos encargamos de toda la parte técnica.",
   },
   {
     id: "agente",
-    q: "¿El agente de IA reemplaza a mi equipo?",
-    a: "No. El agente responde las preguntas frecuentes, hace preguntas para calificar al cliente y se lo pasa a usted por WhatsApp con la información organizada. Usted o su equipo cierran la venta. En el plan Autoridad también agenda citas y toma pedidos.",
+    q: "¿El asistente de IA reemplaza a mi equipo?",
+    a: "No. El asistente responde las preguntas frecuentes con la información que usted apruebe, recopila los datos clave del cliente y le envía el resumen organizado para que usted o su equipo cierren la venta o atiendan casos especiales.",
   },
   {
-    id: "pago",
-    q: "¿Cómo es el proceso de contratación?",
-    a: "Iniciamos con una asesoría sin costo donde evaluamos su negocio y confirmamos si califica. Luego definimos el plan y alcance ideal para sus necesidades, y coordinamos los detalles de inicio y configuración.",
+    id: "retorno",
+    q: "¿Cómo sé cuál servicio me conviene más?",
+    a: "Agende una asesoría de 20 minutos sin costo o escríbanos por WhatsApp. Revisamos cómo atiende hoy sus consultas y qué canales ya tiene, para recomendarle solo lo que su negocio realmente necesita.",
   },
   {
     id: "zonas",
     q: "¿En qué zonas trabajan?",
-    a: "Nuestra área de servicio es Santo Domingo, Santo Domingo Este y Santo Domingo Oeste.",
+    a: "Nuestra área de servicio presencial es Santo Domingo, Santo Domingo Este y Santo Domingo Oeste, y atendemos negocios de toda República Dominicana de forma remota.",
   },
   ...(SHOW_GUARANTEE ? [{ id: "garantia", q: "¿Tienen garantía?", a: GUARANTEE_TEXT }] : []),
-  { id: "bonos", q: "¿Qué bonos incluye cada plan?", a: BONUSES_TEXT },
+  { id: "bonos", q: "¿Qué bonos incluye Oryn Presence?", a: BONUSES_TEXT },
   { id: "cupos", q: "¿Cuántos negocios nuevos aceptan por mes?", a: CAP_TEXT },
 ];

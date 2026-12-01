@@ -25,6 +25,7 @@ interface ChatPanelProps {
   onClose: () => void;
   market?: string;
   locale?: string;
+  orynIconSrc?: string;
 }
 
 const STORAGE_PREFIX = "pcl_chat_";
@@ -188,7 +189,7 @@ function ActionBlock({ action, locale = "es" }: { action: AgentAction; locale?: 
   );
 }
 
-export function ChatPanel({ open, onClose, market = "dr", locale = "es" }: ChatPanelProps) {
+export function ChatPanel({ open, onClose, market = "dr", locale = "es", orynIconSrc = "/media/oryn.webp" }: ChatPanelProps) {
   const copy = getCopy(locale);
   const [state, setState] = useState(() => loadState(locale));
   const [input, setInput] = useState("");
@@ -256,7 +257,7 @@ export function ChatPanel({ open, onClose, market = "dr", locale = "es" }: ChatP
           className="fixed inset-0 z-50 flex flex-col bg-surface sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[min(640px,calc(100dvh-3rem))] sm:w-[400px] sm:rounded-[var(--radius-panel)] sm:border sm:border-line sm:shadow-[0_24px_60px_-20px_rgb(28_16_48/0.5)]"
         >
           <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-            <Image src="/media/oryn.webp" alt="" width={36} height={36} className="h-9 w-9 rounded-full" />
+            <Image src={orynIconSrc} alt="" width={36} height={36} className="h-9 w-9 rounded-full object-cover" />
             <div className="min-w-0 flex-1">
               <p className="font-display font-semibold leading-tight">{locale.startsWith("fr") ? "Oryn" : "Oryn"}</p>
               <p className="text-xs text-muted">{copy.subtitle}</p>

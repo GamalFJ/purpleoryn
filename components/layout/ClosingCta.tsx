@@ -18,11 +18,11 @@ export function ClosingCta({ location }: { location: string }) {
         <span className="animate-float mb-6 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-plum-accent to-[#f0abfc] text-plum shadow-[0_12px_30px_-12px_rgb(185_138_255/0.8)]">
           <RocketLaunch size={30} weight="duotone" aria-hidden="true" />
         </span>
-        <h2 id="cierre-titulo" className="max-w-[20ch] text-2xl xs:text-3xl sm:text-[2.6rem] font-semibold leading-tight text-plum-ink break-words">
-          ¿Cuál plan le conviene a su negocio?
+        <h2 id="cierre-titulo" className="max-w-[22ch] text-2xl xs:text-3xl sm:text-[2.6rem] font-semibold leading-tight text-plum-ink break-words">
+          ¿Listo para atender mejor a sus clientes?
         </h2>
-        <p className="mt-4 max-w-[52ch] text-base sm:text-lg leading-relaxed text-plum-muted">
-          Conozca los tres planes y reserve una asesoría de 20 minutos para evaluar si su negocio califica para Oryn Presence.
+        <p className="mt-4 max-w-[54ch] text-base sm:text-lg leading-relaxed text-plum-muted">
+          Conozca los tres planes de Oryn Presence o descubra Oryn Responde si ya tiene presencia en línea y solo necesita organizar sus consultas.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Link href="/servicios#elegir-plan" className={buttonClass("onPlum", "lg", "w-full sm:w-auto")}>

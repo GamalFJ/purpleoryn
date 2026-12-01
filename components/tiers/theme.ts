@@ -1,4 +1,4 @@
-import { ChartLineUp, ChatsCircle, Crown, Globe, Headset, MagnifyingGlass, MapPin, Robot, Storefront, TrendUp } from "@phosphor-icons/react/dist/ssr";
+import { ChartLineUp, ChatsCircle, Crown, Globe, Headset, MagnifyingGlass, MapPin, Robot, Storefront, TrendUp, UsersThree } from "@phosphor-icons/react/dist/ssr";
 import type { TierSlug } from "@/lib/tiers";
 import type { Tone } from "@/lib/tone";
 
@@ -11,11 +11,12 @@ export const TIER_THEME: Record<TierSlug, { tone: Tone; icon: typeof Crown }> = 
 
 // Icon per comparison row, keyed by TIER_ROWS label.
 export const ROW_THEME: Record<string, { tone: Tone; icon: typeof Crown }> = {
-  "Sitio web": { tone: "violet", icon: Globe },
-  SEO: { tone: "teal", icon: MagnifyingGlass },
-  "Google Business Profile": { tone: "rose", icon: MapPin },
-  Analítica: { tone: "amber", icon: ChartLineUp },
-  "Agente de IA": { tone: "violet", icon: Robot },
-  "Conversaciones del agente": { tone: "teal", icon: ChatsCircle },
-  Soporte: { tone: "rose", icon: Headset },
+  "Para quién es": { tone: "amber", icon: UsersThree },
+  "Su página web": { tone: "violet", icon: Globe },
+  "Visibilidad en Google": { tone: "teal", icon: MagnifyingGlass },
+  "Ficha en Google Maps": { tone: "rose", icon: MapPin },
+  "Reportes y medición": { tone: "amber", icon: ChartLineUp },
+  "Asistente de IA": { tone: "violet", icon: Robot },
+  "Conversaciones al mes": { tone: "teal", icon: ChatsCircle },
+  Acompañamiento: { tone: "rose", icon: Headset },
 };

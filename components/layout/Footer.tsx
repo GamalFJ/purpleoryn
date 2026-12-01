@@ -7,6 +7,7 @@ import { IconTile } from "@/components/ui/IconTile";
 import { WHATSAPP_GENERAL, whatsappUrl } from "@/lib/links";
 import type { LogoKey } from "@/lib/logos";
 import { getCurrentMarket } from "@/lib/market";
+import { getSeasonalState } from "@/lib/seasonal";
 import { NAV_LINKS, SITE } from "@/lib/site";
 
 // Brand logo sized to line up with the IconTile column.
@@ -21,14 +22,20 @@ function LogoMark({ logo }: { logo: LogoKey }) {
 export async function Footer() {
   const { market } = await getCurrentMarket();
   const marketId = market?.id ?? "do";
+  const seasonal = getSeasonalState(marketId);
 
   return (
     <footer className="relative border-t border-line bg-paper">
-      <span aria-hidden="true" className="absolute inset-x-0 -top-px h-0.5 bg-linear-to-r from-teal via-accent to-fuchsia" />
+      <span
+        aria-hidden="true"
+        className={`absolute inset-x-0 -top-px h-0.5 bg-linear-to-r ${
+          seasonal.isChristmas ? "from-rose via-warm to-teal" : "from-teal via-accent to-fuchsia"
+        }`}
+      />
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1.2fr]">
         <div>
           <div className="flex items-center gap-2.5">
-            <Image src="/media/logo.webp" alt="" width={32} height={32} className="h-8 w-8 rounded-full" />
+            <Image src={seasonal.logoSrc} alt="" width={36} height={36} className="h-9 w-9 rounded-full object-cover" />
             <p className="font-display text-lg font-semibold text-ink">{SITE.name}</p>
           </div>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-body">
