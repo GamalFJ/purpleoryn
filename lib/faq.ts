@@ -16,8 +16,8 @@ export const FAQ_ITEMS: { id: string; q: string; a: string }[] = [
   },
   {
     id: "oryn-responde-pago",
-    q: "¿Cómo se paga Oryn Responde?",
-    a: "Oryn Responde tiene un único pago de implementación (entre RD$8,500 y RD$12,500 según la configuración) y una mensualidad aparte por el servicio continuo (entre RD$2,500 y RD$3,500 al mes). Si su configuración usa WhatsApp Business API o consumo adicional de mensajería/IA de terceros, esos costos externos se informan antes de iniciar.",
+    q: "¿Cómo se paga Oryn Responde y qué incluye cada plan?",
+    a: "Oryn Responde tiene un único pago de implementación (entre RD$8,500 y RD$12,500 según la configuración, sin porcentajes ni pagos divididos) y una mensualidad aparte por el servicio continuo: Oryn Responde Esencial (RD$3,500/mes, hasta 300 conversaciones al mes) u Oryn Responde Plus (RD$5,500/mes, hasta 600 conversaciones al mes). No se ofrece uso ilimitado. Si conecta WhatsApp, los cargos por mensajería de WhatsApp / Meta se pagan directamente desde su propia cuenta de WhatsApp Business Platform (o se detallan aparte).",
   },
   {
     id: "incluye",

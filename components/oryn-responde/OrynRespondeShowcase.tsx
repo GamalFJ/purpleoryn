@@ -12,7 +12,7 @@ import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { buttonClass } from "@/components/ui/button";
 import { IconTile } from "@/components/ui/IconTile";
 import { calUrl, whatsappUrl } from "@/lib/links";
-import { ORYN_RESPONDE, PRESENCE_VS_RESPONDE } from "@/lib/oryn-responde";
+import { ORYN_RESPONDE, ORYN_RESPONDE_PLANS, PRESENCE_VS_RESPONDE } from "@/lib/oryn-responde";
 
 interface OrynRespondeShowcaseProps {
   marketId?: string;
@@ -37,7 +37,7 @@ export function OrynRespondeShowcase({
           className="absolute inset-x-0 top-0 h-1.5 bg-linear-to-r from-teal via-accent to-warm"
         />
 
-        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
+        <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent">
               <Sparkle size={14} weight="fill" aria-hidden="true" />
@@ -139,10 +139,10 @@ export function OrynRespondeShowcase({
           <aside className="rounded-[var(--radius-panel)] border border-line bg-paper p-5 sm:p-6">
             <div className="flex items-center gap-3">
               <IconTile icon={CurrencyDollar} tone="amber" size="sm" />
-              <h3 className="text-lg font-semibold text-ink">Inversión estimada (RD)</h3>
+              <h3 className="text-lg font-semibold text-ink">Planes e inversión (RD)</h3>
             </div>
 
-            <div className="mt-5 space-y-4">
+            <div className="mt-5 space-y-3.5">
               <div className="rounded-[var(--radius-field)] border border-line bg-surface p-4">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                   Implementación ({ORYN_RESPONDE.pricing.implementationRule})
@@ -150,21 +150,37 @@ export function OrynRespondeShowcase({
                 <p className="mt-1 font-display text-2xl font-semibold text-ink tabular">
                   {ORYN_RESPONDE.pricing.implementationRange}
                 </p>
-                <p className="mt-1 text-xs text-body">
-                  Se paga una sola vez al iniciar la configuración. Sin porcentajes ni cuotas divididas.
+                <p className="mt-1 text-xs leading-relaxed text-body">
+                  {ORYN_RESPONDE.pricing.implementationNote}
                 </p>
               </div>
 
-              <div className="rounded-[var(--radius-field)] border border-line bg-surface p-4">
+              <div className="space-y-2.5">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                  Servicio mensual
+                  Planes mensuales (aparte de la implementación)
                 </p>
-                <p className="mt-1 font-display text-2xl font-semibold text-ink tabular">
-                  {ORYN_RESPONDE.pricing.monthlyRange}
-                </p>
-                <p className="mt-1 text-xs text-body">
-                  {ORYN_RESPONDE.pricing.monthlyLabel}.
-                </p>
+                {ORYN_RESPONDE_PLANS.map((plan) => (
+                  <div
+                    key={plan.id}
+                    className={`rounded-[var(--radius-field)] border bg-surface p-4 ${
+                      plan.badge ? "border-accent/40" : "border-line"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-display text-base font-semibold text-ink">{plan.name}</p>
+                      {plan.badge && (
+                        <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent">
+                          {plan.badge}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-2">
+                      <p className="font-display text-xl font-semibold text-ink tabular">{plan.monthlyDisplay}</p>
+                      <p className="text-xs font-semibold text-teal-ink">{plan.conversationsLabel}</p>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-body">{plan.forWho}</p>
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -174,6 +190,7 @@ export function OrynRespondeShowcase({
                 <p className="font-semibold text-ink">{ORYN_RESPONDE.channels.title}</p>
                 <p className="mt-1">{ORYN_RESPONDE.channels.summary}</p>
                 <p className="mt-1.5 text-muted">{ORYN_RESPONDE.channels.disclosure}</p>
+                <p className="mt-1.5 text-muted">{ORYN_RESPONDE.pricing.provisionalNote}</p>
               </div>
             </div>
           </aside>
