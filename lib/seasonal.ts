@@ -23,8 +23,8 @@ export const CHRISTMAS_CONFIG = {
   startDate: "2026-12-01",
   endDate: "2027-01-06",
   timeZone: "America/Santo_Domingo",
-  logoSrc: "/media/seasonal/logo-christmas.jpg",
-  orynIconSrc: "/media/seasonal/oryn-christmas.jpg",
+  logoSrc: "/media/seasonal/logo-christmas.png",
+  orynIconSrc: "/media/seasonal/oryn-christmas.png",
   greetingBadge: "Edición Navideña · Felices fiestas te desea Purple Cove Labs",
 } as const;
 
