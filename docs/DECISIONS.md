@@ -228,3 +228,11 @@ WhatsApp button; the receptionist's reply ends with the exact offer question. (4
 such an answer gets ONE clarifying question (`flow.sale_clarified`), then the agent continues without a figure. (5) A sentence that points at a button when none is shown is removed. (6) The ROI is locked to the rubric's plan from
 the moment the plan is decided. **Consequences:** a forced recommendation reads more like a template than the model's own wording (the model's reply wins whenever it is right); when a visitor asks a question on the
 recommendation turn, nothing is forced. The E2 retry call is gone (replaced by 2).
+
+
+## D27 — Oryn Operations is a separate, unpriced service (2026-12-15, owner brief)
+
+**Decision:** Oryn Operations has its own page and home section, config in `lib/oryn-operations.ts`, and publishes no prices,
+discounts, founding rates, campaign dates or usage budgets anywhere in the repo. It is not an Oryn Presence plan or add-on: it stays
+out of `tiers`/`addons`, the `/servicios` form and the ROI calculator. Its "Agendar asesoría" uses a separate Cal.com event
+(`CAL_URL_ORYN_OPERATIONS`). **Consequences:** plan cards say "Precio en asesoría"; Service JSON-LD has no `offers`.

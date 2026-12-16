@@ -31,3 +31,7 @@ skills-lock.json
 !.vscode/extensions.json
 .idea
 .DS_Store
+
+# redesign media sources (raw, not served)
+_higgsfield-raw/
+_oryn-operations-assets/

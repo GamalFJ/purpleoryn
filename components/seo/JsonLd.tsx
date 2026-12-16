@@ -85,3 +85,17 @@ export function faqSchema(items: { q: string; a: string }[]) {
     })),
   };
 }
+
+// A managed service with no published offer: no `offers`, `price` or `priceRange`.
+export function serviceSchema({ name, description, path }: { name: string; description: string; path: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name,
+    description,
+    url: `${SITE.url}${path}`,
+    serviceType: name,
+    provider: { "@id": `${SITE.url}/#business` },
+    areaServed: SITE.serviceAreas.map((city) => ({ "@type": "City", name: city })),
+  };
+}

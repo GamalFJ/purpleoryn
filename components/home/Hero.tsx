@@ -7,18 +7,37 @@ import { calUrl } from "@/lib/links";
 import { getSeasonalState } from "@/lib/seasonal";
 import { CTA } from "@/lib/site";
 import { HeroImageMotion } from "./HeroImageMotion";
+import { HeroVideo } from "./HeroVideo";
+import { cn } from "@/lib/cn";
 import { HeroPeek } from "./HeroPeek";
 import { RotatingWord } from "./RotatingWord";
 
 const DESCRIPTORS = ["creativo", "confiable", "rápido", "estratégico"];
 
+// Ambient loop (DR only): a slow push-in over the Santo Domingo waterfront photo,
+// played forward then back so it loops without a jump. Set to null to fall back
+// to the color wash. Files live in public/media/hero/.
+const HERO_VIDEO: { webm?: string; mp4: string; poster: string } | null = {
+  webm: "/media/hero/hero.webm",
+  mp4: "/media/hero/hero.mp4",
+  poster: "/media/hero/poster.webp",
+};
+
 export function Hero({ settings }: { settings: SiteSettings }) {
   const seasonal = getSeasonalState("dr");
 
   return (
-    <div className="relative isolate overflow-hidden">
+    <div className={cn("relative isolate overflow-hidden", HERO_VIDEO && "hero-night bg-plum pb-10 text-ink md:pb-0")}>
+      {HERO_VIDEO && (
+        <>
+          <HeroVideo {...HERO_VIDEO} />
+          {/* Darkens the footage enough for AA text contrast on the left. */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-r from-plum via-plum/80 to-plum/35" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-24 bg-linear-to-t from-plum to-transparent" />
+        </>
+      )}
       {/* Ambient color wash: slow drift, static under reduced motion. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
+      <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]", HERO_VIDEO && "hidden")}>
         <div className="animate-drift absolute -left-24 -top-32 h-[26rem] w-[26rem] rounded-full bg-accent/20 blur-3xl" />
         <div
           className="animate-drift absolute -top-10 right-[8%] h-[22rem] w-[22rem] rounded-full bg-fuchsia/15 blur-3xl [--drift-x:-60px] [--drift-y:40px] [animation-duration:19s]"

@@ -1,6 +1,7 @@
 import { About } from "@/components/home/About";
 import { Faq } from "@/components/home/Faq";
 import { Hero } from "@/components/home/Hero";
+import { OrynOperationsSection } from "@/components/home/OrynOperationsSection";
 import { Pain } from "@/components/home/Pain";
 import { PortfolioPreview } from "@/components/home/PortfolioPreview";
 import { Solution } from "@/components/home/Solution";
@@ -56,6 +57,7 @@ export default async function HomePage() {
         <ProcesoTeaser />
         <TierStairs tiers={tiers} addons={addons} />
         <OrynRespondeShowcase marketId={currentMarket.market?.id ?? "do"} compact locationPrefix="home_oryn_responde" />
+        <OrynOperationsSection marketId={currentMarket.market?.id ?? "do"} />
         <Stats />
         <PortfolioPreview items={portfolio} />
         <About settings={settings} marketId={currentMarket.market?.id ?? "do"} />

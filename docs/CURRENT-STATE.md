@@ -104,6 +104,23 @@ is `unknown`; a genuinely off-topic message inside an active flow keeps that flo
   renders `roi` / `recommend_plan` / `offer_call` actions). It ignores `state`, `intent`, `stateUpdate`.
 - Admin `conversaciones` (read-only) now also shows `state`, `intent`, `booking_status`, `handoff_status`, the last error code and the saved qualification (Step 5; not yet seen live).
 
+## Oryn Operations (2026-12-15, not yet committed)
+
+- New DR page `/oryn-operations` (`app/oryn-operations/page.tsx`, `components/oryn-operations/*`), 10 sections, copy from the
+  owner's service brief, config in `lib/oryn-operations.ts`. **No prices**: every plan card says "Precio en asesoría".
+  PDF card renders only when `ORYN_OPERATIONS.pdf` is set (null today).
+- Home section `components/home/OrynOperationsSection.tsx` right after Oryn Responde. "Oryn Operations" added to `NAV_LINKS`
+  (header, mobile menu, footer); the header nav now switches at `xl` (1280px) instead of `lg`, since six links no longer fit at 1024px.
+- "Agendar asesoría" on Oryn Operations uses `CAL_URL_ORYN_OPERATIONS` (20-min café virtual); `calUrl()` takes an optional base URL.
+  The rest of the DR site still uses `CAL_URL`.
+- SEO: own metadata/canonical, OG + Twitter image routes, sitemap entry, `serviceSchema()` (no offers) and FAQPage JSON-LD.
+- Images: `public/media/oryn-operations/*` and `public/media/services/*` (Higgsfield, text-free, WebP). Raw files in git-ignored
+  `_higgsfield-raw/` and `_oryn-operations-assets/`.
+- Home hero video: `HeroVideo` + scoped `.hero-night` tokens in `globals.css`, enabled by `HERO_VIDEO` in `components/home/Hero.tsx`.
+  Both Higgsfield video attempts failed, so the loop is made with ffmpeg from the waterfront photo (slow push-in, forward then
+  reversed, 16 s, 1280x720): `public/media/hero/hero.{webm,mp4}` + `poster.webp`.
+- The Oryn chat assistant does not know about Oryn Operations yet.
+
 ## Integrations
 
 | Integration | Reality |

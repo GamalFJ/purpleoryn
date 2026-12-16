@@ -307,3 +307,26 @@ html[data-market="dr"][data-season="christmas"] {
     display: none;
   }
 }
+
+/* ─── DR home hero over video ─────────────────────────────────────────────── */
+/* Dark token set scoped to the hero wrapper only, so the existing hero text,
+   gradients and buttons stay readable over the video in light and dark mode.
+   Applied by components/home/Hero.tsx when a hero video is configured. */
+.hero-night {
+  --paper: #111114;
+  --surface: #1a1a1f;
+  --ink: #f6f2fd;
+  --body: #ddd6ea;
+  --muted: #b9aecb;
+  --line: #3a3248;
+  --accent: #c9a3ff;
+  --accent-hover: #dcc2ff;
+  --accent-ink: #180f28;
+  --accent-soft: #2a1b45;
+  --fuchsia: #f098f8;
+  --rose-ink: #f9a8d4;
+  --warm-ink: #ffc861;
+  --warm-soft: #2a2010;
+  --warm-line: #8a6a1f;
+  color-scheme: dark;
+}

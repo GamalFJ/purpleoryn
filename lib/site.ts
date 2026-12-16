@@ -16,6 +16,9 @@ export const SITE = {
 } as const;
 
 export const CAL_URL = "https://cal.com/purple-cove-labs/purple-oryn-free-15-minute-lead-response-demo";
+// Oryn Operations "Agendar asesoría" (owner-confirmed 2026-12-15). Only the
+// Oryn Operations page and home section use it; the rest of the DR site keeps CAL_URL.
+export const CAL_URL_ORYN_OPERATIONS = "https://cal.com/purple-cove-labs/20-min-cafe-virtual";
 export const CAL_URL_US = "https://cal.com/purple-cove-labs/purple-oryn-free-15-minute-lead-response-demo";
 
 // Link to paste into the Google Business Profile "website" field so GA4 can
@@ -25,6 +28,7 @@ export const GBP_WEBSITE_URL = `${SITE.url}/?utm_source=google&utm_medium=organi
 export const NAV_LINKS = [
   { href: "/servicios", label: "Servicios" },
   { href: "/oryn-responde", label: "Oryn Responde" },
+  { href: "/oryn-operations", label: "Oryn Operations" },
   { href: "/como-trabajamos", label: "Cómo trabajamos" },
   { href: "/portafolio", label: "Portafolio" },
   { href: "/#preguntas", label: "Preguntas" },

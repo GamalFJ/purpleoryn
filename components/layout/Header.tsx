@@ -35,9 +35,9 @@ export function Header() {
           <span className="hidden font-display text-[17px] font-semibold tracking-tight sm:inline">{SITE.name}</span>
         </Link>
 
-        {/* lg, not md: at 768px this nav plus the CTA button no longer fit
-            next to the logo without overflowing the viewport. */}
-        <nav aria-label="Principal" className="ml-auto hidden lg:block">
+        {/* xl, not lg: with six links the nav plus the CTA button no longer fit
+            next to the logo at 1024px without overflowing the viewport. */}
+        <nav aria-label="Principal" className="ml-auto hidden xl:block">
           <ul className="flex items-center gap-5 text-[15px] text-muted xl:gap-7">
             {NAV_LINKS.map((l) => (
               <li key={l.href}>
@@ -54,7 +54,7 @@ export function Header() {
           href={calUrl()}
           event="cal_click"
           location="header"
-          className={buttonClass("primary", "sm", "ml-auto lg:ml-6")}
+          className={buttonClass("primary", "sm", "ml-auto xl:ml-6")}
         >
           {CTA.call}
         </TrackedLink>

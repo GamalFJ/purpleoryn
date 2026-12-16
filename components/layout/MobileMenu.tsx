@@ -23,9 +23,9 @@ export function MobileMenu({ links }: { links: readonly { href: string; label: s
   }, [open]);
 
   return (
-    // Matches Header's `lg:block` nav switch: below 1024px this is the only
+    // Matches Header's `xl:block` nav switch: below 1280px this is the only
     // way to reach the nav links.
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}

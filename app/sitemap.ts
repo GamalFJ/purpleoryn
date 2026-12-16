@@ -34,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE.url}/`, lastModified: max(tiers, addons, settings, portfolio), changeFrequency: "weekly", priority: 1 },
     { url: `${SITE.url}/servicios`, lastModified: max(tiers, addons), changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE.url}/oryn-responde`, lastModified: new Date("2026-12-01"), changeFrequency: "monthly", priority: 0.9 },
+    { url: `${SITE.url}/oryn-operations`, lastModified: new Date("2026-12-15"), changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE.url}/como-trabajamos`, lastModified: PROCESS_COPY, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE.url}/portafolio`, lastModified: max(portfolio), changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE.url}/privacidad`, lastModified: LAUNCH, changeFrequency: "yearly", priority: 0.2 },
