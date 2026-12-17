@@ -148,7 +148,7 @@ function ActionBlock({ action, locale = "es" }: { action: AgentAction; locale?: 
     }
     return (
       <Link
-        href={`/servicios?plan=${action.plan}#elegir-plan`}
+        href={`/oryn-presence?plan=${action.plan}#elegir-plan`}
         onClick={() => track("tier_selected", { plan: action.plan, selection_source: "chat_agent" })}
         className={buttonClass("primary", "sm", "w-full")}
       >

@@ -22,10 +22,10 @@ export function ClosingCta({ location }: { location: string }) {
           ¿Listo para atender mejor a sus clientes?
         </h2>
         <p className="mt-4 max-w-[54ch] text-base sm:text-lg leading-relaxed text-plum-muted">
-          Conozca los tres planes de Oryn Presence o descubra Oryn Responde si ya tiene presencia en línea y solo necesita organizar sus consultas.
+          Tenemos tres servicios y cada uno resuelve algo distinto. Elija el suyo o agende una asesoría y le decimos cuál le conviene.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Link href="/servicios#elegir-plan" className={buttonClass("onPlum", "lg", "w-full sm:w-auto")}>
+          <Link href="/servicios" className={buttonClass("onPlum", "lg", "w-full sm:w-auto")}>
             {CTA.plan}
           </Link>
           <TrackedLink href={calUrl()} event="cal_click" location={location} className={buttonClass("onPlumSecondary", "lg", "w-full sm:w-auto")}>

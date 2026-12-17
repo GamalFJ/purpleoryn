@@ -1,18 +1,16 @@
 import { About } from "@/components/home/About";
 import { Faq } from "@/components/home/Faq";
 import { Hero } from "@/components/home/Hero";
-import { OrynOperationsSection } from "@/components/home/OrynOperationsSection";
+import { HomeServices } from "@/components/home/HomeServices";
 import { Pain } from "@/components/home/Pain";
 import { PortfolioPreview } from "@/components/home/PortfolioPreview";
 import { Solution } from "@/components/home/Solution";
 import { Stats } from "@/components/home/Stats";
-import { TierStairs } from "@/components/home/TierStairs";
 import { ClosingCta } from "@/components/layout/ClosingCta";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
-import { OrynRespondeShowcase } from "@/components/oryn-responde/OrynRespondeShowcase";
 import { ProcesoTeaser } from "@/components/proceso/ProcesoTeaser";
-import { getAddons, getPortfolio, getSiteSettings, getTiers } from "@/lib/content";
+import { getPortfolio, getSiteSettings } from "@/lib/content";
 import { getCurrentMarket } from "@/lib/market";
 import { pageMetadata } from "@/lib/seo";
 
@@ -28,10 +26,8 @@ export const metadata = pageMetadata({
 });
 
 export default async function HomePage() {
-  const [settings, tiers, addons, portfolio, currentMarket] = await Promise.all([
+  const [settings, portfolio, currentMarket] = await Promise.all([
     getSiteSettings(),
-    getTiers(),
-    getAddons(),
     getPortfolio(2),
     getCurrentMarket(),
   ]);
@@ -51,13 +47,11 @@ export default async function HomePage() {
       <Header />
       <main id="contenido">
         <Hero settings={heroSettings} />
-        {/* Presentación → Dolor → Solución → proceso → planes → prueba → CTA */}
+        {/* Presentación → Dolor → Solución → proceso → servicios → prueba → CTA */}
         <Pain />
         <Solution />
         <ProcesoTeaser />
-        <TierStairs tiers={tiers} addons={addons} />
-        <OrynRespondeShowcase marketId={currentMarket.market?.id ?? "do"} compact locationPrefix="home_oryn_responde" />
-        <OrynOperationsSection marketId={currentMarket.market?.id ?? "do"} />
+        <HomeServices />
         <Stats />
         <PortfolioPreview items={portfolio} />
         <About settings={settings} marketId={currentMarket.market?.id ?? "do"} />

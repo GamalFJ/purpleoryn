@@ -8,6 +8,7 @@ import { WHATSAPP_GENERAL, whatsappUrl } from "@/lib/links";
 import type { LogoKey } from "@/lib/logos";
 import { getCurrentMarket } from "@/lib/market";
 import { getSeasonalState } from "@/lib/seasonal";
+import { SERVICES } from "@/lib/services";
 import { NAV_LINKS, SITE } from "@/lib/site";
 
 // Brand logo sized to line up with the IconTile column.
@@ -58,6 +59,20 @@ export async function Footer() {
         <nav aria-label="Pie de página">
           <p className="text-sm font-semibold text-ink">Sitio</p>
           <ul className="mt-3 space-y-2 text-sm text-body">
+            <li>
+              <Link href="/servicios" className="hover:text-accent">
+                Servicios
+              </Link>
+              <ul className="mt-2 space-y-2 border-l border-line pl-3">
+                {SERVICES.map((s) => (
+                  <li key={s.id}>
+                    <Link href={s.href} className="hover:text-accent">
+                      {s.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </li>
             {NAV_LINKS.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="hover:text-accent">

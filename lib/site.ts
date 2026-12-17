@@ -24,10 +24,8 @@ export const CAL_URL = "https://cal.com/purple-cove-labs/20-min-cafe-virtual";
 // attribute Business Profile traffic. Canonical tags ignore the query string.
 export const GBP_WEBSITE_URL = `${SITE.url}/?utm_source=google&utm_medium=organic&utm_campaign=gbp_listing`;
 
+// The three services live under one "Servicios" menu (see ServicesMenu).
 export const NAV_LINKS = [
-  { href: "/servicios", label: "Servicios" },
-  { href: "/oryn-responde", label: "Oryn Responde" },
-  { href: "/oryn-operations", label: "Oryn Operations" },
   { href: "/como-trabajamos", label: "Cómo trabajamos" },
   { href: "/portafolio", label: "Portafolio" },
   { href: "/#preguntas", label: "Preguntas" },

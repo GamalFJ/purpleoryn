@@ -15,8 +15,8 @@ const nextConfig: NextConfig = {
     return [
       // Old URLs that were indexed or linked before the rebuild.
       { source: "/pricing", destination: "/servicios", permanent: true },
-      { source: "/planes", destination: "/servicios", permanent: true },
-      { source: "/calculator.html", destination: "/servicios#calculadora", permanent: true },
+      { source: "/planes", destination: "/oryn-presence", permanent: true },
+      { source: "/calculator.html", destination: "/oryn-presence#calculadora", permanent: true },
       { source: "/apps", destination: "/", permanent: true },
       { source: "/demos", destination: "/", permanent: true },
     ];

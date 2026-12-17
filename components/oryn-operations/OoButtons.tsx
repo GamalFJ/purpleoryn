@@ -15,7 +15,7 @@ export function OoWhatsAppButton({
 }: {
   location: string;
   marketId: string;
-  variant?: "primary" | "onPlum" | "onPlumSecondary";
+  variant?: "primary" | "onPlum" | "onPlumSecondary" | "svc";
   className?: string;
 }) {
   return (
@@ -36,7 +36,7 @@ export function OoWhatsAppButton({
 export function OoButtons({ location, marketId, tone = "light" }: { location: string; marketId: string; tone?: "light" | "plum" }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
-      <OoWhatsAppButton location={location} marketId={marketId} variant={tone === "plum" ? "onPlum" : "primary"} />
+      <OoWhatsAppButton location={location} marketId={marketId} variant={tone === "plum" ? "svc" : "primary"} />
       <TrackedLink
         href={ORYN_OPERATIONS_CAL_HREF}
         event="cal_click"

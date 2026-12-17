@@ -15,7 +15,7 @@ export interface Addon {
   overageRate: number;
 }
 
-// Section anchor on /servicios.
+// Section anchor on /oryn-presence.
 export const ADDONS_ANCHOR = "complementos";
 
 // The one payment rule that differs from the plans. Stated with these exact

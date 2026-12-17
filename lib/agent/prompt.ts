@@ -103,7 +103,7 @@ ${faqBlock}
 CONTACT
 - WhatsApp: ${SITE.phoneDisplay}
 - Email: ${SITE.email}
-- Plan form: ${SITE.url}/servicios
+- Services overview: ${SITE.url}/servicios. Oryn Presence plans and plan form: ${SITE.url}/oryn-presence
 - Process, the seven steps: ${SITE.url}/como-trabajamos
 - Oryn Presence document (PDF, the full system and plans): ${SITE.url}/docs/oryn-presence.pdf
 - Cómo trabajamos document (PDF, process and policies): ${SITE.url}/docs/como-trabajamos.pdf`;

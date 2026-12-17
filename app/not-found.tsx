@@ -16,7 +16,7 @@ export default function NotFound() {
           <Link href="/" className={buttonClass("secondary", "lg")}>
             Ir al inicio
           </Link>
-          <Link href="/servicios#elegir-plan" className={buttonClass("primary", "lg")}>
+          <Link href="/servicios" className={buttonClass("primary", "lg")}>
             {CTA.plan}
           </Link>
         </div>

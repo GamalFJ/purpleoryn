@@ -25,7 +25,7 @@ export default async function AdminPlanesPage() {
       </div>
 
       <h2 className="mt-16 text-2xl font-semibold">Add-ons</h2>
-      <p className="mt-2 max-w-[60ch] text-muted">Shown in their own section on /servicios, never as a fourth plan.</p>
+      <p className="mt-2 max-w-[60ch] text-muted">Shown in their own section on /oryn-presence, never as a fourth plan.</p>
       <div className="mt-8 space-y-10">
         {((addons as AddonRow[] | null) ?? []).map((a) => (
           <AddonEditor key={a.slug} addon={a} />

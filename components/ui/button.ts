@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "onPlum" | "onPlumSecondary";
+type Variant = "primary" | "secondary" | "onPlum" | "onPlumSecondary" | "svc" | "svcOutline";
 type Size = "sm" | "md" | "lg";
 
 const base =
@@ -12,6 +12,9 @@ const variants: Record<Variant, string> = {
   secondary: "border border-accent/25 bg-surface text-ink hover:border-accent hover:bg-accent-soft hover:text-accent",
   onPlum: "bg-linear-to-r from-plum-accent to-[#f0abfc] text-plum hover:from-plum-ink hover:to-plum-ink",
   onPlumSecondary: "border border-plum-muted/40 text-plum-ink hover:border-plum-ink",
+  // Inside a .svc-* scope: filled with that service's color.
+  svc: "bg-svc-action text-white shadow-[0_12px_28px_-14px_rgb(var(--svc-glow)/0.85)] hover:shadow-[0_16px_32px_-14px_rgb(var(--svc-glow)/0.95)]",
+  svcOutline: "border border-[var(--svc)]/35 bg-surface text-ink hover:border-[var(--svc)] hover:bg-[var(--svc-soft)] hover:text-[var(--svc-ink)]",
 };
 
 const sizes: Record<Size, string> = {

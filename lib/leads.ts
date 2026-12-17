@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // Dominican numbers: 809/829/849 + 7 digits, optionally with the +1 country code.
-const phone = z
+export const phone = z
   .string()
   .trim()
   .transform((v) => v.replace(/\D/g, ""))

@@ -104,22 +104,30 @@ is `unknown`; a genuinely off-topic message inside an active flow keeps that flo
   renders `roi` / `recommend_plan` / `offer_call` actions). It ignores `state`, `intent`, `stateUpdate`.
 - Admin `conversaciones` (read-only) now also shows `state`, `intent`, `booking_status`, `handoff_status`, the last error code and the saved qualification (Step 5; not yet seen live).
 
-## Oryn Operations (2026-12-15, not yet committed)
+## Services restructure (2026-12-17, not yet committed)
 
-- New DR page `/oryn-operations` (`app/oryn-operations/page.tsx`, `components/oryn-operations/*`), 10 sections, copy from the
-  owner's service brief, config in `lib/oryn-operations.ts`. **No prices**: every plan card says "Precio en asesoría".
-  PDF card renders only when `ORYN_OPERATIONS.pdf` is set (null today).
-- Home section `components/home/OrynOperationsSection.tsx` right after Oryn Responde. "Oryn Operations" added to `NAV_LINKS`
-  (header, mobile menu, footer); the header nav now switches at `xl` (1280px) instead of `lg`, since six links no longer fit at 1024px.
-- "Agendar asesoría" on Oryn Operations uses `CAL_URL_ORYN_OPERATIONS` (20-min café virtual); `calUrl()` takes an optional base URL.
-  The rest of the DR site still uses `CAL_URL`.
-- SEO: own metadata/canonical, OG + Twitter image routes, sitemap entry, `serviceSchema()` (no offers) and FAQPage JSON-LD.
-- Images: `public/media/oryn-operations/*` and `public/media/services/*` (Higgsfield, text-free, WebP). Raw files in git-ignored
-  `_higgsfield-raw/` and `_oryn-operations-assets/`.
+- **One "Servicios" tab.** `/servicios` is only a chooser: intro, three service cards (`components/services/ServiceCards.tsx`) and a
+  5-question questionnaire (`ServiceQuiz.tsx`, scoring in `lib/services.ts`, no backend). The header has a "Servicios" dropdown
+  (`components/layout/ServicesMenu.tsx`) with the three services; `NAV_LINKS` keeps only Cómo trabajamos, Portafolio, Preguntas.
+- **Each service has its own page, plans and form**, all built from the same pieces (`components/services/*`: `ServiceHero`,
+  `ServiceWhat`, `ServiceWhy`, `ServiceOrderSection`, `OtherServices`) and the shared copy in `lib/services.ts`:
+  - `/oryn-presence` (new, moved out of `/servicios`): plans from Supabase `tiers`, add-ons, `OfferBlock` and the existing order form (`LeadForm`, `submitLead`).
+    `PlanSelectionProvider` and `?plan=` preselection now live here. Redirects: `/planes` and `/calculator.html` point here.
+  - `/oryn-responde`: two plans from `lib/oryn-responde.ts` (prices unchanged) + its own request form.
+  - `/oryn-operations`: three plans from `lib/oryn-operations.ts` ("Precio en asesoría", unchanged) + its own request form, `FlowScene` kept.
+- **Request forms for Responde and Operations:** `components/services/ServiceOrderSection.tsx` + `app/servicios/service-actions.ts`
+  (`submitServiceLead`). Writes to `market_leads` (`tier_interest` = plan name, `source` = `responde_form` / `operations_form`) and sends a Telegram
+  alert. No migration, no new table. Presence still writes to `leads` + `orders`.
+- **Colors per service** via `.svc-presence` (blue), `.svc-responde` (emerald), `.svc-operations` (orange) in `globals.css`
+  (`--svc*` variables, `bg-svc-action`, button variants `svc` / `svcOutline`).
+- **Home:** `components/home/HomeServices.tsx` replaces the plan stairs, the Responde showcase and the Operations section.
+  Removed (orphaned): `TierStairs`, `StairStep`, `OrynRespondeShowcase`, `OrynOperationsSection`, `HowItWorksSummary`.
+- **Booking:** every DR "Agendar asesoría" uses `CAL_URL` (`https://cal.com/purple-cove-labs/20-min-cafe-virtual`) through `calUrl()`.
+  The U.S. link is `CAL_URL_US` in `lib/site-us.ts` (only `/us`). `/ca` and `/ht` (`MarketLanding`) still hardcode the U.S. link.
+- Oryn Operations (2026-12-15): no prices anywhere; PDF card renders only when `ORYN_OPERATIONS.pdf` is set (null today); SEO has
+  `serviceSchema()` (no offers) and FAQPage JSON-LD. Images in `public/media/oryn-operations/*` and `public/media/services/*`.
 - Home hero video: `HeroVideo` + scoped `.hero-night` tokens in `globals.css`, enabled by `HERO_VIDEO` in `components/home/Hero.tsx`.
-  Both Higgsfield video attempts failed, so the loop is made with ffmpeg from the waterfront photo (slow push-in, forward then
-  reversed, 16 s, 1280x720): `public/media/hero/hero.{webm,mp4}` + `poster.webp`.
-- The Oryn chat assistant does not know about Oryn Operations yet.
+- The Oryn chat assistant does not know about Oryn Operations yet; its plan links now point to `/oryn-presence`.
 
 ## Integrations
 

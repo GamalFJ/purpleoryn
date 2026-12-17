@@ -1,119 +1,150 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { CheckCircle, ClockCountdown, Handshake, ListChecks, WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircle, WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { ClosingCta } from "@/components/layout/ClosingCta";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
-import { OrynRespondeShowcase } from "@/components/oryn-responde/OrynRespondeShowcase";
+import { JsonLd, serviceSchema } from "@/components/seo/JsonLd";
+import { ServiceHero } from "@/components/services/ServiceHero";
+import { ServiceOrderSection } from "@/components/services/ServiceOrderSection";
+import { OtherServices, ServiceWhat, ServiceWhy } from "@/components/services/ServiceSections";
 import { buttonClass } from "@/components/ui/button";
-import { IconTile } from "@/components/ui/IconTile";
 import { calUrl, whatsappUrl } from "@/lib/links";
 import { getCurrentMarket } from "@/lib/market";
-import { ORYN_RESPONDE } from "@/lib/oryn-responde";
+import { ORYN_RESPONDE, ORYN_RESPONDE_PLANS } from "@/lib/oryn-responde";
+import { getService } from "@/lib/services";
 import { pageMetadata } from "@/lib/seo";
+import { CTA } from "@/lib/site";
 
 export const revalidate = 300;
 
 export const metadata: Metadata = pageMetadata({
   title: "Oryn Responde | Asistente inteligente para consultas de clientes",
   description:
-    "Un asistente inteligente que responde las consultas de tus clientes, organiza la información y te ayuda a dar seguimiento, incluso cuando estás ocupado.",
+    "Un asistente inteligente que responde las consultas de sus clientes, organiza la información y le ayuda a dar seguimiento, incluso cuando está ocupado.",
   path: "/oryn-responde",
 });
+
+const service = getService("responde");
 
 export default async function OrynRespondePage() {
   const currentMarket = await getCurrentMarket();
   const marketId = currentMarket.market?.id ?? "do";
+  const R = ORYN_RESPONDE;
 
   return (
     <>
       <Header />
-      <main id="contenido">
-        <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 md:pt-16">
-          <p className="text-sm font-semibold uppercase tracking-wide text-accent">Servicio independiente · República Dominicana</p>
-          <h1 className="text-gradient-brand mt-2 max-w-[18ch] pb-[0.1em] text-[2.25rem] font-semibold leading-[1.06] sm:text-5xl">
-            {ORYN_RESPONDE.name}
-          </h1>
-          <p className="mt-4 max-w-[58ch] text-lg leading-relaxed text-body">
-            {ORYN_RESPONDE.positioning}
-          </p>
-          <p className="mt-3 max-w-[58ch] text-[15px] leading-relaxed text-muted">
-            No necesita mandar a hacer una página web nueva. Si ya tiene redes sociales, Google Maps o un sitio web y su reto es responder a tiempo y ordenar los mensajes, este servicio está pensado para usted.
-          </p>
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+      <main id="contenido" className={service.scope}>
+        <ServiceHero
+          service={service}
+          title={service.tagline}
+          subtitle="Un asistente contesta las consultas de sus clientes y le entrega cada caso ordenado, aunque usted esté ocupado."
+          chips={service.chips}
+        >
+          <div className="flex flex-col gap-3 sm:flex-row">
             <TrackedLink
-              href={whatsappUrl(ORYN_RESPONDE.whatsappMessage)}
+              href={whatsappUrl(R.whatsappMessage)}
               event="whatsapp_click"
               market={marketId}
               location="oryn_responde_hero_whatsapp"
-              className={buttonClass("primary", "lg", "w-full sm:w-auto")}
+              className={buttonClass("svc", "lg", "w-full sm:w-auto")}
             >
               <WhatsappLogo size={20} weight="duotone" aria-hidden="true" />
-              {ORYN_RESPONDE.ctaPrimary}
+              {R.ctaPrimary}
             </TrackedLink>
             <TrackedLink
               href={calUrl(null, "Quiero saber cómo funciona Oryn Responde")}
               event="cal_click"
               location="oryn_responde_hero_cal"
-              className={buttonClass("secondary", "lg", "w-full sm:w-auto")}
+              className={buttonClass("onPlumSecondary", "lg", "w-full sm:w-auto")}
             >
-              {ORYN_RESPONDE.ctaSecondary}
+              {CTA.call}
             </TrackedLink>
           </div>
-        </section>
+        </ServiceHero>
 
-        <OrynRespondeShowcase marketId={marketId} locationPrefix="oryn_responde_page" />
+        <ServiceWhat service={service} />
+        <ServiceWhy service={service} />
 
-        {/* Problems solved + What the business owner needs to do */}
-        <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 md:pt-24">
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-[var(--radius-panel)] border border-line bg-surface p-6 sm:p-8">
-              <IconTile icon={ClockCountdown} tone="rose" />
-              <h2 className="mt-4 text-2xl font-semibold text-ink">Qué problema resuelve</h2>
-              <ul className="mt-4 space-y-3 text-[15px] leading-relaxed text-body">
-                {ORYN_RESPONDE.problemsSolved.map((item) => (
-                  <li key={item} className="flex gap-2.5">
-                    <CheckCircle size={19} weight="duotone" className="mt-0.5 shrink-0 text-rose-ink" aria-hidden="true" />
-                    <span>{item}</span>
+        {/* Who it fits and what the owner does: short, scannable. */}
+        <section aria-labelledby="responde-para-quien" className="mx-auto max-w-6xl px-4 pt-20 sm:px-6 md:pt-28">
+          <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
+            <div>
+              <h2 id="responde-para-quien" className="text-2xl font-semibold text-ink sm:text-3xl">
+                Pensado para negocios como el suyo
+              </h2>
+              <ul className="mt-5 flex flex-wrap gap-2.5">
+                {R.targetBusinesses.map((b) => (
+                  <li key={b} className="rounded-full border border-[var(--svc)]/30 bg-[var(--svc-soft)] px-4 py-2 text-[15px] font-medium text-[var(--svc-ink)]">
+                    {b}
                   </li>
                 ))}
               </ul>
-            </div>
-
-            <div className="rounded-[var(--radius-panel)] border border-line bg-surface p-6 sm:p-8">
-              <IconTile icon={ListChecks} tone="teal" />
-              <h2 className="mt-4 text-2xl font-semibold text-ink">Qué necesita hacer usted para empezar</h2>
-              <p className="mt-2 text-sm text-muted">
-                Nosotros nos encargamos de toda la configuración técnica. De su parte solo necesitamos:
+              <p className="mt-5 max-w-[46ch] text-[15px] leading-relaxed text-muted">
+                No necesita una página web nueva. Si ya tiene redes, Google Maps o un sitio, empezamos desde ahí.
               </p>
-              <ol className="mt-4 space-y-3 text-[15px] leading-relaxed text-body">
-                {ORYN_RESPONDE.ownerSteps.map((step, idx) => (
-                  <li key={step} className="flex gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-soft text-xs font-semibold text-teal-ink">
-                      {idx + 1}
+            </div>
+            <div>
+              <h2 className="text-2xl font-semibold text-ink sm:text-3xl">Lo que necesitamos de usted</h2>
+              <p className="mt-2 text-[15px] text-muted">Nosotros hacemos toda la parte técnica.</p>
+              <ol className="mt-5 space-y-3.5 text-base leading-relaxed text-body">
+                {R.ownerSteps.map((step, i) => (
+                  <li key={step} className="flex gap-3.5">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--svc-soft)] text-sm font-semibold text-[var(--svc-ink)]">
+                      {i + 1}
                     </span>
                     <span>{step}</span>
                   </li>
                 ))}
               </ol>
-              <div className="mt-6 flex items-center gap-2 border-t border-line pt-4 text-sm text-muted">
-                <Handshake size={18} className="shrink-0 text-accent" aria-hidden="true" />
-                <span>
-                  ¿También necesita página web y aparecer en Google?{" "}
-                  <Link href="/servicios" className="font-semibold text-accent hover:underline">
-                    Conozca Oryn Presence
-                  </Link>
-                  .
-                </span>
-              </div>
+              <details className="mt-6 text-[15px] text-body">
+                <summary className="cursor-pointer select-none font-medium text-[var(--svc-ink)] hover:underline">Ver todo lo que incluye</summary>
+                <ul className="mt-3 space-y-2.5 leading-relaxed">
+                  {R.features.map((f) => (
+                    <li key={f.title} className="flex gap-2.5">
+                      <CheckCircle size={19} weight="duotone" className="mt-0.5 shrink-0 text-[var(--svc-ink)]" aria-hidden="true" />
+                      <span>
+                        <span className="font-semibold text-ink">{f.title}.</span> {f.text}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             </div>
           </div>
         </section>
 
+        <ServiceOrderSection
+          service="responde"
+          serviceName={R.name}
+          marketId={marketId}
+          plansTitle="Dos planes según cuántos mensajes recibe"
+          plansIntro={[
+            `Instalación: ${R.pricing.implementationRange}, en un único pago. La mensualidad se paga aparte.`,
+            R.pricing.provisionalNote,
+          ]}
+          plans={ORYN_RESPONDE_PLANS.map((p) => ({
+            id: p.id,
+            name: p.name,
+            forWho: p.forWho,
+            price: p.monthlyDisplay,
+            priceNote: p.conversationsLabel,
+            badge: p.badge,
+            features: [p.conversationsLabel, ...R.features.slice(0, 4).map((f) => f.title)],
+          }))}
+          smallPrint={[R.channels.disclosure]}
+          formTitle="Cuéntenos de su negocio"
+          formIntro="Déjenos sus datos y le explicamos cómo funcionaría Oryn Responde en su caso. Sin costo ni compromiso."
+          whatsappMessage={R.whatsappMessage}
+          calSummary="Consulta sobre Oryn Responde"
+        />
+
+        <OtherServices current="responde" />
         <ClosingCta location="oryn_responde_closing" />
       </main>
       <Footer />
+      <JsonLd data={serviceSchema({ name: R.name, description: metadata.description as string, path: "/oryn-responde" })} />
     </>
   );
 }

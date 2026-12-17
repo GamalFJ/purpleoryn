@@ -7,7 +7,7 @@ import { TIER_CTA, type Tier } from "@/lib/tiers";
 
 // A plan's own call to action (label and action from TIER_CTA). The
 // recommended plan gets the filled button so the three don't carry equal
-// weight. On /servicios `select` preselects the plan in the form on the same
+// weight. On /oryn-presence `select` preselects the plan in the form on the same
 // page; elsewhere the form action links there.
 export function TierCta({
   tier,
@@ -40,7 +40,7 @@ export function TierCta({
     );
   }
   return (
-    <Link href={`/servicios?plan=${tier.slug}#elegir-plan`} className={cls}>
+    <Link href={`/oryn-presence?plan=${tier.slug}#elegir-plan`} className={cls}>
       {label}
     </Link>
   );

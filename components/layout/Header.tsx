@@ -6,6 +6,7 @@ import { calUrl } from "@/lib/links";
 import { getSeasonalState } from "@/lib/seasonal";
 import { CTA, NAV_LINKS, SITE } from "@/lib/site";
 import { MobileMenu } from "./MobileMenu";
+import { ServicesMenu } from "./ServicesMenu";
 
 export function Header() {
   const seasonal = getSeasonalState("dr");
@@ -35,10 +36,11 @@ export function Header() {
           <span className="hidden font-display text-[17px] font-semibold tracking-tight sm:inline">{SITE.name}</span>
         </Link>
 
-        {/* xl, not lg: with six links the nav plus the CTA button no longer fit
-            next to the logo at 1024px without overflowing the viewport. */}
+        {/* xl, not lg: the nav plus the CTA button do not fit next to the logo
+            at 1024px without overflowing the viewport. */}
         <nav aria-label="Principal" className="ml-auto hidden xl:block">
           <ul className="flex items-center gap-5 text-[15px] text-muted xl:gap-7">
+            <ServicesMenu />
             {NAV_LINKS.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="transition-colors hover:text-ink">

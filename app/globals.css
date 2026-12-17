@@ -330,3 +330,102 @@ html[data-market="dr"][data-season="christmas"] {
   --warm-line: #8a6a1f;
   color-scheme: dark;
 }
+
+/* ─── per-service identity ────────────────────────────────────────────────── */
+/* Each Oryn service owns one color family. Wrap a page, card or section in
+   .svc-presence / .svc-responde / .svc-operations and use var(--svc*).
+   --svc-ink is the AA-safe text color on --paper; --svc-btn-a/b are the
+   button gradient stops (white text passes 4.5:1 on both). */
+.svc-presence {
+  --svc: #2563eb;
+  --svc-2: #06b6d4;
+  --svc-ink: #1d4ed8;
+  --svc-soft: #e8effe;
+  --svc-glow: 37 99 235;
+  --svc-btn-a: #1d4ed8;
+  --svc-btn-b: #3b4fd6;
+}
+.svc-responde {
+  --svc: #059669;
+  --svc-2: #84cc16;
+  --svc-ink: #047857;
+  --svc-soft: #e2f6ee;
+  --svc-glow: 5 150 105;
+  --svc-btn-a: #047857;
+  --svc-btn-b: #0f766e;
+}
+.svc-operations {
+  --svc: #ea580c;
+  --svc-2: #f59e0b;
+  --svc-ink: #c2410c;
+  --svc-soft: #fdeee2;
+  --svc-glow: 234 88 12;
+  --svc-btn-a: #c2410c;
+  --svc-btn-b: #b45309;
+}
+@media (prefers-color-scheme: dark) {
+  .svc-presence {
+    --svc-ink: #8ab4ff;
+    --svc-soft: #121d3d;
+  }
+  .svc-responde {
+    --svc-ink: #6ee7b7;
+    --svc-soft: #0c2a20;
+  }
+  .svc-operations {
+    --svc-ink: #fdba74;
+    --svc-soft: #301609;
+  }
+}
+
+@utility bg-svc-action {
+  background-image: linear-gradient(115deg, var(--svc-btn-a) 0%, var(--svc-btn-b) 50%, var(--svc-btn-a) 100%);
+  background-size: 200% 100%;
+  background-position: 0% 50%;
+  &:hover {
+    background-position: 100% 50%;
+  }
+}
+
+@utility text-gradient-svc {
+  background-image: linear-gradient(100deg, var(--svc) 0%, var(--svc-2) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Slow conic sweep behind service heroes. */
+@keyframes svc-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@utility animate-svc-sweep {
+  animation: svc-sweep 28s linear infinite;
+}
+
+/* Soft expanding ring used on "live" indicators. */
+@keyframes svc-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  80%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@utility animate-svc-ping {
+  animation: svc-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Marquee-free infinite drift of a gradient sheen across a card edge. */
+@keyframes svc-sheen {
+  from {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}

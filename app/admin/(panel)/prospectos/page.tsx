@@ -70,7 +70,7 @@ export default async function ProspectosPage({ searchParams }: { searchParams: S
       {!leads?.length ? (
         <div className="mt-8 rounded-[var(--radius-panel)] border border-line bg-surface p-6 sm:p-8">
           <h2 className="text-lg font-semibold sm:text-xl">{filter ? `No leads in "${LEAD_STATUS_LABEL[filter]}"` : "No leads yet"}</h2>
-          <p className="mt-2 text-sm text-muted sm:text-[15px]">When someone submits the plan form on /servicios, it shows up here.</p>
+          <p className="mt-2 text-sm text-muted sm:text-[15px]">When someone submits the plan form on /oryn-presence, it shows up here.</p>
         </div>
       ) : (
         <ul className="mt-6 divide-y divide-line rounded-[var(--radius-panel)] border border-line bg-surface">

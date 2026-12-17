@@ -70,7 +70,7 @@ export function Hero({ settings }: { settings: SiteSettings }) {
           </h1>
           <p className="mt-4 sm:mt-5 max-w-[46ch] text-base sm:text-lg leading-relaxed text-body">{settings.heroSubheadline}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="/servicios#elegir-plan" className={buttonClass("primary", "lg", "w-full sm:w-auto")}>
+            <Link href="/servicios" className={buttonClass("primary", "lg", "w-full sm:w-auto")}>
               {CTA.plan}
             </Link>
             <TrackedLink href={calUrl()} event="cal_click" location="hero" className={buttonClass("secondary", "lg", "w-full sm:w-auto")}>

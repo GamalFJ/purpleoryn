@@ -72,7 +72,7 @@ export default function ComoTrabajamosPage() {
           <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-body">
             Agende su asesoría de 20 minutos para evaluar si su negocio califica para Oryn Presence y definir el alcance ideal.
           </p>
-          <Link href="/servicios#elegir-plan" className={buttonClass("primary", "lg", "mt-8")}>
+          <Link href="/oryn-presence#elegir-plan" className={buttonClass("primary", "lg", "mt-8")}>
             Agendar asesoría
           </Link>
         </section>

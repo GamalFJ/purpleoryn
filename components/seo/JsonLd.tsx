@@ -51,7 +51,7 @@ export function offerCatalogSchema(tiers: Tier[], addons: Addon[]) {
     "@context": "https://schema.org",
     "@type": "Service",
     name: "Planes de Oryn Presence - Purple Cove Labs",
-    url: `${SITE.url}/servicios`,
+    url: `${SITE.url}/oryn-presence`,
     provider: { "@id": `${SITE.url}/#business` },
     hasOfferCatalog: {
       "@type": "OfferCatalog",

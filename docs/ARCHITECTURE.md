@@ -105,7 +105,7 @@ Stored on the existing `chat_sessions` row (no second store): `state`, `intent`,
 
 ## Integrations
 
-- **Cal.com** [implemented, link-only] — `CAL_URL` in `lib/site.ts`; `calUrl()` (`lib/links.ts`)
+- **Cal.com** [implemented, link-only] — `CAL_URL` (DR, Spanish 20-min) in `lib/site.ts`, `CAL_URL_US` in `lib/site-us.ts`; `calUrl()` (`lib/links.ts`)
   prefills `metadata[plan]` and notes; `TrackedLink` fires a `cal_click` analytics event.
   No API, no webhook, so a booking can never be confirmed back into chat state.
 - **WhatsApp** [implemented, link-only] — `whatsappUrl()` builds `wa.me` links from the number in

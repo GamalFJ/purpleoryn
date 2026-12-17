@@ -6,7 +6,9 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { List, X } from "@phosphor-icons/react";
 import { buttonClass } from "@/components/ui/button";
+import { SERVICE_ICON } from "@/components/services/icons";
 import { CTA } from "@/lib/site";
+import { SERVICES } from "@/lib/services";
 
 export function MobileMenu({ links }: { links: readonly { href: string; label: string }[] }) {
   const [open, setOpen] = useState(false);
@@ -48,7 +50,31 @@ export function MobileMenu({ links }: { links: readonly { href: string; label: s
             className="absolute inset-x-0 top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-line bg-paper px-4 pb-6 pt-2 shadow-[0_24px_40px_-24px_rgb(28_16_48/0.35)]"
           >
             <nav aria-label="Menú móvil">
-              <ul className="divide-y divide-line">
+              <p className="pt-3 text-sm font-semibold text-muted">Servicios</p>
+              <ul className="mt-1 space-y-1">
+                {SERVICES.map((s) => {
+                  const I = SERVICE_ICON[s.id];
+                  return (
+                    <li key={s.id} className={s.scope}>
+                      <Link href={s.href} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-2xl p-2.5 active:bg-[var(--svc-soft)]">
+                        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-[var(--svc)] to-[var(--svc-2)] text-white">
+                          <I size={22} weight="duotone" aria-hidden="true" />
+                        </span>
+                        <span>
+                          <span className="block font-semibold text-[var(--svc-ink)]">{s.name}</span>
+                          <span className="block text-sm leading-snug text-muted">{s.tagline}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+                <li>
+                  <Link href="/servicios#cuestionario" onClick={() => setOpen(false)} className="flex h-12 items-center px-2.5 text-[15px] font-medium text-accent">
+                    ¿No sabe cuál elegir? Responda 5 preguntas
+                  </Link>
+                </li>
+              </ul>
+              <ul className="mt-2 divide-y divide-line border-t border-line">
                 {links.map((l) => (
                   <li key={l.href}>
                     <Link href={l.href} className="flex h-14 items-center text-lg font-medium" onClick={() => setOpen(false)}>
@@ -58,7 +84,7 @@ export function MobileMenu({ links }: { links: readonly { href: string; label: s
                 ))}
               </ul>
             </nav>
-            <Link href="/servicios#elegir-plan" className={buttonClass("secondary", "lg", "mt-4 w-full")} onClick={() => setOpen(false)}>
+            <Link href="/servicios" className={buttonClass("secondary", "lg", "mt-4 w-full")} onClick={() => setOpen(false)}>
               {CTA.plan}
             </Link>
           </motion.div>

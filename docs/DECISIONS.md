@@ -234,5 +234,15 @@ recommendation turn, nothing is forced. The E2 retry call is gone (replaced by 2
 
 **Decision:** Oryn Operations has its own page and home section, config in `lib/oryn-operations.ts`, and publishes no prices,
 discounts, founding rates, campaign dates or usage budgets anywhere in the repo. It is not an Oryn Presence plan or add-on: it stays
-out of `tiers`/`addons`, the `/servicios` form and the ROI calculator. Its "Agendar asesoría" uses a separate Cal.com event
-(`CAL_URL_ORYN_OPERATIONS`). **Consequences:** plan cards say "Precio en asesoría"; Service JSON-LD has no `offers`.
+out of `tiers`/`addons`, the Presence order form and the ROI calculator. (Its separate Cal.com event became the single DR `CAL_URL` on
+2026-12-17, see D28.) **Consequences:** plan cards say "Precio en asesoría"; Service JSON-LD has no `offers`.
+
+
+## D28 — Servicios is a chooser; each Oryn service is its own page with its own plans and form (2026-12-17, owner request)
+
+**Decision:** `/servicios` only helps a visitor pick (three cards + a 5-question quiz). Oryn Presence (`/oryn-presence`), Oryn Responde and
+Oryn Operations each have their own page, plans and request form, so no service is repeated inside another. The header has one "Servicios" menu.
+Each service has its own color (blue, emerald, orange). Copy is plain Spanish, three blocks per service (what we do, what you get, why it fits),
+kept in `lib/services.ts`. Every DR booking button uses one constant, `CAL_URL` (the Spanish 20-minute event); the U.S. link is `CAL_URL_US` in `lib/site-us.ts`.
+**Consequences:** `/servicios#elegir-plan`, `#comparacion` and `#calculadora` moved to `/oryn-presence`; Responde and Operations requests are stored in
+`market_leads` (not `leads`), so they appear in Admin Market Leads, not Prospectos.

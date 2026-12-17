@@ -110,7 +110,7 @@ export function RoiTeaser({ tiers }: { tiers: Tier[] }) {
               </motion.div>
             )}
           </AnimatePresence>
-          <Link href={`/servicios?${params.toString()}#calculadora`} className={buttonClass("primary", "md", "mt-6 w-full sm:w-fit")}>
+          <Link href={`/oryn-presence?${params.toString()}#calculadora`} className={buttonClass("primary", "md", "mt-6 w-full sm:w-fit")}>
             Ver cálculo completo
           </Link>
         </div>

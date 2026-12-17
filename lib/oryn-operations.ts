@@ -197,31 +197,6 @@ export const ORYN_OPERATIONS_PLANS: readonly OrynOperationsPlan[] = [
   },
 ] as const;
 
-// "¿Cuál servicio necesita su negocio?" Each service has its own illustration.
-export const SERVICE_COMPARISON = [
-  {
-    name: "Oryn Presence",
-    text: "Si necesita página web, aparecer en Google y un agente que responda.",
-    href: "/servicios",
-    image: "/media/services/oryn-presence.webp",
-    current: false,
-  },
-  {
-    name: "Oryn Responde",
-    text: "Si ya está en línea, pero responde tarde o se le pierden las consultas.",
-    href: "/oryn-responde",
-    image: "/media/services/oryn-responde.webp",
-    current: false,
-  },
-  {
-    name: "Oryn Operations",
-    text: "Si ya tiene clientes todos los días y necesita ordenar solicitudes, citas y cotizaciones.",
-    href: "/oryn-operations",
-    image: "/media/services/oryn-operations.webp",
-    current: true,
-  },
-] as const;
-
 export const ORYN_OPERATIONS_FAQ = [
   {
     q: "¿Oryn Operations sustituye a mi equipo?",

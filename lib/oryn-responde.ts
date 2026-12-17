@@ -123,22 +123,3 @@ export const ORYN_RESPONDE = {
   ctaSecondary: "Solicitar información",
   whatsappMessage: "Hola Purple Cove Labs, quiero saber cómo funciona Oryn Responde para mi negocio.",
 } as const;
-
-export const PRESENCE_VS_RESPONDE = [
-  {
-    name: "Oryn Responde",
-    idealFor: "Negocios que ya tienen página web, Instagram o presencia en línea y solo necesitan responder mejor y organizar sus consultas.",
-    includes: "Asistente de IA, calificación de consultas, resumen organizado, un flujo de seguimiento y paso a atención humana.",
-    pricing: "Implementación en un único pago (RD$8,500–RD$12,500) + plan Esencial (RD$3,500/mes) o Plus (RD$5,500/mes).",
-    href: "/oryn-responde",
-    cta: "Ver Oryn Responde",
-  },
-  {
-    name: "Oryn Presence",
-    idealFor: "Negocios que quieren construir o renovar toda su presencia digital: página web, visibilidad en Google y captación de clientes.",
-    includes: "Página web enfocada en conversión, ficha en Google Maps, medición de resultados y agente de IA integrado.",
-    pricing: "Tres planes (Presencia, Conversión y Autoridad) desde RD$15,499.99 de implementación + mensualidad.",
-    href: "/servicios#comparacion",
-    cta: "Comparar planes Presence",
-  },
-] as const;
