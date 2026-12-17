@@ -15,11 +15,10 @@ export const SITE = {
   instagramHandle: "@purplecovelabs.ai",
 } as const;
 
-export const CAL_URL = "https://cal.com/purple-cove-labs/purple-oryn-free-15-minute-lead-response-demo";
-// Oryn Operations "Agendar asesoría" (owner-confirmed 2026-12-15). Only the
-// Oryn Operations page and home section use it; the rest of the DR site keeps CAL_URL.
-export const CAL_URL_ORYN_OPERATIONS = "https://cal.com/purple-cove-labs/20-min-cafe-virtual";
-export const CAL_URL_US = "https://cal.com/purple-cove-labs/purple-oryn-free-15-minute-lead-response-demo";
+// Dominican site: every "Agendar asesoría" button (Spanish, 20 min, Google Meet,
+// Santo Domingo time). All DR buttons go through calUrl(), which defaults to this.
+export const CAL_URL = "https://cal.com/purple-cove-labs/20-min-cafe-virtual";
+// The U.S. link lives in lib/site-us.ts (CAL_URL_US).
 
 // Link to paste into the Google Business Profile "website" field so GA4 can
 // attribute Business Profile traffic. Canonical tags ignore the query string.

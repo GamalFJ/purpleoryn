@@ -3,9 +3,8 @@ import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { buttonClass } from "@/components/ui/button";
 import { calUrl } from "@/lib/links";
 import { ORYN_OPERATIONS, ORYN_OPERATIONS_CAL_SUMMARY, ORYN_OPERATIONS_WHATSAPP_URL } from "@/lib/oryn-operations";
-import { CAL_URL_ORYN_OPERATIONS } from "@/lib/site";
 
-export const ORYN_OPERATIONS_CAL_HREF = calUrl(null, ORYN_OPERATIONS_CAL_SUMMARY, CAL_URL_ORYN_OPERATIONS);
+export const ORYN_OPERATIONS_CAL_HREF = calUrl(null, ORYN_OPERATIONS_CAL_SUMMARY);
 
 // "Escribir ORYN por WhatsApp". Reuses the site's whatsapp_click event.
 export function OoWhatsAppButton({

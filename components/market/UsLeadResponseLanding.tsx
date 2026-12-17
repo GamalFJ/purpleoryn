@@ -32,7 +32,7 @@ import { IconTile } from '@/components/ui/IconTile';
 import { cn } from '@/lib/cn';
 import type { MarketConfig } from '@/markets/types';
 import { submitMarketOrder, type MarketOrderResult } from '@/app/actions/market-order';
-import { CAL_URL } from '@/lib/site';
+import { CAL_URL_US } from '@/lib/site-us';
 
 interface UsLeadResponseLandingProps {
   config: MarketConfig;
@@ -1169,7 +1169,7 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
               </a>
 
               <a
-                href={CAL_URL}
+                href={CAL_URL_US}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center text-xs text-plum-muted hover:text-plum-ink px-2 py-2 underline"
@@ -1287,7 +1287,7 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
                         <ArrowSquareOut size={16} weight="bold" />
                       </a>
                       <a
-                        href={CAL_URL}
+                        href={CAL_URL_US}
                         target="_blank"
                         rel="noopener noreferrer"
                         className={buttonClass('primary', 'md', 'w-full justify-center text-center whitespace-normal py-3 active:scale-[0.98] transition-transform touch-manipulation shadow-md')}
@@ -1514,7 +1514,7 @@ export function UsLeadResponseLanding({ config }: UsLeadResponseLandingProps) {
                         <ArrowSquareOut size={12} />
                       </a>
                       <a
-                        href={CAL_URL}
+                        href={CAL_URL_US}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-semibold text-accent hover:underline flex items-center gap-1 transition-colors"
