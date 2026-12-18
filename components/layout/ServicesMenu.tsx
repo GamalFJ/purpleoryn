@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, CaretDown, Compass } from "@phosphor-icons/react";
+import { ComingSoonBadge } from "@/components/services/ComingSoonBadge";
 import { SERVICE_ICON } from "@/components/services/icons";
 import { cn } from "@/lib/cn";
 import { SERVICES } from "@/lib/services";
@@ -44,17 +45,22 @@ export function ServicesMenu() {
 
   return (
     <li ref={root} className="relative" onMouseEnter={enter} onMouseLeave={leave}>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-haspopup="true"
-        aria-controls="menu-servicios"
-        onClick={() => setOpen((v) => !v)}
-        className={cn("inline-flex cursor-pointer items-center gap-1.5 transition-colors hover:text-ink", (open || active) && "text-ink")}
-      >
-        Servicios
-        <CaretDown size={14} weight="bold" className={cn("transition-transform duration-300", open && "rotate-180")} aria-hidden="true" />
-      </button>
+      <span className={cn("inline-flex items-center gap-0.5 transition-colors hover:text-ink", (open || active) && "text-ink")}>
+        <Link href="/servicios" aria-current={pathname === "/servicios" ? "page" : undefined} className="cursor-pointer py-1">
+          Servicios
+        </Link>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-haspopup="true"
+          aria-controls="menu-servicios"
+          aria-label="Ver los servicios"
+          onClick={() => setOpen(true)}
+          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full hover:bg-accent-soft"
+        >
+          <CaretDown size={14} weight="bold" className={cn("transition-transform duration-300", open && "rotate-180")} aria-hidden="true" />
+        </button>
+      </span>
 
       <AnimatePresence>
         {open && (
@@ -81,7 +87,10 @@ export function ServicesMenu() {
                           <I size={24} weight="duotone" aria-hidden="true" />
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block font-display text-base font-semibold text-[var(--svc-ink)]">{s.name}</span>
+                          <span className="flex items-center gap-2 font-display text-base font-semibold text-[var(--svc-ink)]">
+                            {s.name}
+                            {s.comingSoon && <ComingSoonBadge />}
+                          </span>
                           <span className="block text-sm leading-snug text-muted">{s.tagline}</span>
                         </span>
                         <ArrowRight size={18} className="shrink-0 text-[var(--svc-ink)] opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-1 group-hover:opacity-100" aria-hidden="true" />

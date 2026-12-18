@@ -109,10 +109,13 @@ export function OtherServices({ current }: { current: ServiceCopy["id"] }) {
             <Image src={s.image} alt="" fill sizes="(min-width: 768px) 50vw, 90vw" className="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
             <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-plum via-plum/75 to-plum/10" />
             <span aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-1.5 bg-linear-to-r from-[var(--svc)] to-[var(--svc-2)]" />
-            <h3 className="font-display text-2xl font-semibold text-plum-ink">{s.name}</h3>
+            <h3 className="flex flex-wrap items-center gap-3 font-display text-2xl font-semibold text-plum-ink">
+              {s.name}
+              {s.comingSoon && <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-plum-ink ring-1 ring-white/25">Próximamente</span>}
+            </h3>
             <p className="mt-1.5 text-[15px] leading-relaxed text-plum-ink/85">{s.forWho}</p>
             <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white">
-              Ver {s.name}
+              {s.comingSoon ? "Ver y pedir aviso" : `Ver ${s.name}`}
               <ArrowRight size={18} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
             </span>
           </Link>

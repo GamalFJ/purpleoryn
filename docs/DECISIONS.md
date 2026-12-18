@@ -241,8 +241,23 @@ out of `tiers`/`addons`, the Presence order form and the ROI calculator. (Its se
 ## D28 — Servicios is a chooser; each Oryn service is its own page with its own plans and form (2026-12-17, owner request)
 
 **Decision:** `/servicios` only helps a visitor pick (three cards + a 5-question quiz). Oryn Presence (`/oryn-presence`), Oryn Responde and
-Oryn Operations each have their own page, plans and request form, so no service is repeated inside another. The header has one "Servicios" menu.
+Oryn Operations each had their own page, plans and request form, so no service is repeated inside another. The header has one "Servicios" menu.
 Each service has its own color (blue, emerald, orange). Copy is plain Spanish, three blocks per service (what we do, what you get, why it fits),
 kept in `lib/services.ts`. Every DR booking button uses one constant, `CAL_URL` (the Spanish 20-minute event); the U.S. link is `CAL_URL_US` in `lib/site-us.ts`.
 **Consequences:** `/servicios#elegir-plan`, `#comparacion` and `#calculadora` moved to `/oryn-presence`; Responde and Operations requests are stored in
 `market_leads` (not `leads`), so they appear in Admin Market Leads, not Prospectos.
+
+(D28 note: Oryn Responde was merged into Oryn Operations the same day, see D29.)
+
+
+## D29 — Oryn Responde merged into Oryn Operations; Oryn Frecuente added as coming soon (2026-12-17, owner request)
+
+**Decision:** Responde and Operations did the same first half of the job (answer customers, capture details, notify the team, hand off to a person), so
+Responde is retired as a separate service. Oryn Operations absorbs it and widens its audience to any established business that loses customers to slow
+replies or a messy request flow (home services first; also real estate agencies, clinics, salons, workshops). Operations keeps "Precio en asesoría": no
+price is published anywhere, and Responde's published prices were removed. `/oryn-responde` is deleted with a permanent 301 to `/oryn-operations`; old
+Responde leads stay in `market_leads` unchanged. In its slot and color (emerald) goes **Oryn Frecuente**, announced as "Próximamente": QR, AI and WhatsApp
+systems to bring customers back, in three versions (Mesa IA, Retención, Membresía). It has no plans or prices, only a waitlist form that writes to
+`market_leads` (`source` `oryn-frecuente-waitlist`) and alerts Telegram. **Consequences:** `ServiceId` is `presence | frecuente | operations`; the
+questionnaire sends former Responde answers to Operations and adds fidelization answers that lead to Frecuente; the chat assistant knows Operations (no
+price) and Frecuente (not available). When Frecuente launches: add plans, drop `comingSoon`, and decide its pricing policy in a new entry.

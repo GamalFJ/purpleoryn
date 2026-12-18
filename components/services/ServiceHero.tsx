@@ -7,10 +7,10 @@ import {
   Bell,
   CalendarCheck,
   ChatCircleDots,
-  CheckCircle,
   CursorClick,
   MapPinArea,
-  Receipt,
+  QrCode,
+  Sparkle,
   WhatsappLogo,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
@@ -28,13 +28,13 @@ const CHIPS: Record<ServiceId, { icon: Icon; label: string; pos: string }[]> = {
     { icon: CursorClick, label: "Visita a su página", pos: "-right-2 top-1/3 sm:-right-6" },
     { icon: WhatsappLogo, label: "Le escriben por WhatsApp", pos: "-left-2 bottom-10 sm:-left-10" },
   ],
-  responde: [
-    { icon: ChatCircleDots, label: "Nuevo mensaje", pos: "-left-3 top-10 sm:-left-8" },
-    { icon: CheckCircle, label: "Ya respondido", pos: "-right-2 top-1/2 sm:-right-6" },
-    { icon: Bell, label: "Caso listo para usted", pos: "-left-2 bottom-8 sm:-left-10" },
+  frecuente: [
+    { icon: QrCode, label: "Escanea el código", pos: "-left-3 top-10 sm:-left-8" },
+    { icon: Sparkle, label: "La IA le recomienda", pos: "-right-2 top-1/2 sm:-right-6" },
+    { icon: WhatsappLogo, label: "Lo invita a volver", pos: "-left-2 bottom-8 sm:-left-10" },
   ],
   operations: [
-    { icon: Receipt, label: "Solicitud recibida", pos: "-left-3 top-8 sm:-left-8" },
+    { icon: ChatCircleDots, label: "Cliente respondido", pos: "-left-3 top-8 sm:-left-8" },
     { icon: CalendarCheck, label: "Cita agendada", pos: "-right-2 top-1/3 sm:-right-6" },
     { icon: Bell, label: "Cotización en seguimiento", pos: "-left-2 bottom-10 sm:-left-10" },
   ],

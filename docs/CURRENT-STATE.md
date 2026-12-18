@@ -104,30 +104,38 @@ is `unknown`; a genuinely off-topic message inside an active flow keeps that flo
   renders `roi` / `recommend_plan` / `offer_call` actions). It ignores `state`, `intent`, `stateUpdate`.
 - Admin `conversaciones` (read-only) now also shows `state`, `intent`, `booking_status`, `handoff_status`, the last error code and the saved qualification (Step 5; not yet seen live).
 
-## Services restructure (2026-12-17, not yet committed)
+## Services restructure (2026-12-17; Responde merged into Operations, Frecuente added, D28 + D29)
 
 - **One "Servicios" tab.** `/servicios` is only a chooser: intro, three service cards (`components/services/ServiceCards.tsx`) and a
-  5-question questionnaire (`ServiceQuiz.tsx`, scoring in `lib/services.ts`, no backend). The header has a "Servicios" dropdown
-  (`components/layout/ServicesMenu.tsx`) with the three services; `NAV_LINKS` keeps only Cómo trabajamos, Portafolio, Preguntas.
-- **Each service has its own page, plans and form**, all built from the same pieces (`components/services/*`: `ServiceHero`,
-  `ServiceWhat`, `ServiceWhy`, `ServiceOrderSection`, `OtherServices`) and the shared copy in `lib/services.ts`:
-  - `/oryn-presence` (new, moved out of `/servicios`): plans from Supabase `tiers`, add-ons, `OfferBlock` and the existing order form (`LeadForm`, `submitLead`).
-    `PlanSelectionProvider` and `?plan=` preselection now live here. Redirects: `/planes` and `/calculator.html` point here.
-  - `/oryn-responde`: two plans from `lib/oryn-responde.ts` (prices unchanged) + its own request form.
-  - `/oryn-operations`: three plans from `lib/oryn-operations.ts` ("Precio en asesoría", unchanged) + its own request form, `FlowScene` kept.
-- **Request forms for Responde and Operations:** `components/services/ServiceOrderSection.tsx` + `app/servicios/service-actions.ts`
-  (`submitServiceLead`). Writes to `market_leads` (`tier_interest` = plan name, `source` = `responde_form` / `operations_form`) and sends a Telegram
-  alert. No migration, no new table. Presence still writes to `leads` + `orders`.
-- **Colors per service** via `.svc-presence` (blue), `.svc-responde` (emerald), `.svc-operations` (orange) in `globals.css`
+  5-question questionnaire (`ServiceQuiz.tsx`, scoring in `lib/services.ts`, no backend). The header "Servicios" is a real link to `/servicios`
+  with a caret button that opens the dropdown (`components/layout/ServicesMenu.tsx`; hover or caret opens it, clicking the word navigates);
+  the mobile menu heading also links there. `NAV_LINKS` keeps only Cómo trabajamos, Portafolio, Preguntas.
+- **Three services, each its own page**, built from the same pieces (`components/services/*`) and the shared copy in `lib/services.ts`
+  (`ServiceId` = `presence` | `frecuente` | `operations`; `comingSoon` flag drives the "Próximamente" badge):
+  - `/oryn-presence` (moved out of `/servicios`): plans from Supabase `tiers`, add-ons, `OfferBlock` and the existing order form (`LeadForm`, `submitLead`).
+    `PlanSelectionProvider` and `?plan=` preselection live here. Redirects: `/planes` and `/calculator.html` point here.
+  - `/oryn-operations`: absorbs everything Oryn Responde did (answer customers, capture details, notify the team, hand off to a person) plus qualify, assign,
+    appointments, reminders, quote follow-up and reports. Audience: any established business that loses customers to slow replies or a messy request flow
+    (home services first, then real estate agencies, clinics, salons, workshops; `OperationsAudience.tsx`). Three plans from `lib/oryn-operations.ts`,
+    **"Precio en asesoría" only; no prices anywhere on the site**. Own request form; `FlowScene`, FAQ and the PDF card (renders only when `pdf` is set) kept.
+  - `/oryn-frecuente`: **coming soon**, no plans and no prices. Three versions (Mesa IA, Retención, Membresía) from `lib/oryn-frecuente.ts`
+    (`FrecuenteVersions.tsx`) and a waitlist form (`WaitlistSection.tsx`, anchor `#lista-de-espera`) instead of plan cards.
+    Not in `serviceSchema` JSON-LD. The photo is the old Responde image renamed (`public/media/services/oryn-frecuente.webp`); replace it with a dedicated one when available.
+  - `/oryn-responde` is deleted and 301-redirects to `/oryn-operations` (`next.config.ts`). `lib/oryn-responde.ts` and its published prices were removed.
+- **Forms:** `app/servicios/service-actions.ts` has `submitServiceLead` (Operations request) and `submitWaitlist` (Frecuente). Both write to
+  `market_leads` and send a Telegram alert; no migration. Operations: `tier_interest` = plan name, `source` = `operations_form`. Waitlist:
+  `tier_interest` = "Oryn Frecuente (lista de espera)", `source` = `oryn-frecuente-waitlist`, business type in `message`.
+  Old Responde rows in `market_leads` (`source` starting `responde_form`) are untouched. Presence still writes to `leads` + `orders`.
+- **Questionnaire:** every answer that used to point to Responde now points to Operations; "mis clientes no vuelven / quiero fidelizar" answers lead to
+  Frecuente, whose result shows "Próximamente" and a button to the waitlist.
+- **Colors per service** via `.svc-presence` (blue), `.svc-frecuente` (emerald, was `.svc-responde`), `.svc-operations` (orange) in `globals.css`
   (`--svc*` variables, `bg-svc-action`, button variants `svc` / `svcOutline`).
-- **Home:** `components/home/HomeServices.tsx` replaces the plan stairs, the Responde showcase and the Operations section.
-  Removed (orphaned): `TierStairs`, `StairStep`, `OrynRespondeShowcase`, `OrynOperationsSection`, `HowItWorksSummary`.
+- **Home:** `components/home/HomeServices.tsx` shows the three cards. Removed (orphaned): `TierStairs`, `StairStep`, `OrynRespondeShowcase`, `OrynOperationsSection`, `HowItWorksSummary`.
 - **Booking:** every DR "Agendar asesoría" uses `CAL_URL` (`https://cal.com/purple-cove-labs/20-min-cafe-virtual`) through `calUrl()`.
   The U.S. link is `CAL_URL_US` in `lib/site-us.ts` (only `/us`). `/ca` and `/ht` (`MarketLanding`) still hardcode the U.S. link.
-- Oryn Operations (2026-12-15): no prices anywhere; PDF card renders only when `ORYN_OPERATIONS.pdf` is set (null today); SEO has
-  `serviceSchema()` (no offers) and FAQPage JSON-LD. Images in `public/media/oryn-operations/*` and `public/media/services/*`.
+- **Chat assistant knowledge:** `lib/faq.ts` (Responde entries replaced by Operations and Frecuente) and an "OTHER SERVICES" block in `lib/agent/prompt.ts`
+  (Operations, no prices; Frecuente coming soon). Its plan links point to `/oryn-presence`.
 - Home hero video: `HeroVideo` + scoped `.hero-night` tokens in `globals.css`, enabled by `HERO_VIDEO` in `components/home/Hero.tsx`.
-- The Oryn chat assistant does not know about Oryn Operations yet; its plan links now point to `/oryn-presence`.
 
 ## Integrations
 

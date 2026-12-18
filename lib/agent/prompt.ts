@@ -100,10 +100,15 @@ ${APPROVED_CLAIMS.map((c) => `- ${c}`).join("\n")}
 FAQ (approved answers; keep the facts exactly and answer the visitor in "usted")
 ${faqBlock}
 
+OTHER SERVICES (approved facts; there are no published prices for these)
+- Oryn Operations: "Oryn Operations responde a sus clientes y organiza toda su operación de servicio." It answers customer messages, captures and qualifies each request, assigns it, schedules appointments, sends reminders, follows up on quotes and sends reports. For established businesses that lose customers to slow replies or a messy request flow: home services (A/C, plumbing, electricity), real estate agencies, clinics, salons and workshops. Three plans (Essential, Growth, Operations); the price is given only in the free consultation. Page: ${SITE.url}/oryn-operations
+- Oryn Frecuente: COMING SOON, not for sale yet, no plans or prices. QR, AI and WhatsApp systems to bring customers back, in three versions: Mesa IA (restaurants, cafés and bars), Retención (gyms and fitness studios) and Membresía (salons, barbershops and clinics). Visitors can join the waitlist on ${SITE.url}/oryn-frecuente. Never say it is available, never give a date or a price.
+- Oryn Responde no longer exists as a separate service: it is part of Oryn Operations.
+
 CONTACT
 - WhatsApp: ${SITE.phoneDisplay}
 - Email: ${SITE.email}
-- Services overview: ${SITE.url}/servicios. Oryn Presence plans and plan form: ${SITE.url}/oryn-presence
+- Services overview: ${SITE.url}/servicios. Oryn Presence plans and plan form: ${SITE.url}/oryn-presence. Oryn Operations: ${SITE.url}/oryn-operations. Oryn Frecuente waitlist: ${SITE.url}/oryn-frecuente
 - Process, the seven steps: ${SITE.url}/como-trabajamos
 - Oryn Presence document (PDF, the full system and plans): ${SITE.url}/docs/oryn-presence.pdf
 - Cómo trabajamos document (PDF, process and policies): ${SITE.url}/docs/como-trabajamos.pdf`;

@@ -1,7 +1,10 @@
 /**
  * Oryn Operations — Dominican Republic service configuration.
  *
- * Copy is word for word from the owner's service brief (2026-12-15).
+ * Plan copy is from the owner's service brief (2026-12-15). On 2026-12-17
+ * (D29) Oryn Responde was merged in: Operations now also answers customers
+ * and its audience is any established business that loses customers to slow
+ * replies or a messy request flow.
  * This service has no published prices: every plan card says "Precio en
  * asesoría". Do not add price, discount or usage-budget fields here.
  *
@@ -32,19 +35,20 @@ export const ORYN_OPERATIONS = {
   },
 
   home: {
-    eyebrow: "Nuevo · Para empresas establecidas de servicios del hogar",
+    eyebrow: "Para empresas establecidas que atienden clientes todos los días",
     title: "Oryn Operations: usted en el trabajo, su negocio respondiendo",
     text: "Oryn Operations es su oficina digital con IA. Responde a sus clientes, captura cada solicitud, agenda las citas y da seguimiento a las cotizaciones, aunque usted no tenga el teléfono en la mano. Nosotros lo instalamos, lo operamos y lo mantenemos por usted.",
   },
 
   hero: {
-    eyebrow: "Para empresas establecidas de servicios del hogar",
+    eyebrow: "Para empresas establecidas que atienden clientes todos los días",
     title: "Usted en el trabajo. Su negocio, respondiendo.",
-    subtitle: "Oryn Operations es su oficina digital con IA. Nosotros la instalamos, la operamos y la mantenemos.",
+    subtitle:
+      "Oryn Operations responde a sus clientes y organiza toda su operación de servicio. Nosotros la instalamos, la operamos y la mantenemos.",
   },
 
   problem: {
-    title: "Una cotización enviada sin seguimiento es una venta que se queda en el aire.",
+    title: "Un mensaje sin respuesta o una cotización sin seguimiento es una venta que se queda en el aire.",
     paragraphs: [
       "El cliente pidió precio, usted se lo envió, y después los dos se ocuparon. A los pocos días ese cliente ya contrató a otro.",
       "Oryn Operations da seguimiento a cada cotización a tiempo, responde las preguntas de siempre y le avisa a su equipo cuando un cliente contesta.",
@@ -66,11 +70,11 @@ export const ORYN_OPERATIONS = {
   flow: {
     title: "Así viaja una solicitud",
     steps: [
-      "Un cliente escribe pidiendo un servicio",
-      "El sistema confirma que recibió el mensaje",
-      "Captura nombre, zona, servicio y detalle del problema",
+      "Un cliente escribe pidiendo un servicio o una cita",
+      "El sistema le responde y confirma que recibió el mensaje",
+      "Captura nombre, servicio y detalle de lo que necesita",
       "La solicitud llega a la persona correcta de su equipo",
-      "Se coordina la cita",
+      "Se coordina la cita o la visita",
       "La cotización recibe seguimiento",
       "Usted ve qué está pendiente y qué se cerró",
     ],
@@ -99,7 +103,7 @@ export const ORYN_OPERATIONS = {
       label: "Su equipo",
       items: [
         "Define precios y disponibilidad",
-        "Confirma la hora de llegada del técnico",
+        "Confirma la hora de la visita o de la cita",
         "Atiende urgencias y casos especiales",
         "Aprueba los cambios del proceso",
       ],
@@ -107,8 +111,24 @@ export const ORYN_OPERATIONS = {
   },
 
   audience: {
-    title: "Para empresas de servicios que reciben clientes todos los días",
-    chips: ["Aire acondicionado", "Plomería", "Electricidad", "Otros servicios del hogar"],
+    title: "Para empresas establecidas que pierden clientes por responder tarde",
+    intro:
+      "Si le escriben clientes todos los días y algunos se pierden por una respuesta lenta o un proceso desordenado, Oryn Operations es para usted.",
+    chips: ["Servicios del hogar", "Inmobiliarias", "Clínicas", "Salones", "Talleres"],
+    // Home services stay first: they are the lead example.
+    items: [
+      {
+        title: "Servicios del hogar",
+        text: "Aire acondicionado, plomería y electricidad. Solicitudes, cotizaciones y citas con el técnico.",
+      },
+      {
+        title: "Agencias inmobiliarias",
+        text: "Consultas de compradores, calificación de quién va en serio, visitas a las propiedades y seguimiento.",
+      },
+      { title: "Clínicas", text: "Consultas de pacientes, citas y recordatorios." },
+      { title: "Salones", text: "Reservas, recordatorios y respuesta a los mensajes de sus clientes." },
+      { title: "Talleres", text: "Solicitudes de servicio, citas y seguimiento de cotizaciones." },
+    ],
   },
 
   plans: {
@@ -132,9 +152,9 @@ export const ORYN_OPERATIONS = {
   },
 
   seo: {
-    title: "Oryn Operations: oficina digital con IA para servicios del hogar",
+    title: "Oryn Operations: responde a sus clientes y organiza su operación",
     description:
-      "Solicitudes, citas y cotizaciones con seguimiento. Nosotros instalamos, operamos y mantenemos la oficina digital de su empresa de servicios.",
+      "Responde a sus clientes y organiza solicitudes, citas y cotizaciones. Nosotros instalamos, operamos y mantenemos la oficina digital de su empresa.",
   },
 
   // Text-free photos (Higgsfield), WebP in public/media/oryn-operations/.
@@ -204,7 +224,15 @@ export const ORYN_OPERATIONS_FAQ = [
   },
   {
     q: "¿Es un chatbot?",
-    a: "No es solo un chatbot. Responder es una parte. También captura la solicitud, la asigna y le da seguimiento. Nosotros operamos y vigilamos ese proceso.",
+    a: "No es solo un chatbot. Responder a sus clientes es una parte. También captura la solicitud, la asigna, agenda la cita y le da seguimiento. Nosotros operamos y vigilamos ese proceso.",
+  },
+  {
+    q: "¿Qué tipo de negocios usan Oryn Operations?",
+    a: "Empresas establecidas que reciben clientes todos los días: servicios del hogar como aire acondicionado, plomería y electricidad, agencias inmobiliarias, clínicas, salones y talleres.",
+  },
+  {
+    q: "¿Qué responde a mis clientes?",
+    a: "Responde precios, horarios, ubicación y preguntas frecuentes, solo con la información que usted aprueba. Cuando hace falta criterio humano, pasa el caso a una persona de su equipo.",
   },
   {
     q: "Ya usamos WhatsApp. ¿Tenemos que cambiarlo?",

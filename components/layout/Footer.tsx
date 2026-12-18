@@ -68,6 +68,7 @@ export async function Footer() {
                   <li key={s.id}>
                     <Link href={s.href} className="hover:text-accent">
                       {s.name}
+                      {s.comingSoon && <span className="ml-2 text-xs text-muted">(próximamente)</span>}
                     </Link>
                   </li>
                 ))}

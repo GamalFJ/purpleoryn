@@ -12,7 +12,7 @@ export const revalidate = 300;
 export const metadata = pageMetadata({
   title: "Servicios",
   description:
-    "Oryn Presence, Oryn Responde y Oryn Operations: tres servicios para negocios en República Dominicana. Elija el suyo o responda cinco preguntas y le decimos cuál le conviene.",
+    "Oryn Presence, Oryn Operations y Oryn Frecuente (próximamente): servicios para negocios en República Dominicana. Elija el suyo o responda cinco preguntas y le decimos cuál le conviene.",
   path: "/servicios",
 });
 

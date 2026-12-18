@@ -1,4 +1,4 @@
-// Every answer is derived from the tier table, Oryn Responde spec, the GBP
+// Every answer is derived from the tier table, the Oryn Operations spec, the GBP
 // service area or the client payment policy. No unverified guarantees are made.
 import { BONUSES_TEXT, CAP_TEXT, GUARANTEE_TEXT } from "@/lib/offer";
 import { SHOW_GUARANTEE } from "@/lib/site";
@@ -6,18 +6,23 @@ import { SHOW_GUARANTEE } from "@/lib/site";
 export const FAQ_ITEMS: { id: string; q: string; a: string }[] = [
   {
     id: "diferencia",
-    q: "¿Cuál es la diferencia entre Oryn Presence y Oryn Responde?",
-    a: "Oryn Responde es para negocios que ya tienen página web o redes sociales y principalmente necesitan responder rápido, calificar consultas y organizar el seguimiento de sus clientes. Oryn Presence es para negocios que quieren una presencia digital completa: página web, visibilidad en Google, ficha en Google Maps y asistente de IA integrado.",
+    q: "¿Cuál es la diferencia entre Oryn Presence y Oryn Operations?",
+    a: "Oryn Operations es para empresas establecidas que pierden clientes por responder tarde o por un proceso de solicitudes desordenado (servicios del hogar, inmobiliarias, clínicas, salones y talleres): responde a sus clientes y organiza solicitudes, citas y cotizaciones. Oryn Presence es para negocios que quieren una presencia digital completa: página web, visibilidad en Google, ficha en Google Maps y asistente de IA integrado.",
   },
   {
-    id: "oryn-responde-web",
-    q: "¿Necesito comprar una página web para usar Oryn Responde?",
-    a: "No. Oryn Responde funciona de forma independiente para negocios que ya tienen presencia en línea (redes sociales, Google Maps o sitio web actual) y quieren dejar de perder mensajes cuando están ocupados.",
+    id: "oryn-operations-web",
+    q: "¿Necesito comprar una página web para usar Oryn Operations?",
+    a: "No. Oryn Operations funciona de forma independiente para negocios que ya reciben clientes por WhatsApp, redes sociales, Google Maps o su sitio web actual, y quieren dejar de perder mensajes y solicitudes cuando están ocupados.",
   },
   {
-    id: "oryn-responde-pago",
-    q: "¿Cómo se paga Oryn Responde y qué incluye cada plan?",
-    a: "Oryn Responde tiene un único pago de implementación (entre RD$8,500 y RD$12,500 según la configuración, sin porcentajes ni pagos divididos) y una mensualidad aparte por el servicio continuo: Oryn Responde Esencial (RD$3,500/mes, hasta 300 conversaciones al mes) u Oryn Responde Plus (RD$5,500/mes, hasta 600 conversaciones al mes). No se ofrece uso ilimitado. Si conecta WhatsApp, los cargos por mensajería de WhatsApp / Meta se pagan directamente desde su propia cuenta de WhatsApp Business Platform (o se detallan aparte).",
+    id: "oryn-operations-pago",
+    q: "¿Cuánto cuesta Oryn Operations y qué incluye cada plan?",
+    a: "Oryn Operations tiene tres planes (Essential, Growth y Operations) según el volumen de su negocio. No publicamos precios: en una asesoría gratuita de 20 minutos le presentamos la instalación y la mensualidad por separado, sin compromiso. Cada plan incluye un uso mensual definido y no ofrece uso ilimitado.",
+  },
+  {
+    id: "oryn-frecuente",
+    q: "¿Qué es Oryn Frecuente?",
+    a: "Oryn Frecuente es un servicio que anunciamos como próximamente: sistemas con código QR, IA y WhatsApp para que los clientes de restaurantes, gimnasios, salones y clínicas vuelvan. Todavía no está a la venta y no tiene planes ni precios. Puede dejar sus datos en la lista de espera de su página para que le avisemos cuando esté disponible.",
   },
   {
     id: "incluye",

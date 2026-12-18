@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { List, X } from "@phosphor-icons/react";
 import { buttonClass } from "@/components/ui/button";
+import { ComingSoonBadge } from "@/components/services/ComingSoonBadge";
 import { SERVICE_ICON } from "@/components/services/icons";
 import { CTA } from "@/lib/site";
 import { SERVICES } from "@/lib/services";
@@ -50,7 +51,9 @@ export function MobileMenu({ links }: { links: readonly { href: string; label: s
             className="absolute inset-x-0 top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-line bg-paper px-4 pb-6 pt-2 shadow-[0_24px_40px_-24px_rgb(28_16_48/0.35)]"
           >
             <nav aria-label="Menú móvil">
-              <p className="pt-3 text-sm font-semibold text-muted">Servicios</p>
+              <Link href="/servicios" onClick={() => setOpen(false)} className="flex h-12 items-center text-lg font-semibold text-ink">
+                Servicios
+              </Link>
               <ul className="mt-1 space-y-1">
                 {SERVICES.map((s) => {
                   const I = SERVICE_ICON[s.id];
@@ -61,7 +64,10 @@ export function MobileMenu({ links }: { links: readonly { href: string; label: s
                           <I size={22} weight="duotone" aria-hidden="true" />
                         </span>
                         <span>
-                          <span className="block font-semibold text-[var(--svc-ink)]">{s.name}</span>
+                          <span className="flex items-center gap-2 font-semibold text-[var(--svc-ink)]">
+                            {s.name}
+                            {s.comingSoon && <ComingSoonBadge />}
+                          </span>
                           <span className="block text-sm leading-snug text-muted">{s.tagline}</span>
                         </span>
                       </Link>

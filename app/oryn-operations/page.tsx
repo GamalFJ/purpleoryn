@@ -6,6 +6,7 @@ import { FlowScene } from "@/components/oryn-operations/FlowScene";
 import { OoButtons } from "@/components/oryn-operations/OoButtons";
 import { PdfCard } from "@/components/oryn-operations/PdfCard";
 import { JsonLd, faqSchema, serviceSchema } from "@/components/seo/JsonLd";
+import { OperationsAudience } from "@/components/oryn-operations/OperationsAudience";
 import { ServiceHero } from "@/components/services/ServiceHero";
 import { ServiceOrderSection } from "@/components/services/ServiceOrderSection";
 import { OtherServices, ServiceWhat, ServiceWhy } from "@/components/services/ServiceSections";
@@ -38,14 +39,16 @@ export default async function OrynOperationsPage() {
       <main id="contenido" className={service.scope}>
         <ServiceHero
           service={service}
-          title={service.tagline}
-          subtitle="Una oficina digital que recibe las solicitudes, agenda las citas y da seguimiento a cada cotización. Nosotros la instalamos y la operamos."
+          title={O.hero.title}
+          subtitle={`${service.tagline} Nosotros la instalamos, la operamos y la mantenemos.`}
           chips={O.audience.chips}
         >
           <OoButtons location="oryn_operations_hero" marketId={marketId} tone="plum" />
         </ServiceHero>
 
         <ServiceWhat service={service} />
+
+        <OperationsAudience />
 
         {/* One request, start to finish: the one visual that explains the service. */}
         <FlowScene title={O.flow.title} steps={O.flow.steps} caption={O.flow.caption} />

@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
       { source: "/pricing", destination: "/servicios", permanent: true },
       { source: "/planes", destination: "/oryn-presence", permanent: true },
       { source: "/calculator.html", destination: "/oryn-presence#calculadora", permanent: true },
+      // Oryn Responde was merged into Oryn Operations (D29).
+      { source: "/oryn-responde", destination: "/oryn-operations", statusCode: 301 },
       { source: "/apps", destination: "/", permanent: true },
       { source: "/demos", destination: "/", permanent: true },
     ];

@@ -26,7 +26,7 @@ export interface OrderPlan {
 }
 
 interface Props {
-  service: "responde" | "operations";
+  service: "operations";
   serviceName: string;
   marketId: string;
   plansTitle: string;

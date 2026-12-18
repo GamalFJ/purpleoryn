@@ -333,7 +333,7 @@ html[data-market="dr"][data-season="christmas"] {
 
 /* ─── per-service identity ────────────────────────────────────────────────── */
 /* Each Oryn service owns one color family. Wrap a page, card or section in
-   .svc-presence / .svc-responde / .svc-operations and use var(--svc*).
+   .svc-presence / .svc-frecuente / .svc-operations and use var(--svc*).
    --svc-ink is the AA-safe text color on --paper; --svc-btn-a/b are the
    button gradient stops (white text passes 4.5:1 on both). */
 .svc-presence {
@@ -345,7 +345,7 @@ html[data-market="dr"][data-season="christmas"] {
   --svc-btn-a: #1d4ed8;
   --svc-btn-b: #3b4fd6;
 }
-.svc-responde {
+.svc-frecuente {
   --svc: #059669;
   --svc-2: #84cc16;
   --svc-ink: #047857;
@@ -368,7 +368,7 @@ html[data-market="dr"][data-season="christmas"] {
     --svc-ink: #8ab4ff;
     --svc-soft: #121d3d;
   }
-  .svc-responde {
+  .svc-frecuente {
     --svc-ink: #6ee7b7;
     --svc-soft: #0c2a20;
   }

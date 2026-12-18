@@ -42,7 +42,7 @@ app/api/chat/route.ts (Node runtime)
 ```
 
 `actions` are UI instructions rendered under the reply by `ChatPanel`: ROI table,
-"Elegir <plan>" link to `/servicios?plan=…`, and the Cal.com booking button.
+"Elegir <plan>" link to `/oryn-presence?plan=…`, and the Cal.com booking button.
 `ChatPanel` ignores `state`, `intent`, `stateUpdate` and `capability`. For a plan sold by call (Autoridad, per `TIER_CTA`) the
 recommendation button is "Hablar de Autoridad" and opens the Cal.com booking (D15).
 
@@ -71,7 +71,7 @@ optionally a UI `AgentAction`:
 | Tool | Purpose | UI action |
 | --- | --- | --- |
 | `calculate_roi` | Oryn ROI Method for a plan and average sale value (`lib/roi.ts`) | `roi` table |
-| `recommend_plan` | Recommend `presencia` / `conversion` / `autoridad` | link to `/servicios?plan=` |
+| `recommend_plan` | Recommend `presencia` / `conversion` / `autoridad` | link to `/oryn-presence?plan=` |
 | `offer_call` | Offer the free 20-minute call after brief pre-qualification | Cal.com button |
 | `record_qualification` | Save what the visitor said about their business (whitelisted, length-capped, no contact details) into `chat_sessions.qualification` | none |
 
@@ -111,12 +111,13 @@ Stored on the existing `chat_sessions` row (no second store): `state`, `intent`,
 - **WhatsApp** [implemented, link-only] — `whatsappUrl()` builds `wa.me` links from the number in
   `lib/site.ts`. `POST /api/go/whatsapp` is a click-attribution beacon that writes to `market_leads`
   and is unrelated to chat sessions. The chat has no WhatsApp handoff channel.
-- **Telegram** [implemented, leads only] — `lib/telegram.ts` alerts on `/servicios` order
-  submissions; the `supabase/functions/telegram-notify` edge function handles `market_leads` /
+- **Telegram** [implemented, leads only] — `lib/telegram.ts` alerts on Oryn Presence order
+  submissions, Oryn Operations requests and Oryn Frecuente waitlist signups (`app/servicios/service-actions.ts`); the `supabase/functions/telegram-notify` edge function handles `market_leads` /
   `orders` inserts via a dashboard-wired Database Webhook. Chat activity sends no alert. Off when `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` are unset.
 - **Supabase** [implemented] — see the client list above. Migrations in `supabase/migrations/`.
-- **Formal leads/orders** [implemented] — the `/servicios` form (`app/servicios/actions.ts`)
-  writes to `leads` and creates orders. Chat does not create leads.
+- **Formal leads/orders** [implemented] — the Oryn Presence form on `/oryn-presence` (`app/servicios/actions.ts`)
+  writes to `leads` and creates orders. Oryn Operations requests and the Oryn Frecuente waitlist (`app/servicios/service-actions.ts`) write to
+  `market_leads` (D28, D29). Chat does not create leads.
 - **Kapso** — not present in the repository.
 
 ## Admin [implemented]
