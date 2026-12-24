@@ -38,7 +38,7 @@ function ServiceCard({ service, index, detailed }: { service: Service; index: nu
         href={service.href}
         onMouseMove={onMove}
         aria-label={`${service.name}${soon ? " (próximamente)" : ""}: ${service.tagline}`}
-        className="group relative flex h-full flex-col overflow-hidden rounded-[28px] border border-line bg-surface transition-[transform,border-color,box-shadow] duration-500 hover:-translate-y-2 hover:border-[var(--svc)]/60 hover:shadow-[0_36px_80px_-40px_rgb(var(--svc-glow)/0.85)]"
+        className="group relative flex h-full flex-col overflow-hidden rounded-[28px] border border-line bg-surface transition-[translate,scale,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.34,1.6,0.5,1)] active:scale-[0.97] active:duration-100 hover:-translate-y-2 hover:border-[var(--svc)]/60 hover:shadow-[0_36px_80px_-40px_rgb(var(--svc-glow)/0.85)]"
       >
         <div className="relative aspect-[16/11] overflow-hidden">
           <Image

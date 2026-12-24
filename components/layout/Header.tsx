@@ -46,7 +46,7 @@ export async function Header() {
             <ServicesMenu services={services} />
             {NAV_LINKS.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="transition-colors hover:text-ink">
+                <Link href={l.href} className="nav-link hover:text-ink">
                   {l.label}
                 </Link>
               </li>

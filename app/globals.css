@@ -55,18 +55,18 @@
 
 /* Dark mode is a deep brand purple (palette: #1B0F28 / #17004D / #A64DFF),
    not a neutral black. components/layout/ThemeToggle.tsx and the script in
-   app/layout.tsx set data-theme on <html>. */
+   components/layout/RootDocument.tsx set data-theme on <html>. */
 :root[data-theme="dark"] {
-  --paper: #1e0b3a;
-  --surface: #29124a;
+  --paper: #150629;
+  --surface: #20103a;
   --ink: #f4effb;
   --body: #ddd4ec;
   --muted: #b3a6ca;
-  --line: #452b69;
+  --line: #39235c;
   --accent: #b98aff;
   --accent-hover: #c9a3ff;
   --accent-ink: #180f28;
-  --accent-soft: #3d1e6b;
+  --accent-soft: #321759;
   --warm: #fbbf24;
   --warm-ink: #fbbf24;
   --warm-soft: #33200f;
@@ -79,7 +79,7 @@
   --rose: #f472b6;
   --rose-ink: #f9a8d4;
   --rose-soft: #3f1140;
-  --plum: #13052a;
+  --plum: #0c021c;
   --plum-ink: #f1ecf8;
   --plum-muted: #b9aecb;
   --plum-accent: #c9a3ff;
@@ -247,6 +247,76 @@
   animation: border-spin 7s linear infinite;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
+  }
+}
+
+/* ─── touch feedback ──────────────────────────────────────────────────────── */
+/* .press: lifts on hover, gives under the finger, springs back past its size
+   and lets a soft light bloom from the touch point (--px/--py are set by
+   components/motion/PressFeedback.tsx). It uses the translate and scale
+   properties, so it never fights a transform already on the element. */
+@layer components {
+  .press {
+    --spring: cubic-bezier(0.34, 1.8, 0.5, 1);
+    transition:
+      translate 0.45s var(--spring),
+      scale 0.45s var(--spring),
+      background-color 0.3s,
+      background-position 0.5s,
+      border-color 0.3s,
+      box-shadow 0.3s,
+      color 0.2s;
+  }
+  .press::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(circle 5rem at var(--px, 50%) var(--py, 50%), color-mix(in srgb, currentColor 34%, transparent), transparent);
+    opacity: 0;
+    transition: opacity 0.7s ease-out;
+  }
+  @media (hover: hover) {
+    .press:not(:disabled):hover {
+      translate: 0 -2px;
+      scale: 1.025;
+    }
+  }
+  .press:not(:disabled):active {
+    translate: 0 1px;
+    scale: 0.95;
+    transition-duration: 0.08s;
+  }
+  .press:not(:disabled):active::after {
+    opacity: 1;
+    transition-duration: 0s;
+  }
+
+  /* Every other button gets at least the give and the spring back. */
+  button:not(.press) {
+    transition:
+      scale 0.4s cubic-bezier(0.34, 1.8, 0.5, 1),
+      color 0.2s,
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+  button:not(.press):not(:disabled):active {
+    scale: 0.96;
+    transition-duration: 0.08s;
+  }
+
+  /* Header links: an underline grows from the left. */
+  .nav-link {
+    background: linear-gradient(90deg, var(--accent), var(--fuchsia)) left bottom / 0 2px no-repeat;
+    padding-block: 0.25rem;
+    transition:
+      background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.2s;
+  }
+  .nav-link:hover,
+  .nav-link:focus-visible {
+    background-size: 100% 2px;
   }
 }
 

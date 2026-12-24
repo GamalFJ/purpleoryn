@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import Link from "next/link";
 import { CheckCircle, DownloadSimple } from "@phosphor-icons/react/dist/ssr";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
@@ -33,7 +34,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 export default async function GraciasPage({ searchParams }: { searchParams: SearchParams }) {
   const { servicio, origen, plan } = await searchParams;
   const id = isServiceId(servicio) ? servicio : plan ? "presence" : null;
-  const [currentMarket, services, service] = await Promise.all([getCurrentMarket(), getServices(), id ? getService(id) : null]);
+  const [currentMarket, services, service] = await Promise.all([getCurrentMarket((await headers()).get("x-market") ?? "dr"), getServices(), id ? getService(id) : null]);
   const marketId = currentMarket.market?.id ?? "do";
   const fromCall = origen === "llamada";
   const earlyList = origen === "lista" && service !== null;

@@ -6,7 +6,7 @@ import { Moon, Sun } from "@phosphor-icons/react";
 function apply(dark: boolean) {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   // Keeps the phone's browser bar in step with the page.
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#1e0b3a" : "#f7f7f8"));
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#150629" : "#f7f7f8"));
 }
 
 function saved() {
@@ -48,7 +48,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label="Cambiar entre modo claro y oscuro"
       title="Cambiar entre modo claro y oscuro"
-      className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-accent-soft"
+      className="press relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-accent-soft"
     >
       <Moon size={21} weight="duotone" aria-hidden="true" className="dark:hidden" />
       <Sun size={21} weight="duotone" aria-hidden="true" className="hidden dark:block" />

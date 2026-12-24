@@ -123,7 +123,7 @@ export function ServiceQuiz({ marketId, services, id = "cuestionario" }: { marke
                         <button
                           type="button"
                           onClick={() => pick(i)}
-                          className="group flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-2xl border border-white/15 bg-white/[0.06] px-5 py-3.5 text-left text-base font-medium text-plum-ink backdrop-blur transition-[background-color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/[0.14] active:scale-[0.99] sm:text-[17px]"
+                          className="press group relative flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-2xl border border-white/15 bg-white/[0.06] px-5 py-3.5 text-left text-base font-medium text-plum-ink backdrop-blur hover:border-white/50 hover:bg-white/[0.14] sm:text-[17px]"
                         >
                           <span>{o.label}</span>
                           <ArrowRight size={20} className="shrink-0 opacity-40 transition-[opacity,transform] duration-200 group-hover:translate-x-1 group-hover:opacity-100" aria-hidden="true" />

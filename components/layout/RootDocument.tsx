@@ -1,16 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
 import { Bricolage_Grotesque, Geist } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { ChatLauncher } from "@/components/agent/ChatLauncher";
 import { AttributionCapture } from "@/components/analytics/Attribution";
 import { GoogleTagManagerNoScript, GoogleTagManagerScript } from "@/components/analytics/GoogleTagManager";
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import { PressFeedback } from "@/components/motion/PressFeedback";
 import { JsonLd, businessSchema, websiteSchema } from "@/components/seo/JsonLd";
 import { ChristmasAccents } from "@/components/seasonal/ChristmasAccents";
 import { getSeasonalState } from "@/lib/seasonal";
 import { SITE } from "@/lib/site";
-import "./globals.css";
+import "@/app/globals.css";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -30,7 +30,7 @@ const THEME_SCRIPT = `try{var s=localStorage.getItem("theme"),d=s?s==="dark":mat
 
 const searchConsoleToken = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 
-export const metadata: Metadata = {
+export const rootMetadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
     default: "Purple Cove Labs | Páginas web, atención por WhatsApp y clientes que vuelven",
@@ -44,23 +44,21 @@ export const metadata: Metadata = {
   verification: searchConsoleToken ? { google: searchConsoleToken } : undefined,
 };
 
-export const viewport: Viewport = {
+export const rootViewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f7f7f8" },
-    { media: "(prefers-color-scheme: dark)", color: "#1e0b3a" },
+    { media: "(prefers-color-scheme: dark)", color: "#150629" },
   ],
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const reqHeaders = await headers();
-  const market = reqHeaders.get("x-market") || "dr";
-  const locale =
-    reqHeaders.get("x-market-locale") ||
-    (market === "dr" ? "es" : market === "us" ? "en" : market === "ht" ? "fr" : "en");
+// The <html> document every root layout renders. There is one root layout per
+// market (app/(dr), app/us, app/ca, app/ht, app/admin) so that the market is
+// known without reading request headers, which would stop pages being cached.
+export function RootDocument({ market, locale, children }: { market: string; locale: string; children: React.ReactNode }) {
   const htmlLang = locale === "es" ? "es-DO" : locale === "fr" ? "fr" : "en";
   const seasonal = getSeasonalState(market);
 
@@ -72,6 +70,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       className={`${bricolage.variable} ${geist.variable}`}
       suppressHydrationWarning
     >
+      {/* eslint-disable-next-line @next/next/no-head-element -- this is the app router document */}
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <GoogleTagManagerScript />
@@ -90,6 +89,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <MotionProvider>{children}</MotionProvider>
         {seasonal.isChristmas && market === "dr" && <ChristmasAccents />}
         <AttributionCapture />
+        <PressFeedback />
         <ChatLauncher market={market} locale={locale} orynIconSrc={seasonal.orynIconSrc} isChristmas={seasonal.isChristmas} />
         <JsonLd data={businessSchema()} />
         <JsonLd data={websiteSchema()} />

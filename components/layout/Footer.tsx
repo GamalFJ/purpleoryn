@@ -46,7 +46,7 @@ export async function Footer() {
             href={SITE.instagram}
             target="_blank"
             rel="noopener noreferrer"
-            className="group mt-5 inline-flex items-center gap-2.5 rounded-full border border-line bg-surface py-1 pl-1 pr-4 text-sm font-medium text-ink transition-colors hover:border-rose/50 hover:text-rose-ink"
+            className="press group relative mt-5 inline-flex items-center gap-2.5 rounded-full border border-line bg-surface py-1 pl-1 pr-4 text-sm font-medium text-ink hover:border-rose/50 hover:text-rose-ink"
           >
             <LogoMark logo="instagram" />
             <span>

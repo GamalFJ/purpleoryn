@@ -182,3 +182,8 @@ This section supersedes the plan, add-on, order-form, ROI and tool details in th
 Light/dark toggle in the DR header, purple dark palette, home hero scene (`components/home/HeroScene.tsx`), seven illustrated screens on
 `/oryn-operations` (`components/services/FlowMock.tsx`). Migration `20261223000200_operations_listing_site_copy.sql` was applied and verified on 2026-12-24.
 Christmas images shrunk to 192px WebP (originals in `brand/logo/seasonal/`). Known speed issue, not fixed: every page renders per request because the root layout reads `headers()`.
+
+## 2026-12-24 — Caching and interaction pass (D32), deployed
+
+Dominican pages and `/us` are static with a 5-minute refresh; darker dark palette; springy hover and press feedback (`.press` in `app/globals.css`,
+`components/motion/PressFeedback.tsx`).

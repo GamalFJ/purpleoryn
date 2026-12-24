@@ -283,3 +283,11 @@ new price may be committed. `tiers` and `addons` lose public read access in a se
 follows the same attribute. (2) The "Así viaja una solicitud" mock may show an invented example with names and times (never prices), labelled
 "Ejemplo ilustrativo"; this replaces the earlier "no names or times" rule for that mock. (3) Oryn Operations includes its own listing website: one site with
 a page per property, service or product. It does not depend on Oryn Presence.
+
+## D32 — One root layout per market so pages cache (2026-12-24, owner request)
+
+**Decision:** `app/(dr)`, `app/us`, `app/ca`, `app/ht` and `app/admin` each have a root layout around `components/layout/RootDocument.tsx`; there is no
+`app/layout.tsx`. No Dominican page reads request headers or cookies (`getCurrentMarket()` takes the market as an argument), so they are cached and rebuilt
+every 5 minutes. Unknown addresses use `app/global-not-found.tsx` (`experimental.globalNotFound`). **Consequences:** reading `headers()` or `cookies()` in a
+Dominican layout or shared component would silently undo this; check the build output (`○`, not `ƒ`). Shared pages such as `/privacidad` now render the
+Dominican shell on every host. `/ca`, `/ht`, `/gracias` and admin stay per-visit. Dark mode also moved to `#150629`, and interactive elements use `.press`.

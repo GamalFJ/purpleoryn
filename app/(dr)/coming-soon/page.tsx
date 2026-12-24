@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import Image from "next/image";
 import { EnvelopeSimple } from "@phosphor-icons/react/dist/ssr";
 import { getCurrentMarket } from "@/lib/market";
@@ -16,7 +17,7 @@ export const metadata = pageMetadata({
 // copy: real per-market translated marketing content is still pending, not
 // something to invent here.
 export default async function ComingSoonPage() {
-  const { market } = await getCurrentMarket();
+  const { market } = await getCurrentMarket((await headers()).get("x-market") ?? "dr");
 
   return (
     <main className="flex min-h-[100dvh] flex-col items-center justify-center bg-paper px-4 text-center">

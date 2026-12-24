@@ -3,8 +3,6 @@ import type { Metadata } from 'next';
 import { getMarketConfig } from '@/markets';
 import { UsLeadResponseLanding } from '@/components/market/UsLeadResponseLanding';
 
-export const dynamic = 'force-dynamic';
-
 export const metadata: Metadata = {
   title: "Purple Oryn | Lead Response System for U.S. Home-Service Businesses",
   description:

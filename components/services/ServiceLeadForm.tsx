@@ -4,7 +4,7 @@ import { startTransition, useActionState, useEffect, useId, useRef, useState, ty
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CalendarCheck, PaperPlaneTilt, WhatsappLogo } from "@phosphor-icons/react";
-import { submitServiceLead, type ServiceLeadState } from "@/app/servicios/service-actions";
+import { submitServiceLead, type ServiceLeadState } from "@/app/(dr)/servicios/service-actions";
 import { readAttribution, type Attribution } from "@/components/analytics/Attribution";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { buttonClass } from "@/components/ui/button";

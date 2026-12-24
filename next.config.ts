@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   // A stray lockfile in the user home folder confuses workspace-root detection.
   outputFileTracingRoot: __dirname,
 
+  // app/global-not-found.tsx: the 404 page, needed with one root layout per market.
+  experimental: { globalNotFound: true },
+
   // Standing rule: Vercel's metered image optimiser 402s on Hobby once the
   // quota runs out. Uploads are converted to right-sized WebP in the browser.
   images: {

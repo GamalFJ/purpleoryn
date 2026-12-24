@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 import { isServiceRoleConfigured } from "@/lib/supabase/env";
 import { serviceClient } from "@/lib/supabase/service";
 
@@ -39,10 +38,11 @@ function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T
   ]);
 }
 
-export async function getCurrentMarket(): Promise<CurrentMarket> {
+// The caller says which market it is: reading it from request headers here would
+// force every page that shows the footer to render on each visit.
+export async function getCurrentMarket(rawMarketId = "dr"): Promise<CurrentMarket> {
   if (!isServiceRoleConfigured()) return EMPTY_MARKET;
 
-  const rawMarketId = (await headers()).get("x-market") ?? "do";
   // The database markets table uses 'do', multi-market router uses 'dr'
   const marketId = rawMarketId === "dr" ? "do" : rawMarketId;
   const supabase = serviceClient();
