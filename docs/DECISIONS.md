@@ -276,3 +276,10 @@ RSC payload, client JavaScript, JSON-LD, metadata, OG images, chat replies or an
 
 **Consequences:** `lib/services.ts` is the one source (fallback and seed); table `services` holds the editable public copy. The repository is public, so no
 new price may be committed. `tiers` and `addons` lose public read access in a second migration after the new site is live.
+
+## D31 — Theme toggle, purple dark mode, illustrated flow (2026-12-24, owner request)
+
+**Decision:** (1) Dark mode is a deep brand purple (`#1e0b3a`), set by `data-theme` on `<html>`: the saved choice wins, else the device setting. Tailwind `dark:`
+follows the same attribute. (2) The "Así viaja una solicitud" mock may show an invented example with names and times (never prices), labelled
+"Ejemplo ilustrativo"; this replaces the earlier "no names or times" rule for that mock. (3) Oryn Operations includes its own listing website: one site with
+a page per property, service or product. It does not depend on Oryn Presence.

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* dark: utilities follow the toggle, not only the device setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /*
   Purple Cove Labs design tokens.
   Neutral page and text greys so hierarchy comes from contrast, not hue:
@@ -14,7 +17,7 @@
   *-ink is the text-safe shade of each (AA on paper/surface/its *-soft).
   Never put white text on teal (fails AA); teal is for icons and tints.
   The deep plum block is reserved for the closing CTA. Dark mode swaps the
-  same semantic tokens under prefers-color-scheme. All text pairs are AA.
+  same semantic tokens under [data-theme="dark"]. All text pairs are AA.
 
   Radius rule: interactive controls (buttons, pills) are fully rounded,
   content panels use --radius-panel (20px), inputs use --radius-field (12px).
@@ -50,37 +53,38 @@
   --success: #1f7a4d;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #111114;
-    --surface: #1a1a1f;
-    --ink: #f1ecf8;
-    --body: #d4d4d8;
-    --muted: #9ca3af;
-    --line: #2c2c33;
-    --accent: #b98aff;
-    --accent-hover: #c9a3ff;
-    --accent-ink: #180f28;
-    --accent-soft: #2a1b45;
-    --warm: #fbbf24;
-    --warm-ink: #fbbf24;
-    --warm-soft: #211a0d;
-    --warm-line: #6b4c14;
-    --on-warm: #1f1403;
-    --fuchsia: #e879f9;
-    --teal: #2dd4bf;
-    --teal-ink: #5eead4;
-    --teal-soft: #0e2624;
-    --rose: #f472b6;
-    --rose-ink: #f9a8d4;
-    --rose-soft: #2a1320;
-    --plum: #1b1130;
-    --plum-ink: #f1ecf8;
-    --plum-muted: #b9aecb;
-    --plum-accent: #c9a3ff;
-    --danger: #ff8fa6;
-    --success: #6fd6a2;
-  }
+/* Dark mode is a deep brand purple (palette: #1B0F28 / #17004D / #A64DFF),
+   not a neutral black. components/layout/ThemeToggle.tsx and the script in
+   app/layout.tsx set data-theme on <html>. */
+:root[data-theme="dark"] {
+  --paper: #1e0b3a;
+  --surface: #29124a;
+  --ink: #f4effb;
+  --body: #ddd4ec;
+  --muted: #b3a6ca;
+  --line: #452b69;
+  --accent: #b98aff;
+  --accent-hover: #c9a3ff;
+  --accent-ink: #180f28;
+  --accent-soft: #3d1e6b;
+  --warm: #fbbf24;
+  --warm-ink: #fbbf24;
+  --warm-soft: #33200f;
+  --warm-line: #7a5718;
+  --on-warm: #1f1403;
+  --fuchsia: #e879f9;
+  --teal: #2dd4bf;
+  --teal-ink: #5eead4;
+  --teal-soft: #102e3f;
+  --rose: #f472b6;
+  --rose-ink: #f9a8d4;
+  --rose-soft: #3f1140;
+  --plum: #13052a;
+  --plum-ink: #f1ecf8;
+  --plum-muted: #b9aecb;
+  --plum-accent: #c9a3ff;
+  --danger: #ff8fa6;
+  --success: #6fd6a2;
 }
 
 @theme inline {
@@ -122,7 +126,7 @@
 
 @layer base {
   html {
-    color-scheme: light dark;
+    color-scheme: light;
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
     -webkit-tap-highlight-color: transparent;
@@ -130,6 +134,10 @@
     text-size-adjust: 100%;
     max-width: 100%;
     overflow-x: clip;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
   }
 
   body {
@@ -363,19 +371,17 @@ html[data-market="dr"][data-season="christmas"] {
   --svc-btn-a: #c2410c;
   --svc-btn-b: #b45309;
 }
-@media (prefers-color-scheme: dark) {
-  .svc-presence {
-    --svc-ink: #8ab4ff;
-    --svc-soft: #121d3d;
-  }
-  .svc-frecuente {
-    --svc-ink: #6ee7b7;
-    --svc-soft: #0c2a20;
-  }
-  .svc-operations {
-    --svc-ink: #fdba74;
-    --svc-soft: #301609;
-  }
+[data-theme="dark"] .svc-presence {
+  --svc-ink: #8ab4ff;
+  --svc-soft: #1c2260;
+}
+[data-theme="dark"] .svc-frecuente {
+  --svc-ink: #6ee7b7;
+  --svc-soft: #0f3342;
+}
+[data-theme="dark"] .svc-operations {
+  --svc-ink: #fdba74;
+  --svc-soft: #40192a;
 }
 
 @utility bg-svc-action {

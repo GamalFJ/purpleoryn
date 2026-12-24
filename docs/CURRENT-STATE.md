@@ -176,3 +176,9 @@ This section supersedes the plan, add-on, order-form, ROI and tool details in th
    fix/header-tablet-overflow, claude/como-trabajamos-road-page-d93721). Nothing was deleted; they are outside this repo's main history.
 8. Sonnet 5.5 and `gpt-4.1-mini` were tried and rejected (D19); production runs the default `openai/gpt-4o-mini`. A stronger runtime model has not been adopted: with `AI_MODEL` unset OpenRouter uses the default `openai/gpt-4o-mini`, which sometimes ignores
    prompt ordering rules. T9c is complete. The rotated OpenRouter key is live in production (TASKS.md T10).
+
+## 2026-12-24 — UI changes (D31), not yet committed or deployed
+
+Light/dark toggle in the DR header, purple dark palette, home hero scene (`components/home/HeroScene.tsx`), seven illustrated screens on
+`/oryn-operations` (`components/services/FlowMock.tsx`). Migration `20261223000200_operations_listing_site_copy.sql` is written and **not applied**.
+Christmas images shrunk to 192px WebP (originals in `brand/logo/seasonal/`). Known speed issue, not fixed: every page renders per request because the root layout reads `headers()`.

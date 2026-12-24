@@ -37,7 +37,7 @@ export default async function HomePage() {
     <>
       <Header />
       <main id="contenido">
-        <HomeHero headline={settings.heroHeadline} subheadline={settings.heroSubheadline} />
+        <HomeHero headline={settings.heroHeadline} subheadline={settings.heroSubheadline} services={services} />
         <section aria-label="Los servicios" className="mx-auto max-w-6xl px-4 sm:px-6">
           <ServiceCards services={services} />
         </section>

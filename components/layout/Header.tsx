@@ -8,6 +8,7 @@ import { getServices } from "@/lib/services-server";
 import { CTA, NAV_LINKS, SITE } from "@/lib/site";
 import { MobileMenu } from "./MobileMenu";
 import { ServicesMenu } from "./ServicesMenu";
+import { ThemeToggle } from "./ThemeToggle";
 
 export async function Header() {
   const seasonal = getSeasonalState("dr");
@@ -25,7 +26,7 @@ export async function Header() {
           className="block h-0.5 w-full bg-linear-to-r from-rose via-warm to-teal"
         />
       )}
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label={`${SITE.name}, inicio`}>
           <Image
             src={seasonal.logoSrc}
@@ -62,6 +63,8 @@ export async function Header() {
         >
           {CTA.call}
         </TrackedLink>
+
+        <ThemeToggle />
 
         <MobileMenu links={NAV_LINKS} services={services} />
       </div>

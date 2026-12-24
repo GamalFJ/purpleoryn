@@ -192,8 +192,8 @@ export const DEFAULT_CONTENT: Record<ServiceId, ServiceContent> = {
       },
       { title: "Anuncios que cuidan su dinero", text: "Probamos tres versiones y ponemos su presupuesto en la que más clientes trae." },
       {
-        title: "Una página para cada propiedad",
-        text: "O servicio, o producto. Hasta 20 activas a la vez, con fotos y botón para agendar.",
+        title: "Su sitio web de listados",
+        text: "Un solo sitio donde cada propiedad, servicio o producto tiene su página completa, con fotos y botón para agendar. Hasta 20 activas a la vez.",
       },
       {
         title: "Su lugar en Google",
@@ -211,7 +211,7 @@ export const DEFAULT_CONTENT: Record<ServiceId, ServiceContent> = {
     monthly: [
       { key: "conversations", value: "Hasta 400", label: "conversaciones al mes" },
       { value: "12", label: "publicaciones de Instagram al mes, 4 de ellas videos con lo que usted grabe" },
-      { value: "Hasta 20", label: "páginas activas a la vez, de propiedades, servicios o productos" },
+      { value: "Hasta 20", label: "páginas activas a la vez en su sitio, de propiedades, servicios o productos" },
       { value: "1", label: "campaña de anuncios al mes" },
       { value: "1", label: "resumen de su mercado al mes" },
       { value: "1", label: "guía al mes sobre su zona o su especialidad" },

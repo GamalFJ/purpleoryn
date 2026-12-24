@@ -24,6 +24,10 @@ const geist = Geist({
   display: "swap",
 });
 
+// Runs before first paint so the page never flashes the wrong theme: the saved
+// choice wins, otherwise the device setting.
+const THEME_SCRIPT = `try{var s=localStorage.getItem("theme"),d=s?s==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"}catch(e){}`;
+
 const searchConsoleToken = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 
 export const metadata: Metadata = {
@@ -47,7 +51,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f7f7f8" },
-    { media: "(prefers-color-scheme: dark)", color: "#111114" },
+    { media: "(prefers-color-scheme: dark)", color: "#1e0b3a" },
   ],
 };
 
@@ -66,8 +70,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       data-market={market}
       data-season={seasonal.season}
       className={`${bricolage.variable} ${geist.variable}`}
+      suppressHydrationWarning
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <GoogleTagManagerScript />
         <noscript>
           <style>{`[data-reveal]{opacity:1!important;transform:none!important}[data-road-mask]{stroke-dasharray:none!important;stroke-dashoffset:0!important}`}</style>
