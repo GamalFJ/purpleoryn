@@ -9,15 +9,17 @@ Immediate development sequence. Keep this list short and current; move finished 
   updated to the three services and 50/25/25; still to decide: when each 25% is due and the reactivation fee. Then regenerate the PDF and restore
   its download.
 
-## D30 launch (in order; owner approves each production step)
+## D30 launch (owner approves each production step)
 
-- [x] Apply `20261223000000_services_model.sql` (additive). Applied 2026-12-23 to "Purple Cove Labs Website" and verified.
-- [ ] Deploy.
-- [ ] Redeploy the `telegram-notify` edge function.
-- [ ] Unpublish the Voice add-on (`addons.published = false`).
+- [x] Apply `20261223000000_services_model.sql` (2026-12-23, verified).
+- [x] Deploy (`e27506e`, Vercel READY; the live site was not tested).
+- [x] Delete the old plan and add-on rows, Dominican market prices, lead price figures and chat amounts (2026-12-23).
+- [x] Apply `20261223000100_lock_legacy_prices.sql` (2026-12-23, verified).
+- [ ] Delete the two old PDFs in Storage, `site-docs/documentos/` (`76a24d2f…` Presence, `e4a8643b…` Cómo Trabajamos). Still public.
+- [ ] Redeploy the `telegram-notify` edge function (until then each form alerts twice).
 - [ ] Owner enters private prices in `/admin/servicios`.
-- [ ] Verify (forms, Cal.com booking with `metadata[market]=do`, price search, PDFs).
-- [ ] Apply `20261223000100_lock_legacy_prices.sql`.
+- [ ] Confirm the Cal.com webhook is configured (no booking has ever been stored).
+- [ ] Verify forms, a booking with `metadata[market]=do`, and the admin screens (not tested by owner decision).
 - [ ] Run `node scripts/oryn-replay.mjs` once OpenRouter has credits.
 
 ## Before Step 5 (owner / environment — blockers)

@@ -104,7 +104,7 @@ is `unknown`; a genuinely off-topic message inside an active flow keeps that flo
   renders `roi` / `recommend_plan` / `offer_call` actions). It ignores `state`, `intent`, `stateUpdate`.
 - Admin `conversaciones` (read-only) now also shows `state`, `intent`, `booking_status`, `handoff_status`, the last error code and the saved qualification (Step 5; not yet seen live).
 
-## Three services, one scope each (D30, 2026-12-23) — in code, NOT deployed
+## Three services, one scope each (D30, 2026-12-23) — deployed
 
 This section supersedes the plan, add-on, order-form, ROI and tool details in the sections above.
 
@@ -120,9 +120,10 @@ This section supersedes the plan, add-on, order-form, ROI and tool details in th
   archive of `leads`), `/admin/orders`, Overview.
 - **Chat:** recommends a service (`lib/agent/service-rubric.ts`), tool `recommend_service`; no ROI, no prices (the reply
   lint removes amounts). The recommendation is stored in `chat_sessions.flow.recommended_service`.
-- **Database:** `20261223000000_services_model.sql` was applied and verified on 2026-12-23.
-- **Pending:** `20261223000100_lock_legacy_prices.sql`
-  runs only after launch; `telegram-notify` must be redeployed (it now skips `do` rows). The live chat was not tested (OpenRouter has no credits, T15).
+- **Database (2026-12-23):** both D30 migrations are applied; the old plan and add-on rows, Dominican market prices,
+  lead price figures and chat amounts are gone.
+- **Pending:** two old PDFs are still public in Storage, `telegram-notify` needs redeploying (it now skips `do` rows),
+  private prices are not entered, and nothing was tested against the live site. The chat has no OpenRouter credits (T15).
 
 ## Integrations
 
