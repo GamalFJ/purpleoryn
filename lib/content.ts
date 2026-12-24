@@ -1,7 +1,5 @@
 import { publicClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { DEFAULT_ADDONS, type Addon } from "@/lib/addons";
-import { DEFAULT_TIERS, isTierSlug, type Tier } from "@/lib/tiers";
 
 export interface SiteSettings {
   heroHeadline: string;
@@ -13,12 +11,12 @@ export interface SiteSettings {
 
 // Factual placeholder copy falling back if remote database is unreachable.
 export const DEFAULT_SETTINGS: SiteSettings = {
-  heroHeadline: "Sitios web, SEO y agentes de IA para negocios en Santo Domingo",
-  heroSubheadline: "Tres planes para que su negocio aparezca en Google y reciba clientes por WhatsApp. Agende una asesoría para evaluar si califica para Oryn Presence.",
+  heroHeadline: "Que lo encuentren. Que le respondan. Que vuelvan.",
+  heroSubheadline: "Creamos y cuidamos los sistemas que atraen, atienden y hacen volver a sus clientes. Usted se dedica a su negocio.",
   heroImageUrl: "/media/fundador.webp",
   aboutImageUrl: "/media/fundador-2.webp",
   aboutBio:
-    "Purple Cove Labs es un estudio de desarrollo web e inteligencia artificial fundado por Gamal Jastram. Trabajamos con negocios de Santo Domingo, Santo Domingo Este y Santo Domingo Oeste.",
+    "Purple Cove Labs es el estudio de Gamal Jastram en Santo Domingo. Creamos páginas web, atención por WhatsApp y programas para que sus clientes regresen, y los cuidamos cada mes para que usted no tenga que hacerlo.",
 };
 
 export interface PortfolioItem {
@@ -36,74 +34,12 @@ export interface PortfolioItem {
 
 type Row = Record<string, unknown>;
 const str = (v: unknown, fallback = "") => (typeof v === "string" ? v : fallback);
-const num = (v: unknown, fallback = 0) => (typeof v === "number" ? v : typeof v === "string" ? Number(v) : fallback);
 
 function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
   return Promise.race([
     promise,
     new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms)),
   ]);
-}
-
-export async function getTiers(): Promise<Tier[]> {
-  if (!isSupabaseConfigured()) return DEFAULT_TIERS;
-  const task = (async () => {
-    try {
-      const { data, error } = await publicClient().from("tiers").select("*").order("sort_order");
-      if (error || !data?.length) return DEFAULT_TIERS;
-      return (data as Row[]).filter((r) => isTierSlug(r.slug)).map((r) => mapTier(r));
-    } catch {
-      return DEFAULT_TIERS;
-    }
-  })();
-
-  return withTimeout(task, 1200, DEFAULT_TIERS);
-}
-
-function mapTier(r: Row): Tier {
-  const fallback = DEFAULT_TIERS.find((d) => d.slug === r.slug) ?? DEFAULT_TIERS[0];
-  const has = (col: string) => col in r && r[col] !== null;
-  return {
-    slug: r.slug as Tier["slug"],
-    name: str(r.name),
-    oneTime: num(r.one_time_price),
-    monthly: num(r.monthly_price),
-    website: str(r.website),
-    seo: str(r.seo),
-    gbp: str(r.gbp),
-    analytics: str(r.analytics),
-    aiAgent: str(r.ai_agent),
-    conversationsIncluded: has("conversations_included") ? num(r.conversations_included) : fallback.conversationsIncluded,
-    conversationOverage: has("conversation_overage") ? num(r.conversation_overage) : fallback.conversationOverage,
-    support: str(r.support),
-    tagline: str(r.tagline),
-    highlights: Array.isArray(r.highlights) ? (r.highlights as string[]) : [],
-    recommended: has("recommended") ? r.recommended === true : fallback.recommended,
-  };
-}
-
-export async function getAddons(): Promise<Addon[]> {
-  if (!isSupabaseConfigured()) return DEFAULT_ADDONS;
-  const task = (async () => {
-    try {
-      const { data, error } = await publicClient().from("addons").select("*").eq("published", true).order("sort_order");
-      if (error || !data) return DEFAULT_ADDONS;
-      return (data as Row[]).map((r) => ({
-        slug: str(r.slug),
-        name: str(r.name),
-        description: str(r.description),
-        oneTime: num(r.one_time_price),
-        monthly: num(r.monthly_price),
-        includedUnits: num(r.included_units),
-        unitLabel: str(r.unit_label),
-        overageRate: num(r.overage_rate),
-      }));
-    } catch {
-      return DEFAULT_ADDONS;
-    }
-  })();
-
-  return withTimeout(task, 1200, DEFAULT_ADDONS);
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {

@@ -5,11 +5,11 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
 import { DOCS_BUCKET, MEDIA_BUCKET, docsPathFromUrl, storagePathFromUrl } from "@/lib/storage";
-import { LEAD_STATUSES } from "@/lib/leads";
 import { MARKET_CONTENT_SECTIONS } from "@/lib/marketContent";
 import { MARKET_LEAD_STATUSES } from "@/lib/marketLeads";
 import { serviceClient } from "@/lib/supabase/service";
-import { isTierSlug } from "@/lib/tiers";
+import { statusFromStages, type PaymentStage } from "@/lib/admin-services";
+import { AVAILABILITIES, SERVICE_IDS, isServiceId } from "@/lib/services";
 
 export type AdminActionState = { status: "idle" } | { status: "saved"; message: string } | { status: "error"; message: string };
 
@@ -28,11 +28,6 @@ async function removeStorageObjects(supabase: Awaited<ReturnType<typeof requireA
 async function removeDocObjects(supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"], urls: (string | null | undefined)[]) {
   const paths = urls.map(docsPathFromUrl).filter((p): p is string => Boolean(p));
   if (paths.length) await supabase.storage.from(DOCS_BUCKET).remove(paths);
-}
-
-function parseWhole(raw: FormDataEntryValue | null) {
-  const digits = String(raw ?? "").replace(/[^\d]/g, "");
-  return digits ? Number(digits) : NaN;
 }
 
 function parsePrice(raw: FormDataEntryValue | null) {
@@ -56,92 +51,124 @@ function parseNullableWhole(raw: FormDataEntryValue | null) {
   return digits ? Number(digits) : NaN;
 }
 
-// ─── tiers ──────────────────────────────────────────────────────────────────
-const tierSchema = z.object({
-  name: text(40).min(2, "Name is required."),
-  one_time_price: z.number().min(0, "Invalid price."),
-  monthly_price: z.number().min(0, "Invalid price."),
-  website: text(600),
-  seo: text(600),
-  gbp: text(600),
-  analytics: text(600),
-  ai_agent: text(600),
-  conversations_included: z.number({ message: "Invalid included conversations." }).int().min(0).max(1_000_000),
-  conversation_overage: z.number().min(0, "Invalid extra-conversation price."),
-  support: text(300),
-  tagline: text(200),
-  highlights: z.array(text(120)).max(8, "Maximum 8 highlights."),
-  recommended: z.boolean(),
+// ─── services ───────────────────────────────────────────────────────────────
+const lines = (raw: FormDataEntryValue | null) =>
+  String(raw ?? "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+const fieldRows = (formData: FormData, fields: string[]) => {
+  const columns = fields.map((f) => formData.getAll(f).map((v) => String(v).trim()));
+  return (columns[0] ?? []).map((_, i) => columns.map((c) => c[i] ?? ""));
+};
+
+const serviceSchema = z.object({
+  availability: z.enum(AVAILABILITIES),
+  tagline: text(140).min(2, "Tagline is required."),
+  outcome: text(400).min(2, "Outcome is required."),
+  chips: z.array(text(40)).max(6, "Maximum 6 chips."),
+  ideal_for: z.array(text(60)).max(12, "Maximum 12 \"ideal for\" entries."),
+  receives: z
+    .array(z.object({ title: text(90).min(2, "Every item needs a title."), text: text(400).min(2, "Every item needs a text.") }))
+    .min(1, "Keep at least one item.")
+    .max(14),
+  monthly: z
+    .array(z.object({ key: z.string().optional(), value: text(40).min(1, "Every quantity needs a value."), label: text(160).min(1) }))
+    .min(1, "Keep at least one quantity.")
+    .max(14),
+  needs: text(600),
+  notes: z.array(text(300)).max(4),
+  pdf_url: text(500),
+  pdf_pages: z.number().int().min(1).max(400),
 });
 
-export async function updateTier(slug: string, _prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
+export async function updateServiceContent(id: string, _prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
   const { supabase } = await requireAdmin();
-  if (!isTierSlug(slug)) return { status: "error", message: "Unknown plan." };
+  if (!isServiceId(id)) return { status: "error", message: "Unknown service." };
 
-  const parsed = tierSchema.safeParse({
-    name: formData.get("name"),
-    one_time_price: parsePrice(formData.get("one_time_price")),
-    monthly_price: parsePrice(formData.get("monthly_price")),
-    website: formData.get("website"),
-    seo: formData.get("seo"),
-    gbp: formData.get("gbp"),
-    analytics: formData.get("analytics"),
-    ai_agent: formData.get("ai_agent"),
-    conversations_included: parseWhole(formData.get("conversations_included")),
-    conversation_overage: parsePrice(formData.get("conversation_overage")),
-    support: formData.get("support"),
+  const parsed = serviceSchema.safeParse({
+    availability: formData.get("availability"),
     tagline: formData.get("tagline"),
-    highlights: String(formData.get("highlights") ?? "")
-      .split("\n")
-      .map((l) => l.trim())
-      .filter(Boolean),
-    recommended: formData.get("recommended") === "on",
+    outcome: formData.get("outcome"),
+    chips: lines(formData.get("chips")),
+    ideal_for: lines(formData.get("ideal_for")),
+    receives: fieldRows(formData, ["receive_title", "receive_text"]).map(([title, body]) => ({ title, text: body })),
+    monthly: fieldRows(formData, ["quantity_value", "quantity_label", "quantity_key"]).map(([value, label, key]) => ({
+      ...(key ? { key } : {}),
+      value,
+      label,
+    })),
+    needs: formData.get("needs"),
+    notes: lines(formData.get("notes")),
+    pdf_url: formData.get("pdf_url"),
+    pdf_pages: Number(formData.get("pdf_pages") || 8),
   });
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Check the fields." };
 
-  // Only one plan can be recommended (unique index): clear the others first.
-  if (parsed.data.recommended) {
-    const { error } = await supabase.from("tiers").update({ recommended: false }).neq("slug", slug).eq("recommended", true);
-    if (error) return { status: "error", message: "Couldn't save. Try again." };
+  const { pdf_url: pdfUrl, pdf_pages: pages, ...content } = parsed.data;
+  if (pdfUrl && !docsPathFromUrl(pdfUrl)) return { status: "error", message: "Upload the PDF with the button above." };
+
+  const { data: before } = await supabase.from("services").select("pdf_url, pdf_meta").eq("id", id).maybeSingle();
+  let pdfMeta: string | null = null;
+  if (pdfUrl) {
+    const head = await fetch(pdfUrl, { method: "HEAD", cache: "no-store" }).catch(() => null);
+    const bytes = Number(head?.headers.get("content-length") ?? 0);
+    pdfMeta = `PDF, ${pages} páginas${bytes ? `, ${(bytes / 1_000_000).toFixed(1)} MB` : ""}`;
   }
-  const { error } = await supabase.from("tiers").update(parsed.data).eq("slug", slug);
+
+  const { error } = await supabase
+    .from("services")
+    .update({ ...content, pdf_url: pdfUrl || null, pdf_meta: pdfMeta })
+    .eq("id", id);
   if (error) return { status: "error", message: "Couldn't save. Try again." };
 
+  if (before?.pdf_url && before.pdf_url !== pdfUrl) await removeDocObjects(supabase, [before.pdf_url]);
   refreshPublicSite();
-  return { status: "saved", message: `${parsed.data.name} plan saved.` };
+  revalidatePath("/admin/servicios", "layout");
+  return { status: "saved", message: "Public content saved." };
 }
 
-// ─── add-ons ────────────────────────────────────────────────────────────────
-const addonSchema = z.object({
-  name: text(60).min(2, "Name is required."),
-  description: text(300),
-  one_time_price: z.number().min(0, "Invalid price."),
-  monthly_price: z.number().min(0, "Invalid price."),
-  included_units: z.number({ message: "Invalid included quantity." }).int().min(0).max(1_000_000),
-  unit_label: text(30).min(1, "Write the unit, e.g. minutes."),
-  overage_rate: z.number().min(0, "Invalid extra-unit price."),
-  published: z.boolean(),
+const optionalAmount = (label: string, max = 100_000_000) =>
+  z
+    .union([z.null(), z.number()])
+    .refine((v) => v === null || (Number.isFinite(v) && v >= 0 && v <= max), `Invalid ${label}.`);
+
+const privateSchema = z.object({
+  setup_price: optionalAmount("setup price"),
+  monthly_price: optionalAmount("monthly price"),
+  prepaid_discount_pct: optionalAmount("discount", 100),
+  payment_split: text(40).refine(
+    (v) => v === "" || Math.abs(v.split("/").reduce((a, b) => a + Number(b.replace("%", "")), 0) - 100) < 0.01,
+    "The payment split must add up to 100, like 50/25/25.",
+  ),
+  internal_notes: text(4000),
+  extras: z.array(z.object({ name: text(80).min(1, "Every extra needs a name."), unit: text(40), price: optionalAmount("extra price") })).max(20),
 });
 
-export async function updateAddon(slug: string, _prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
+export async function updateServicePrivate(id: string, _prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
   const { supabase } = await requireAdmin();
-  const parsed = addonSchema.safeParse({
-    name: formData.get("name"),
-    description: formData.get("description"),
-    one_time_price: parsePrice(formData.get("one_time_price")),
-    monthly_price: parsePrice(formData.get("monthly_price")),
-    included_units: parseWhole(formData.get("included_units")),
-    unit_label: formData.get("unit_label"),
-    overage_rate: parsePrice(formData.get("overage_rate")),
-    published: formData.get("published") === "on",
+  if (!isServiceId(id)) return { status: "error", message: "Unknown service." };
+
+  const parsed = privateSchema.safeParse({
+    setup_price: parseNullablePrice(formData.get("setup_price")),
+    monthly_price: parseNullablePrice(formData.get("monthly_price")),
+    prepaid_discount_pct: parseNullablePrice(formData.get("prepaid_discount_pct")),
+    payment_split: formData.get("payment_split"),
+    internal_notes: formData.get("internal_notes"),
+    extras: fieldRows(formData, ["extra_name", "extra_unit", "extra_price"]).map(([name, unit, price]) => ({
+      name,
+      unit,
+      price: parseNullablePrice(price ?? ""),
+    })),
   });
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Check the fields." };
 
-  const { error } = await supabase.from("addons").update(parsed.data).eq("slug", slug);
+  const { error } = await supabase.from("service_private").upsert({ service_id: id, ...parsed.data });
   if (error) return { status: "error", message: "Couldn't save. Try again." };
 
-  refreshPublicSite();
-  return { status: "saved", message: `${parsed.data.name} saved.` };
+  revalidatePath("/admin", "layout");
+  return { status: "saved", message: "Private block saved." };
 }
 
 // ─── site settings ──────────────────────────────────────────────────────────
@@ -151,8 +178,6 @@ const settingsSchema = z.object({
   hero_image_url: text(500),
   about_image_url: text(500),
   about_bio: text(1200),
-  oryn_presence_doc_url: text(500),
-  como_trabajamos_doc_url: text(500),
 });
 
 export async function updateSettings(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
@@ -162,22 +187,17 @@ export async function updateSettings(_prev: AdminActionState, formData: FormData
 
   const { data: before } = await supabase
     .from("site_settings")
-    .select("hero_image_url, about_image_url, oryn_presence_doc_url, como_trabajamos_doc_url")
+    .select("hero_image_url, about_image_url")
     .eq("id", 1)
     .single();
   const { error } = await supabase.from("site_settings").update(parsed.data).eq("id", 1);
   if (error) return { status: "error", message: "Couldn't save. Try again." };
 
-  // Delete images and PDFs that were replaced or removed.
+  // Delete images that were replaced or removed.
   await removeStorageObjects(supabase, [
     before?.hero_image_url !== parsed.data.hero_image_url ? before?.hero_image_url : null,
     before?.about_image_url !== parsed.data.about_image_url ? before?.about_image_url : null,
   ]);
-  await removeDocObjects(supabase, [
-    before?.oryn_presence_doc_url !== parsed.data.oryn_presence_doc_url ? before?.oryn_presence_doc_url : null,
-    before?.como_trabajamos_doc_url !== parsed.data.como_trabajamos_doc_url ? before?.como_trabajamos_doc_url : null,
-  ]);
-
   refreshPublicSite();
   return { status: "saved", message: "Settings saved." };
 }
@@ -285,22 +305,6 @@ export async function signOut() {
   redirect("/admin/login");
 }
 
-// ─── leads ──────────────────────────────────────────────────────────────────
-export async function updateLeadStatus(id: string, formData: FormData) {
-  const { supabase } = await requireAdmin();
-  const status = String(formData.get("status"));
-  if (!(LEAD_STATUSES as readonly string[]).includes(status)) return;
-  await supabase.from("leads").update({ status }).eq("id", id);
-  revalidatePath("/admin/prospectos", "layout");
-}
-
-export async function deleteLead(id: string) {
-  const { supabase } = await requireAdmin();
-  await supabase.from("leads").delete().eq("id", id);
-  revalidatePath("/admin/prospectos", "layout");
-  redirect("/admin/prospectos");
-}
-
 // ─── multi-market: pricing / content / leads / orders ──────────────────────
 // markets, pricing_tiers, market_content, market_leads and orders have RLS
 // enabled with NO policies (service-role only by design, see the Phase 1
@@ -352,7 +356,7 @@ export async function updateMarketPricingTier(id: string, _prev: AdminActionStat
 
 export async function upsertMarketContent(marketId: string, _prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
   await requireAdmin();
-  const rows = MARKET_CONTENT_SECTIONS.map(({ key }) => ({
+  const rows = MARKET_CONTENT_SECTIONS.filter(({ key }) => marketId !== "do" || !key.startsWith("hero_")).map(({ key }) => ({
     market_id: marketId,
     section_key: key,
     content: String(formData.get(key) ?? "").trim().slice(0, 5000),
@@ -371,7 +375,84 @@ export async function updateMarketLeadStatus(id: string, formData: FormData) {
   const status = String(formData.get("status"));
   if (!(MARKET_LEAD_STATUSES as readonly string[]).includes(status)) return;
   await serviceClient().from("market_leads").update({ status }).eq("id", id);
-  revalidatePath("/admin/market-leads", "layout");
+  revalidatePath("/admin", "layout");
+}
+
+export async function updateMarketLeadNotes(id: string, formData: FormData) {
+  await requireAdmin();
+  const notes = String(formData.get("admin_notes") ?? "").trim().slice(0, 4000);
+  await serviceClient().from("market_leads").update({ admin_notes: notes || null }).eq("id", id);
+  revalidatePath("/admin/leads", "layout");
+}
+
+// ─── orders ─────────────────────────────────────────────────────────────────
+const orderSchema = z.object({
+  lead_id: z.string().uuid(),
+  service: z.enum(SERVICE_IDS),
+  currency: z.enum(["DOP", "USD", "CAD"]),
+  one_time_price: z.number({ message: "Write the setup price." }).min(0, "Invalid setup price."),
+  monthly_price: z.number({ message: "Write the monthly price." }).min(0, "Invalid monthly price."),
+  stages: z.array(z.object({ label: text(80).min(1, "Every stage needs a name."), amount: z.number().min(0, "Invalid stage amount.") })).min(1).max(8),
+});
+
+export async function createOrder(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  await requireAdmin();
+  const amounts = formData.getAll("stage_amount").map((v) => parsePrice(v));
+  const parsed = orderSchema.safeParse({
+    lead_id: formData.get("lead_id"),
+    service: formData.get("service"),
+    currency: formData.get("currency"),
+    one_time_price: parsePrice(formData.get("one_time_price")),
+    monthly_price: parsePrice(formData.get("monthly_price")),
+    stages: formData.getAll("stage_label").map((label, i) => ({ label: String(label), amount: amounts[i] })),
+  });
+  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Check the fields." };
+
+  const v = parsed.data;
+  const staged = v.stages.reduce((sum, st) => sum + Math.round(st.amount * 100), 0);
+  if (staged !== Math.round(v.one_time_price * 100)) {
+    return { status: "error", message: "The payment stages must add up to the setup price." };
+  }
+
+  const supabase = serviceClient();
+  const { data: lead } = await supabase.from("market_leads").select("id, market_id").eq("id", v.lead_id).maybeSingle();
+  if (!lead) return { status: "error", message: "That lead no longer exists." };
+
+  const { error } = await supabase.from("orders").insert({
+    lead_id: lead.id,
+    market_id: lead.market_id ?? "do",
+    service: v.service,
+    currency: v.currency,
+    one_time_price: v.one_time_price,
+    monthly_price: v.monthly_price,
+    payment_status: "pending_first_payment",
+    payment_stages: v.stages.map((st) => ({ ...st, paid: false, date: null })),
+  });
+  if (error) return { status: "error", message: "Couldn't create the order. Try again." };
+
+  revalidatePath("/admin", "layout");
+  redirect("/admin/orders");
+}
+
+export async function setOrderStage(id: string, index: number, paid: boolean): Promise<{ success: boolean; error?: string }> {
+  await requireAdmin();
+  const supabase = serviceClient();
+  const { data: order } = await supabase.from("orders").select("payment_stages, payment_status").eq("id", id).maybeSingle();
+  const stages = (order?.payment_stages ?? []) as PaymentStage[];
+  if (!order || !stages[index]) return { success: false, error: "Payment stage not found." };
+
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santo_Domingo" }).format(new Date());
+  stages[index] = { ...stages[index], paid, date: paid ? today : null };
+  const { error } = await supabase
+    .from("orders")
+    .update({
+      payment_stages: stages,
+      payment_status: order.payment_status === "cancelled" ? "cancelled" : statusFromStages(stages),
+    })
+    .eq("id", id);
+  if (error) return { success: false, error: error.message };
+  revalidatePath("/admin", "layout");
+  return { success: true };
 }
 
 export async function updateMarketOrderPaymentStatus(id: string, formData: FormData) {
@@ -404,6 +485,6 @@ export async function updateBookingStatus(id: string, formData: FormData) {
     booking_status: status,
     updated_at: new Date().toISOString(),
   }).eq("id", id);
-  revalidatePath("/admin/market-leads", "layout");
+  revalidatePath("/admin/leads", "layout");
 }
 

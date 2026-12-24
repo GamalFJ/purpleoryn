@@ -6,12 +6,13 @@ import Link from "next/link";
 import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
 import { ArrowRight } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
-import { SERVICES, type ServiceCopy } from "@/lib/services";
+import type { Service } from "@/lib/services";
 import { SERVICE_ICON } from "./icons";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-function ServiceCard({ service, index, detailed }: { service: ServiceCopy; index: number; detailed: boolean }) {
+function ServiceCard({ service, index, detailed }: { service: Service; index: number; detailed: boolean }) {
+  const soon = service.availability === "coming_soon";
   const ServiceIcon = SERVICE_ICON[service.id];
   // Pointer position lives in motion values, never React state, so tracking the
   // cursor does not re-render the card.
@@ -31,14 +32,12 @@ function ServiceCard({ service, index, detailed }: { service: ServiceCopy; index
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.9, delay: index * 0.14, ease: EASE }}
-      // The middle card sits lower on desktop so the row reads as three
-      // separate offerings, not one table.
-      className={cn(service.scope, index === 1 && "lg:mt-12")}
+      className={cn(service.scope)}
     >
       <Link
         href={service.href}
         onMouseMove={onMove}
-        aria-label={`${service.name}${service.comingSoon ? " (próximamente)" : ""}: ${service.tagline} ${service.forWho}`}
+        aria-label={`${service.name}${soon ? " (próximamente)" : ""}: ${service.tagline}`}
         className="group relative flex h-full flex-col overflow-hidden rounded-[28px] border border-line bg-surface transition-[transform,border-color,box-shadow] duration-500 hover:-translate-y-2 hover:border-[var(--svc)]/60 hover:shadow-[0_36px_80px_-40px_rgb(var(--svc-glow)/0.85)]"
       >
         <div className="relative aspect-[16/11] overflow-hidden">
@@ -56,7 +55,7 @@ function ServiceCard({ service, index, detailed }: { service: ServiceCopy; index
             aria-hidden="true"
             className="absolute inset-y-0 left-0 w-1/3 -translate-x-[120%] bg-linear-to-r from-transparent via-white/30 to-transparent opacity-0 group-hover:animate-[svc-sheen_1.1s_ease-out_1] group-hover:opacity-100"
           />
-          {service.comingSoon && (
+          {soon && (
             <span className="absolute right-5 top-5 rounded-full bg-plum/85 px-3.5 py-1.5 text-[13px] font-semibold text-plum-ink ring-1 ring-white/25 backdrop-blur">
               Próximamente
             </span>
@@ -71,8 +70,7 @@ function ServiceCard({ service, index, detailed }: { service: ServiceCopy; index
 
           <h3 className="font-display text-2xl font-semibold text-[var(--svc-ink)]">{service.name}</h3>
           <p className="mt-2 text-xl font-semibold leading-snug text-ink">{service.tagline}</p>
-          <p className="mt-3 text-[15px] leading-relaxed text-body">{service.forWho}</p>
-          {detailed && <p className="mt-3 text-[15px] leading-relaxed text-muted">{service.outcome}</p>}
+          {detailed && <p className="mt-3 text-[15px] leading-relaxed text-body">{service.outcome}</p>}
 
           <ul className="mt-5 flex flex-wrap gap-2">
             {service.chips.map((c) => (
@@ -83,7 +81,7 @@ function ServiceCard({ service, index, detailed }: { service: ServiceCopy; index
           </ul>
 
           <span className="mt-auto inline-flex items-center gap-2 pt-7 text-base font-semibold text-[var(--svc-ink)]">
-            {service.comingSoon ? "Ver y pedir aviso" : "Ver detalles"}
+            {soon ? "Conocerlo primero" : "Ver detalles"}
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--svc-soft)] transition-[background-color,transform,color] duration-300 group-hover:translate-x-1 group-hover:bg-[var(--svc)] group-hover:text-white">
               <ArrowRight size={18} weight="bold" aria-hidden="true" />
             </span>
@@ -94,10 +92,10 @@ function ServiceCard({ service, index, detailed }: { service: ServiceCopy; index
   );
 }
 
-export function ServiceCards({ detailed = false }: { detailed?: boolean }) {
+export function ServiceCards({ services, detailed = false }: { services: readonly Service[]; detailed?: boolean }) {
   return (
-    <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7 lg:pb-12">
-      {SERVICES.map((s, i) => (
+    <ul className={cn("grid gap-6 md:grid-cols-2 lg:gap-7", services.length > 2 && "lg:grid-cols-3")}>
+      {services.map((s, i) => (
         <ServiceCard key={s.id} service={s} index={i} detailed={detailed} />
       ))}
     </ul>

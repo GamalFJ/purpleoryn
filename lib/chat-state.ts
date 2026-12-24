@@ -50,7 +50,7 @@ const NEGATED_RE =
   /(?<![\p{L}])(?:no|ni|sin)(?![\p{L}])(?:(?!pero|sino|aunque|gracias)[^.,;?!]){0,25}?(?:agend\p{L}*|citas?|reserv\p{L}*|llamad\p{L}*|reuni[oó]n|hablar|contactar|persona|humano|asesor\p{L}*|representante)/gu;
 const PRICING_RE = /(precio|precios|cu[aá]nto|costo|costos|cuesta|cuestan|mensualidad|pago)/u;
 const SALES_RE =
-  /(qu[eé] plan|cu[aá]l plan|conviene|convendr|recomiend|recomendar|no s[eé] cu[aá]l|cu[aá]l me|ay[uú]d\p{L}* a (?:elegir|escoger|decidir)|escoger|decidir|contratar|ventas|objetivo|problema|negocio|empezar|comenzar)/u;
+  /(qu[eé] plan|cu[aá]l plan|qu[eé] servicio|cu[aá]l servicio|conviene|convendr|recomiend|recomendar|no s[eé] cu[aá]l|cu[aá]l me|ay[uú]d\p{L}* a (?:elegir|escoger|decidir)|escoger|decidir|contratar|ventas|objetivo|problema|negocio|empezar|comenzar)/u;
 const PLAN_RE = /(plan|planes)/u;
 const SERVICES_RE = /(servicio|servicios|p[aá]gina|sitio web|seo|google business|perfil de negocio|agente de ia|oryn|qu[eé] hacen)/u;
 const GREETING_RE = /^(hola|buenas|buenos d[ií]as|buenas tardes|buenas noches|qui[eé]n eres|qu[eé] es oryn)[!.?\s]*$/u;
@@ -154,7 +154,7 @@ export function resolveResponseState(baseState: ConversationState, actions: read
   // call button is offered as the way to reach one (booking_status still records it).
   if (baseState === "human_handoff_requested") return baseState;
   if (actions.some((action) => action.type === "offer_call")) return "booking_offered";
-  if (actions.some((action) => action.type === "recommend_plan")) return "plan_recommendation";
+  if (actions.some((action) => action.type === "recommend_service")) return "plan_recommendation";
   return baseState;
 }
 

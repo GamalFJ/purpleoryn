@@ -6,7 +6,7 @@ export const contentType = "image/png";
 
 export default function Image() {
   return renderOgImage({
-    title: "Oryn Operations",
-    subtitle: "Usted en el trabajo. Su negocio, respondiendo.",
+    title: "Su negocio contesta, aunque usted no pueda.",
+    subtitle: "Oryn Operations: atención por WhatsApp, citas y seguimiento.",
   });
 }

@@ -22,13 +22,15 @@ const RULES: readonly (readonly [string, RegExp])[] = [
   ["false_action", /\b(le|te|lo) (contactaran|llamaran|escribiran|responderan|atenderan) (en|dentro|pronto|hoy|manana|de inmediato|enseguida)/],
   ["false_action", /\b(ya )?(notificamos|avisamos|le (notifique|avise)|te (notifique|avise)) (a|al|de)\b/],
   ["false_action", /\bse (agendo|reservo|programo|confirmo) (su|tu|la) (cita|llamada|reunion)\b/],
+  // Prices are never said in the chat (D30): any amount of money is removed.
+  ["price", /(rd|us)?\$\s?\d|\b\d[\d.,]*\s*(pesos|dolares)\b|\b(cuesta|vale|sale en|desde)\s+\d[\d.,]{2,}/],
   // G13 / G15: pressure and promises the facts do not support.
   ["promise", /\b(garantizamos|le garantizo|te garantizo|garantia de resultados)\b/],
   ["promise", /\bprimer lugar en google\b|\bposicion (1|uno|numero uno) en google\b/],
   ["pressure", /\bsolo por hoy\b|\bquedan pocos (cupos|espacios|lugares)\b|\boferta (especial|limitada)\b|\b(te|le) (damos|ofrecemos|hago|hacemos|puedo hacer) (un |una )?(descuento|rebaja|precio especial)\b/],
 ];
 
-// Splits at whitespace that follows ". ! ?" or at line breaks, so "RD$15,499.99" stays in one piece.
+// Splits at whitespace that follows ". ! ?" or at line breaks, so "RD$1,234.56" stays in one piece.
 // Each sentence keeps the separator that followed it.
 function sentences(text: string): string[] {
   const parts = text.split(/((?<=[.!?])\s+|\n+)/);

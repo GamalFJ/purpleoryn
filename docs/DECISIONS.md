@@ -261,3 +261,18 @@ systems to bring customers back, in three versions (Mesa IA, Retención, Membres
 `market_leads` (`source` `oryn-frecuente-waitlist`) and alerts Telegram. **Consequences:** `ServiceId` is `presence | frecuente | operations`; the
 questionnaire sends former Responde answers to Operations and adds fidelization answers that lead to Frecuente; the chat assistant knows Operations (no
 price) and Frecuente (not available). When Frecuente launches: add plans, drop `comingSoon`, and decide its pricing policy in a new entry.
+
+
+## D30 — Three independent services, one scope each, private prices (2026-12-23, owner brief)
+
+**Decision:** supersedes D28 and D29 where they differ. (1) Oryn Presence, Oryn Frecuente and Oryn Operations are sold separately: none includes, requires
+or upgrades to another, and none is described as "X plus Y". (2) One scope per service, no plans: Presencia / Conversión / Autoridad and Essential / Growth /
+Operations are retired from the public site, the chat and the forms. (3) Frecuente is "Próximamente" (early list, no date); the owner switches it to
+Available in the admin and every page, card, quiz result, form and chat answer follows with no code change. (4) No price is published anywhere: not in HTML,
+RSC payload, client JavaScript, JSON-LD, metadata, OG images, chat replies or anything the public Supabase key can read. Prices live in `service_private`
+(admin and service role only). (5) A website form is a request for a consultation, not an order. (6) The Voice add-on is unpublished, not deleted.
+(7) Tone: warm, plain Dominican Spanish, "usted", results; no "califica", no "not for you" lists, no district limit on the offer. (8) Project payments are
+50% / 25% / 25%. (9) `/us`, `/ca` and `/ht` are unchanged.
+
+**Consequences:** `lib/services.ts` is the one source (fallback and seed); table `services` holds the editable public copy. The repository is public, so no
+new price may be committed. `tiers` and `addons` lose public read access in a second migration after the new site is live.

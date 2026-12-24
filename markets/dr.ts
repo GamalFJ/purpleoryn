@@ -1,12 +1,9 @@
 import 'server-only';
-import { DEFAULT_TIERS } from '@/lib/tiers';
-import { DEFAULT_ADDONS } from '@/lib/addons';
 import type { MarketConfig } from './types';
 
-const presencia = DEFAULT_TIERS.find((t) => t.slug === 'presencia') ?? DEFAULT_TIERS[0];
-const conversion = DEFAULT_TIERS.find((t) => t.slug === 'conversion') ?? DEFAULT_TIERS[1];
-const autoridad = DEFAULT_TIERS.find((t) => t.slug === 'autoridad') ?? DEFAULT_TIERS[2];
-const voiceAddon = DEFAULT_ADDONS.find((a) => a.slug === 'agente-de-voz') ?? DEFAULT_ADDONS[0];
+// The Dominican site does not read this config and publishes no prices (D30);
+// the values below only satisfy the shared market type.
+const unpriced = { setup: 0, monthly: 0, conversationsIncluded: 0, overageRate: 0 };
 
 export const config: MarketConfig = {
   id: 'dr',
@@ -20,31 +17,10 @@ export const config: MarketConfig = {
   prices: {
     currency: 'DOP',
     currencySymbol: 'RD$',
-    presence: {
-      setup: presencia.oneTime,
-      monthly: presencia.monthly,
-      conversationsIncluded: presencia.conversationsIncluded,
-      overageRate: presencia.conversationOverage,
-    },
-    conversion: {
-      setup: conversion.oneTime,
-      monthly: conversion.monthly,
-      conversationsIncluded: conversion.conversationsIncluded,
-      overageRate: conversion.conversationOverage,
-    },
-    authority: {
-      setup: autoridad.oneTime,
-      monthly: autoridad.monthly,
-      conversationsIncluded: autoridad.conversationsIncluded,
-      overageRate: autoridad.conversationOverage,
-    },
-    voiceAddon: {
-      setup: voiceAddon.oneTime,
-      monthly: voiceAddon.monthly,
-      includedUnits: voiceAddon.includedUnits,
-      unitLabel: voiceAddon.unitLabel,
-      overageRate: voiceAddon.overageRate,
-    },
+    presence: unpriced,
+    conversion: unpriced,
+    authority: unpriced,
+    voiceAddon: { setup: 0, monthly: 0, includedUnits: 0, unitLabel: 'minutos', overageRate: 0 },
   },
   content: {
     es: {

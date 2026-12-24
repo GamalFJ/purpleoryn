@@ -17,7 +17,7 @@ export default function NotFound() {
             Ir al inicio
           </Link>
           <Link href="/servicios" className={buttonClass("primary", "lg")}>
-            {CTA.plan}
+            {CTA.explore}
           </Link>
         </div>
       </main>

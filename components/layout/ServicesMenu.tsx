@@ -8,16 +8,16 @@ import { ArrowRight, CaretDown, Compass } from "@phosphor-icons/react";
 import { ComingSoonBadge } from "@/components/services/ComingSoonBadge";
 import { SERVICE_ICON } from "@/components/services/icons";
 import { cn } from "@/lib/cn";
-import { SERVICES } from "@/lib/services";
+import type { Service } from "@/lib/services";
 
 // Desktop "Servicios" dropdown: the three Oryn services under one tab. Opens on
 // hover or click, closes on Escape, outside click or navigation.
-export function ServicesMenu() {
+export function ServicesMenu({ services }: { services: readonly Service[] }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLLIElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pathname = usePathname();
-  const active = pathname === "/servicios" || SERVICES.some((s) => pathname.startsWith(s.href));
+  const active = pathname === "/servicios" || services.some((s) => pathname.startsWith(s.href));
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -74,7 +74,7 @@ export function ServicesMenu() {
           >
             <div className="overflow-hidden rounded-3xl border border-line bg-surface p-2 shadow-[0_40px_80px_-30px_rgb(28_16_48/0.45)]">
               <ul>
-                {SERVICES.map((s, i) => {
+                {services.map((s, i) => {
                   const I = SERVICE_ICON[s.id];
                   return (
                     <motion.li key={s.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, delay: 0.04 * i, ease: [0.16, 1, 0.3, 1] }} className={s.scope}>
@@ -89,7 +89,7 @@ export function ServicesMenu() {
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-2 font-display text-base font-semibold text-[var(--svc-ink)]">
                             {s.name}
-                            {s.comingSoon && <ComingSoonBadge />}
+                            {s.availability === "coming_soon" && <ComingSoonBadge />}
                           </span>
                           <span className="block text-sm leading-snug text-muted">{s.tagline}</span>
                         </span>

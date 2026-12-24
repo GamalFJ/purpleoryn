@@ -17,7 +17,8 @@ import {
   XCircle,
 } from "@phosphor-icons/react";
 import { formatMarketPrice } from "@/lib/format";
-import { setOrderPaymentStatus } from "../actions";
+import type { PaymentStage } from "@/lib/admin-services";
+import { setOrderPaymentStatus, setOrderStage } from "../actions";
 
 export interface OrderItem {
   id: string;
@@ -39,19 +40,26 @@ export interface OrderItem {
   preferredContact: string;
   notes: string | null;
   source: string | null;
+  stages: PaymentStage[];
 }
 
 export function OrderCard({ order }: { order: OrderItem }) {
   const [copied, setCopied] = useState<string | null>(null);
   const [currentStatus, setCurrentStatus] = useState(order.paymentStatus);
   const [isPending, startTransition] = useTransition();
+  const [serverStatus, setServerStatus] = useState(order.paymentStatus);
+  if (serverStatus !== order.paymentStatus) {
+    setServerStatus(order.paymentStatus);
+    setCurrentStatus(order.paymentStatus);
+  }
 
   const isPaid = currentStatus === "paid";
   const isPartiallyPaid = currentStatus === "partially_paid";
   const isCancelled = currentStatus === "cancelled";
 
-  // Amount owed calculation
-  const amountOwed = isPaid ? 0 : order.oneTimePrice;
+  // What is still owed: the unpaid stages when the order has them.
+  const stagedOwed = order.stages.reduce((sum, st) => sum + (st.paid ? 0 : st.amount), 0);
+  const amountOwed = isPaid ? 0 : order.stages.length ? stagedOwed : order.oneTimePrice;
 
   // Relative date
   const orderDate = new Date(order.createdAt);
@@ -260,7 +268,7 @@ export function OrderCard({ order }: { order: OrderItem }) {
             {/* Modules & Addons */}
             <div className="py-2.5 text-xs">
               <div className="flex items-center justify-between text-muted">
-                <span>Core Setup:</span>
+                <span>Setup:</span>
                 <span className="tabular-nums font-medium text-ink">
                   {formatMarketPrice(order.oneTimePrice, order.currency)}
                 </span>
@@ -300,7 +308,7 @@ export function OrderCard({ order }: { order: OrderItem }) {
                 }`}
               >
                 {isPaid
-                  ? "$0.00 (Fully Settled)"
+                  ? "Fully settled"
                   : isCancelled
                   ? "Cancelled"
                   : `${formatMarketPrice(amountOwed, order.currency)} Due`}
@@ -311,11 +319,36 @@ export function OrderCard({ order }: { order: OrderItem }) {
                 ? "Upfront commitment verified and collected."
                 : isCancelled
                 ? "This order was cancelled."
-                : "Awaiting initial 50% deposit / add-on upfront to initiate onboarding."}
+                : "Awaiting payment."}
             </p>
           </div>
         </div>
       </div>
+
+      {order.stages.length > 0 && (
+        <ul className="mt-4 space-y-2 border-t border-line pt-3.5 text-sm">
+          {order.stages.map((st, i) => (
+            <li key={st.label} className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-ink">
+                {st.label}: <span className="tabular-nums font-semibold">{formatMarketPrice(st.amount, order.currency)}</span>
+                <span className="ml-2 text-xs text-muted">{st.paid ? `Paid ${st.date ?? ""}` : "Pending"}</span>
+              </span>
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={() =>
+                  startTransition(async () => {
+                    await setOrderStage(order.id, i, !st.paid);
+                  })
+                }
+                className="cursor-pointer rounded-full border border-line px-3 py-1 text-xs font-semibold text-muted hover:border-accent hover:text-ink disabled:opacity-50"
+              >
+                {st.paid ? "Mark pending" : "Mark paid"}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {/* ─── Bottom Action Bar: User-Friendly Buttons ────────────────────── */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-3.5 border-t border-line">

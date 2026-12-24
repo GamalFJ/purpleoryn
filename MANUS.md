@@ -19,8 +19,8 @@ Code — keep the two files consistent.
   databases or widgets.
 - **Client-facing AI responses are Dominican Spanish.** Admin/developer-facing content, code, comments,
   docs and logs are English.
-- **Do not invent business information.** Plans, prices and add-ons come from Supabase at runtime.
-- Currency is written `RD$` with no space; keep decimals exactly (RD$15,499.99), never round.
+- **Do not invent business information.** Service facts come from `lib/services.ts` and the `services` table (D30). No plans; never publish a price (`service_private` only).
+- Currency is written `RD$` with no space; keep decimals exactly (RD$1,234.56), never round.
 - Domain is `purpleoryn.com`; market is Dominican businesses only.
 
 ## Architecture rules

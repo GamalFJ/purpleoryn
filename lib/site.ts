@@ -33,8 +33,8 @@ export const NAV_LINKS = [
 
 // One label per intent, used identically everywhere on the site.
 export const CTA = {
-  plan: "Conocer los planes",
   call: "Agendar asesoría",
+  explore: "Conocer los servicios",
   whatsapp: "Escríbanos por WhatsApp",
 } as const;
 

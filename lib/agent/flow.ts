@@ -3,6 +3,7 @@
 // is shown to the visitor.
 import type { Objection } from "@/lib/agent/objections";
 import { QUALIFICATION_KEYS, type QualificationKey } from "@/lib/agent/qualification";
+import { isServiceId, type ServiceId } from "@/lib/services";
 
 export const SALES_STAGES = ["discovery", "recommended", "objection_1", "objection_2", "released"] as const;
 export type SalesStage = (typeof SALES_STAGES)[number];
@@ -13,14 +14,14 @@ export type AlertKind = (typeof ALERT_KINDS)[number];
 
 export interface Flow {
   sales_stage?: SalesStage;
+  // The service recommended in this conversation (the old recommended_plan column only takes plan names).
+  recommended_service?: ServiceId;
   // The receptionist made an offer a bare "Sí" would accept; the next turn resolves it.
   pending_offer?: "sales";
   // That offer was already made once in this conversation; it is not repeated.
   sales_offered?: boolean;
   // Questions already asked once. A question is never asked twice: a skipped answer is not pressed.
   asked?: QualificationKey[];
-  // The one clarifying question about the value of a single sale was already asked.
-  sale_clarified?: boolean;
   // Consecutive turns that ended on an unknown fact or a repeated question.
   failed_turns?: number;
   // The "this chat is the agent we install" line may be used once per conversation.
@@ -36,7 +37,7 @@ export function sanitizeFlow(raw: unknown): Flow {
   }
   if (src.pending_offer === "sales") out.pending_offer = "sales";
   if (src.sales_offered === true) out.sales_offered = true;
-  if (src.sale_clarified === true) out.sale_clarified = true;
+  if (isServiceId(src.recommended_service)) out.recommended_service = src.recommended_service;
   if (Array.isArray(src.asked)) {
     const keys = src.asked.filter((k): k is QualificationKey => (QUALIFICATION_KEYS as readonly unknown[]).includes(k));
     if (keys.length) out.asked = [...new Set(keys)];
@@ -55,7 +56,7 @@ export function sanitizeFlow(raw: unknown): Flow {
 const AFTER_RECOMMENDATION: readonly SalesStage[] = ["recommended", "objection_1", "objection_2"];
 
 // The sales stage after this turn. Only code advances it, never the model.
-//   discovery -> recommended when a plan button is shown this turn;
+//   discovery -> recommended when a service button is shown this turn;
 //   recommended -> objection_1 -> objection_2 on each objection;
 //   a second objection round that still ends in an objection, a clear no or "not now" -> released.
 // `released` is final: the agent stops pitching.
@@ -70,14 +71,13 @@ export function nextSalesStage(current: SalesStage | undefined, recommendedThisT
 }
 
 export interface FlowTurn {
-  recommended: boolean;
+  // The service recommended this turn, if any.
+  recommended: ServiceId | null;
   objection: Objection | null;
   // The question this turn asked the visitor (sales or booking), if any.
   asks: QualificationKey | null;
   // The receptionist offered to help choose a plan: a bare "Sí" next turn means yes.
   offeredSales: boolean;
-  // This turn asked the one clarifying question about the value of a single sale.
-  clarifiedSale?: boolean;
   newAlerts: readonly AlertKind[];
 }
 
@@ -90,11 +90,11 @@ export function nextFlow(stored: Flow, turn: FlowTurn): Flow {
     next.sales_offered = true;
   }
 
-  const stage = nextSalesStage(stored.sales_stage, turn.recommended, turn.objection);
+  const stage = nextSalesStage(stored.sales_stage, Boolean(turn.recommended), turn.objection);
   if (stage) next.sales_stage = stage;
 
   if (turn.asks && !(stored.asked ?? []).includes(turn.asks)) next.asked = [...(stored.asked ?? []), turn.asks];
-  if (turn.clarifiedSale) next.sale_clarified = true;
+  if (turn.recommended) next.recommended_service = turn.recommended;
   if (turn.newAlerts.length) next.alerts = [...new Set([...(stored.alerts ?? []), ...turn.newAlerts])];
   return next;
 }

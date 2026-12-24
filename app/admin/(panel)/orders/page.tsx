@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/admin";
-import type { AddonSnapshot } from "@/lib/addons";
-import { getTiers } from "@/lib/content";
-import { orderTotals } from "@/lib/orders";
+import type { PaymentStage } from "@/lib/admin-services";
+import { isServiceId, serviceName } from "@/lib/services";
 import { serviceClient } from "@/lib/supabase/service";
 import type { OrderItem } from "./OrderCard";
 import { OrdersDashboardClient } from "./OrdersDashboardClient";
@@ -33,28 +32,18 @@ export default async function AdminOrdersPage() {
   await requireAdmin();
   const supabase = serviceClient();
 
-  const [
-    { data: ordersRaw },
-    { data: marketsRaw },
-    { data: leadsRaw },
-    tiers,
-  ] = await Promise.all([
+  const [{ data: ordersRaw }, { data: marketsRaw }] = await Promise.all([
     supabase
       .from("orders")
       .select("*, markets(id, name, currency, language, domain), market_leads(*)")
       .order("created_at", { ascending: false })
       .limit(200),
     supabase.from("markets").select("id, name, currency").order("id"),
-    supabase.from("leads").select("*").order("created_at", { ascending: false }).limit(100),
-    getTiers(),
   ]);
 
   const orders: OrderItem[] = [];
-  const processedOrderIds = new Set<string>();
 
-  // 1. Map orders table rows
   for (const row of ordersRaw ?? []) {
-    processedOrderIds.add(row.id);
     const mLead = row.market_leads;
     const mkt = row.markets;
     const marketId = row.market_id || "us";
@@ -74,8 +63,8 @@ export default async function AdminOrdersPage() {
       preferredContact = "WhatsApp";
     }
 
-    const tierKey = row.tier_key || "conversion";
-    const tierName = tierDisplayNames[tierKey] || tierKey;
+    const tierKey = row.tier_key || row.service || "";
+    const tierName = isServiceId(row.service) ? serviceName(row.service) : tierDisplayNames[tierKey] || tierKey || "Order";
 
     orders.push({
       id: row.id,
@@ -97,46 +86,9 @@ export default async function AdminOrdersPage() {
       preferredContact,
       notes: notes && notes !== "None" && notes !== "Ninguna" ? notes : null,
       source: mLead?.source || "Direct Form",
+      stages: Array.isArray(row.payment_stages) ? (row.payment_stages as PaymentStage[]) : [],
     });
   }
-
-  // 2. Synthesize historical leads from Dominican Republic if not already in orders
-  // Check if any leads have not been mirrored to orders
-  const existingClientNames = new Set(orders.map((o) => `${o.clientName.toLowerCase()}_${o.phone}`));
-
-  for (const lead of leadsRaw ?? []) {
-    const key = `${String(lead.name || "").toLowerCase()}_${lead.whatsapp}`;
-    if (!existingClientNames.has(key)) {
-      const plan = tiers.find((t) => t.slug === lead.plan);
-      const addons: AddonSnapshot[] = Array.isArray(lead.addons) ? (lead.addons as AddonSnapshot[]) : [];
-      const totals = orderTotals(plan, addons);
-
-      orders.push({
-        id: lead.id,
-        createdAt: lead.created_at,
-        marketId: "do",
-        marketName: "Dominican Republic",
-        marketFlag: "🇩🇴",
-        currency: "DOP",
-        tierKey: lead.plan,
-        tierName: plan?.name || lead.plan,
-        addon: addons.length ? addons.map((a: AddonSnapshot) => a.name).join(", ") : null,
-        oneTimePrice: totals.oneTime,
-        monthlyPrice: totals.monthly,
-        paymentStatus: "pending_first_payment",
-        clientName: lead.name,
-        businessName: lead.business,
-        email: lead.email || null,
-        phone: lead.whatsapp,
-        preferredContact: "WhatsApp",
-        notes: lead.message,
-        source: lead.source || "servicios_form",
-      });
-    }
-  }
-
-  // Sort newest first
-  orders.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   const markets = (marketsRaw ?? []).map((m) => ({ id: m.id, name: m.name }));
 

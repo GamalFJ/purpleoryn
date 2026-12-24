@@ -25,7 +25,7 @@ export const CHRISTMAS_CONFIG = {
   timeZone: "America/Santo_Domingo",
   logoSrc: "/media/seasonal/logo-christmas.png",
   orynIconSrc: "/media/seasonal/oryn-christmas.png",
-  greetingBadge: "Edición Navideña · Felices fiestas te desea Purple Cove Labs",
+  greetingBadge: "Felices fiestas le desea Purple Cove Labs",
 } as const;
 
 export const NORMAL_ASSETS = {

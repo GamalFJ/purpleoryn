@@ -1,9 +1,12 @@
+import { sanitizeFlow } from "@/lib/agent/flow";
 import { QUALIFICATION_KEYS, sanitizeQualification } from "@/lib/agent/qualification";
-import type { Tier } from "@/lib/tiers";
+import { serviceName } from "@/lib/services";
+import { legacyPlanName } from "@/lib/legacy-plans";
 
 export interface SessionOutcome {
   recommended_plan: string | null;
   handoff: string | null;
+  flow?: unknown;
 }
 
 // Conversation state written by /api/chat (chat_apply_state). Labels are plain
@@ -77,12 +80,11 @@ const HANDOFF_LABEL: Record<string, string> = {
 };
 
 // What the agent logged through chat_record_outcome, in plain words.
-export function outcomeLabels(session: SessionOutcome, tiers: Tier[]): string[] {
+export function outcomeLabels(session: SessionOutcome): string[] {
   const labels: string[] = [];
-  if (session.recommended_plan) {
-    const name = tiers.find((t) => t.slug === session.recommended_plan)?.name ?? session.recommended_plan;
-    labels.push(`Recommended ${name}`);
-  }
+  const service = sanitizeFlow(session.flow).recommended_service;
+  if (service) labels.push(`Recommended ${serviceName(service)}`);
+  if (session.recommended_plan) labels.push(`Recommended ${legacyPlanName(session.recommended_plan)}`);
   if (session.handoff) labels.push(HANDOFF_LABEL[session.handoff] ?? session.handoff);
   return labels;
 }

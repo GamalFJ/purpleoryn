@@ -1,3 +1,4 @@
+-- Old prices removed from the repository (D30); this migration was already applied.
 -- Seed data for markets / pricing_tiers.
 --
 -- DO market: current live pricing, matches public.tiers.
@@ -11,9 +12,9 @@ values ('do', 'Dominican Republic', 'purpleoryn.com', 'es', 'DOP', 'whatsapp', '
 
 insert into public.pricing_tiers (market_id, tier_key, tier_name, one_time_price, monthly_price, conversation_cap, overage_rate, recommended, sort_order)
 values
-  ('do', 'presencia',  'Presencia',  15499.99, 1499.99, 75,  18.00, false, 1),
-  ('do', 'conversion', 'Conversión', 21999.99, 2199.99, 150, 16.00, true,  2),
-  ('do', 'autoridad',  'Autoridad',  28999.99, 3499.99, 300, 14.00, false, 3);
+  ('do', 'presencia',  'Presencia',  null, null, 75,  null, false, 1),
+  ('do', 'conversion', 'Conversión', null, null, 150, null, true,  2),
+  ('do', 'autoridad',  'Autoridad',  null, null, 300, null, false, 3);
 
 insert into public.markets (id, name, domain, language, currency, primary_channel, whatsapp_number)
 values

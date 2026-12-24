@@ -104,38 +104,25 @@ is `unknown`; a genuinely off-topic message inside an active flow keeps that flo
   renders `roi` / `recommend_plan` / `offer_call` actions). It ignores `state`, `intent`, `stateUpdate`.
 - Admin `conversaciones` (read-only) now also shows `state`, `intent`, `booking_status`, `handoff_status`, the last error code and the saved qualification (Step 5; not yet seen live).
 
-## Services restructure (2026-12-17; Responde merged into Operations, Frecuente added, D28 + D29)
+## Three services, one scope each (D30, 2026-12-23) — in code, NOT deployed
 
-- **One "Servicios" tab.** `/servicios` is only a chooser: intro, three service cards (`components/services/ServiceCards.tsx`) and a
-  5-question questionnaire (`ServiceQuiz.tsx`, scoring in `lib/services.ts`, no backend). The header "Servicios" is a real link to `/servicios`
-  with a caret button that opens the dropdown (`components/layout/ServicesMenu.tsx`; hover or caret opens it, clicking the word navigates);
-  the mobile menu heading also links there. `NAV_LINKS` keeps only Cómo trabajamos, Portafolio, Preguntas.
-- **Three services, each its own page**, built from the same pieces (`components/services/*`) and the shared copy in `lib/services.ts`
-  (`ServiceId` = `presence` | `frecuente` | `operations`; `comingSoon` flag drives the "Próximamente" badge):
-  - `/oryn-presence` (moved out of `/servicios`): plans from Supabase `tiers`, add-ons, `OfferBlock` and the existing order form (`LeadForm`, `submitLead`).
-    `PlanSelectionProvider` and `?plan=` preselection live here. Redirects: `/planes` and `/calculator.html` point here.
-  - `/oryn-operations`: absorbs everything Oryn Responde did (answer customers, capture details, notify the team, hand off to a person) plus qualify, assign,
-    appointments, reminders, quote follow-up and reports. Audience: any established business that loses customers to slow replies or a messy request flow
-    (home services first, then real estate agencies, clinics, salons, workshops; `OperationsAudience.tsx`). Three plans from `lib/oryn-operations.ts`,
-    **"Precio en asesoría" only; no prices anywhere on the site**. Own request form; `FlowScene`, FAQ and the PDF card (renders only when `pdf` is set) kept.
-  - `/oryn-frecuente`: **coming soon**, no plans and no prices. Three versions (Mesa IA, Retención, Membresía) from `lib/oryn-frecuente.ts`
-    (`FrecuenteVersions.tsx`) and a waitlist form (`WaitlistSection.tsx`, anchor `#lista-de-espera`) instead of plan cards.
-    Not in `serviceSchema` JSON-LD. The photo is the old Responde image renamed (`public/media/services/oryn-frecuente.webp`); replace it with a dedicated one when available.
-  - `/oryn-responde` is deleted and 301-redirects to `/oryn-operations` (`next.config.ts`). `lib/oryn-responde.ts` and its published prices were removed.
-- **Forms:** `app/servicios/service-actions.ts` has `submitServiceLead` (Operations request) and `submitWaitlist` (Frecuente). Both write to
-  `market_leads` and send a Telegram alert; no migration. Operations: `tier_interest` = plan name, `source` = `operations_form`. Waitlist:
-  `tier_interest` = "Oryn Frecuente (lista de espera)", `source` = `oryn-frecuente-waitlist`, business type in `message`.
-  Old Responde rows in `market_leads` (`source` starting `responde_form`) are untouched. Presence still writes to `leads` + `orders`.
-- **Questionnaire:** every answer that used to point to Responde now points to Operations; "mis clientes no vuelven / quiero fidelizar" answers lead to
-  Frecuente, whose result shows "Próximamente" and a button to the waitlist.
-- **Colors per service** via `.svc-presence` (blue), `.svc-frecuente` (emerald, was `.svc-responde`), `.svc-operations` (orange) in `globals.css`
-  (`--svc*` variables, `bg-svc-action`, button variants `svc` / `svcOutline`).
-- **Home:** `components/home/HomeServices.tsx` shows the three cards. Removed (orphaned): `TierStairs`, `StairStep`, `OrynRespondeShowcase`, `OrynOperationsSection`, `HowItWorksSummary`.
-- **Booking:** every DR "Agendar asesoría" uses `CAL_URL` (`https://cal.com/purple-cove-labs/20-min-cafe-virtual`) through `calUrl()`.
-  The U.S. link is `CAL_URL_US` in `lib/site-us.ts` (only `/us`). `/ca` and `/ht` (`MarketLanding`) still hardcode the U.S. link.
-- **Chat assistant knowledge:** `lib/faq.ts` (Responde entries replaced by Operations and Frecuente) and an "OTHER SERVICES" block in `lib/agent/prompt.ts`
-  (Operations, no prices; Frecuente coming soon). Its plan links point to `/oryn-presence`.
-- Home hero video: `HeroVideo` + scoped `.hero-night` tokens in `globals.css`, enabled by `HERO_VIDEO` in `components/home/Hero.tsx`.
+This section supersedes the plan, add-on, order-form, ROI and tool details in the sections above.
+
+- **Source:** `lib/services.ts` (fallback and seed, quiz) + `lib/services-server.ts` (table `services`, 1.2 s timeout;
+  a service missing from a successful read is hidden). Example conversations: `lib/scenes.ts`.
+- **Public:** new homepage, `/servicios` with comparison table, one template (`components/services/ServicePage.tsx`)
+  for the three service pages, one form (`ServiceLeadForm`, `submitServiceLead` → `market_leads`), `/gracias?servicio=`.
+  Three presentation PDFs under `public/docs/default/`, served by `lib/docs-server.ts`.
+- **Removed 2026-12-23:** the "Cómo trabajamos" PDF and its download (to be rewritten), the old client policy PDF, and the
+  old price constants (`lib/tiers.ts`, `lib/addons.ts`). The diagram `FlowScene` stays on Operations.
+- **No orders from forms.** Orders are created in the admin from a lead, with payment stages (50/25/25).
+- **Admin:** `/admin/servicios` (public content + private prices), `/admin/leads` (market leads, bookings, read-only
+  archive of `leads`), `/admin/orders`, Overview.
+- **Chat:** recommends a service (`lib/agent/service-rubric.ts`), tool `recommend_service`; no ROI, no prices (the reply
+  lint removes amounts). The recommendation is stored in `chat_sessions.flow.recommended_service`.
+- **Database:** `20261223000000_services_model.sql` was applied and verified on 2026-12-23.
+- **Pending:** `20261223000100_lock_legacy_prices.sql`
+  runs only after launch; `telegram-notify` must be redeployed (it now skips `do` rows). The live chat was not tested (OpenRouter has no credits, T15).
 
 ## Integrations
 

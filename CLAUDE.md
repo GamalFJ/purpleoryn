@@ -20,8 +20,9 @@ then fix the doc.
 - **Client-facing AI output is Dominican Spanish** (natural, "usted", no emojis; decided 2026-10-02, D20). Admin/developer-facing
   content, code, comments, docs and logs are English.
 - **Never invent business information** (prices, discounts, timelines, guarantees, results, clients,
-  addresses, hours). Plan and price facts come from Supabase `tiers`/`addons` at runtime.
-- Currency is `RD$` prefix, no space. Keep decimals exactly (RD$15,499.99); never round.
+  addresses, hours). Service facts come from `lib/services.ts` and the Supabase `services` table (D30). There are no
+  plans. **No price is ever published**: private prices live in `service_private` only, and the repo is public.
+- Currency is `RD$` prefix, no space. Keep decimals exactly (RD$1,234.56); never round.
 - The site domain is `purpleoryn.com`. The market is Dominican businesses only; don't add regional
   labels or positioning beyond that in customer-facing copy.
 

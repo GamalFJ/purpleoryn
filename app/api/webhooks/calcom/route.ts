@@ -8,6 +8,7 @@ import {
   notifyIntegrationError,
 } from "@/lib/telegram";
 import { normalizeEmail, normalizePhone } from "@/lib/lead-validation";
+import { isServiceId } from "@/lib/services";
 import { verifyCalWebhookSignature, type CalWebhookBody } from "@/lib/calcom";
 
 export const dynamic = "force-dynamic";
@@ -65,11 +66,19 @@ export async function POST(req: NextRequest) {
   const attendeeName = String(rawName).trim();
   const attendeeEmail = normalizeEmail(String(rawEmail));
   const attendeePhone = rawPhone ? normalizePhone(String(rawPhone)) : null;
-  const attendeeTimeZone = attendee.timeZone || payload.timeZone || "America/Chicago";
+  // Which site the booking came from: our link's metadata, else the event type
+  // (the Spanish 20-minute event is the Dominican one). Otherwise U.S., as before.
+  const metadata = (payload.metadata ?? {}) as Record<string, unknown>;
+  const eventSlug = `${payload.type ?? ""} ${(payload as { eventType?: { slug?: string } }).eventType?.slug ?? ""}`;
+  const marketId =
+    metadata.market === "do" || (!metadata.market && eventSlug.includes("20-min-cafe-virtual")) ? "do" : "us";
+  const service = isServiceId(metadata.service) ? metadata.service : null;
+  const attendeeTimeZone =
+    attendee.timeZone || payload.timeZone || (marketId === "do" ? "America/Santo_Domingo" : "America/Chicago");
 
   const startTime = payload.startTime || payload.start || new Date().toISOString();
   const endTime = payload.endTime || payload.end || new Date(Date.now() + 20 * 60 * 1000).toISOString();
-  const bookingSource = (payload.metadata?.source as string) || "US_WEBSITE";
+  const bookingSource = (metadata.source as string) || (marketId === "do" ? "DO_WEBSITE" : "US_WEBSITE");
   const respNotes = typeof payload.responses?.notes === "object" ? payload.responses.notes.value : payload.responses?.notes;
   const notes = payload.description || respNotes || null;
 
@@ -128,15 +137,27 @@ export async function POST(req: NextRequest) {
         });
       }
 
-      // Check if lead already exists by email (reasonable identity match without false company merges)
-      const { data: existingLead, error: leadLookupErr } = await supabase
+      // One person, one lead: match by email, then by phone (a form lead often
+      // has no email).
+      const LEAD_COLUMNS = "id, phone, email, name, business_name, website, service";
+      const { data: byEmail, error: leadLookupErr } = await supabase
         .from("market_leads")
-        .select("id, phone, name, business_name, website")
+        .select(LEAD_COLUMNS)
         .eq("email", attendeeEmail)
-        .maybeSingle();
-
+        .limit(1);
       if (leadLookupErr) {
         console.warn("[calcom-webhook] Error looking up lead:", leadLookupErr.message);
+      }
+      let existingLead = byEmail?.[0] ?? null;
+      if (!existingLead && attendeePhone) {
+        const { data: byPhone } = await supabase
+          .from("market_leads")
+          .select(LEAD_COLUMNS)
+          .eq("phone", attendeePhone)
+          .not("name", "is", null)
+          .order("created_at", { ascending: false })
+          .limit(1);
+        existingLead = byPhone?.[0] ?? null;
       }
 
       const businessName = payloadBusiness || existingLead?.business_name || null;
@@ -152,6 +173,8 @@ export async function POST(req: NextRequest) {
           .update({
             last_activity_at: new Date().toISOString(),
             ...(attendeePhone && !existingLead.phone ? { phone: attendeePhone } : {}),
+            ...(!existingLead.email ? { email: attendeeEmail } : {}),
+            ...(service && !existingLead.service ? { service } : {}),
             ...(businessName && !existingLead.business_name ? { business_name: businessName } : {}),
             ...(website && !existingLead.website ? { website } : {}),
           })
@@ -161,7 +184,8 @@ export async function POST(req: NextRequest) {
         const { data: newLead, error: newLeadErr } = await supabase
           .from("market_leads")
           .insert({
-            market_id: "us",
+            market_id: marketId,
+            service,
             name: attendeeName,
             business_name: businessName,
             website: website,
@@ -207,7 +231,8 @@ export async function POST(req: NextRequest) {
         const { error: insertBookingErr } = await supabase.from("market_bookings").insert({
           external_booking_id: externalBookingId,
           lead_id: leadId,
-          market_id: "us",
+          market_id: marketId,
+            service,
           event_title: eventTitle,
           event_type: eventType,
           attendee_name: attendeeName,
@@ -263,7 +288,8 @@ export async function POST(req: NextRequest) {
         // If not already in DB, create as rescheduled
         await supabase.from("market_bookings").insert({
           external_booking_id: externalBookingId,
-          market_id: "us",
+          market_id: marketId,
+            service,
           event_title: eventTitle,
           event_type: eventType,
           attendee_name: attendeeName,
@@ -319,7 +345,8 @@ export async function POST(req: NextRequest) {
       } else {
         await supabase.from("market_bookings").insert({
           external_booking_id: externalBookingId,
-          market_id: "us",
+          market_id: marketId,
+            service,
           event_title: eventTitle,
           event_type: eventType,
           attendee_name: attendeeName,

@@ -1,50 +1,60 @@
 import Link from "next/link";
-import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircle, DownloadSimple } from "@phosphor-icons/react/dist/ssr";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
+import { DownloadLink } from "@/components/documents/DownloadLink";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { buttonClass } from "@/components/ui/button";
-import { getAddons, getTiers } from "@/lib/content";
-import { calUrl, whatsappUrl } from "@/lib/links";
+import { documentFor } from "@/lib/documents";
+import { calUrl, whatsappUrl, WHATSAPP_GENERAL } from "@/lib/links";
 import { getCurrentMarket } from "@/lib/market";
 import { pageMetadata } from "@/lib/seo";
+import { isServiceId, whatsappMessage } from "@/lib/services";
+import { getService, getServices } from "@/lib/services-server";
 import { CTA } from "@/lib/site";
-import { isTierSlug } from "@/lib/tiers";
 import { LeadConversion } from "./LeadConversion";
 
-type SearchParams = Promise<{ plan?: string; origen?: string; modulos?: string }>;
+type SearchParams = Promise<{ servicio?: string; origen?: string; plan?: string }>;
 
-// Only the plan-form arrival is an order, so only it gets the order title.
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }) {
   const { origen } = await searchParams;
   const fromCall = origen === "llamada";
   return pageMetadata({
-    title: fromCall ? "Llamada agendada" : "Asesoría solicitada",
-    description: fromCall ? "Su llamada quedó agendada." : "Su solicitud de asesoría fue recibida.",
+    title: fromCall ? "Llamada agendada" : "Recibimos sus datos",
+    description: fromCall ? "Su llamada quedó agendada." : "Recibimos sus datos.",
     path: "/gracias",
     noIndex: true,
   });
 }
 
-// Two arrivals: after the plan form (?plan=...) and after booking a call,
-// if the Cal.com event redirects here (?origen=llamada).
+// Three arrivals: after the consultation form (?servicio=), after joining the
+// early list (&origen=lista) and after booking a call (?origen=llamada). Old
+// ?plan= links were Oryn Presence plans.
 export default async function GraciasPage({ searchParams }: { searchParams: SearchParams }) {
-  const { plan: planParam, origen, modulos } = await searchParams;
-  const [tiers, addons, currentMarket] = await Promise.all([getTiers(), getAddons(), getCurrentMarket()]);
+  const { servicio, origen, plan } = await searchParams;
+  const id = isServiceId(servicio) ? servicio : plan ? "presence" : null;
+  const [currentMarket, services, service] = await Promise.all([getCurrentMarket(), getServices(), id ? getService(id) : null]);
   const marketId = currentMarket.market?.id ?? "do";
-  // Display only: the order itself was saved with its own add-on snapshot.
-  const orderedAddons = (modulos ?? "")
-    .split(",")
-    .map((slug) => addons.find((a) => a.slug === slug))
-    .filter((a) => a !== undefined);
-  const plan = isTierSlug(planParam) ? tiers.find((t) => t.slug === planParam) : undefined;
   const fromCall = origen === "llamada";
+  const earlyList = origen === "lista" && service !== null;
+  const whatsapp = (
+    <TrackedLink
+      href={whatsappUrl(id ? whatsappMessage(id) : WHATSAPP_GENERAL)}
+      event="whatsapp_click"
+      market={marketId}
+      service={id ?? undefined}
+      location="gracias"
+      className={buttonClass("secondary", "lg")}
+    >
+      {CTA.whatsapp}
+    </TrackedLink>
+  );
 
   return (
     <>
       <Header />
-      <main id="contenido" className="mx-auto max-w-3xl px-4 pb-24 pt-12 sm:px-6 md:pt-20">
-        {!fromCall && <LeadConversion plan={plan?.slug} />}
+      <main id="contenido" className={`mx-auto max-w-3xl px-4 pb-24 pt-12 sm:px-6 md:pt-20 ${service?.scope ?? ""}`}>
+        {!fromCall && <LeadConversion service={id ?? undefined} />}
         <CheckCircle size={44} weight="duotone" className="text-success" aria-hidden="true" />
 
         {fromCall ? (
@@ -54,42 +64,42 @@ export default async function GraciasPage({ searchParams }: { searchParams: Sear
               Le llegará la confirmación por correo con el enlace de la reunión. Si necesita cambiar la hora, use el enlace de ese correo.
             </p>
             <Link href="/servicios" className={buttonClass("secondary", "lg", "mt-8")}>
-              Ver los planes antes de la llamada
+              {CTA.explore}
             </Link>
+          </>
+        ) : earlyList ? (
+          <>
+            <h1 className="mt-5 text-4xl font-semibold leading-tight sm:text-5xl">Quedó en la lista</h1>
+            <p className="mt-4 text-lg leading-relaxed text-body">Le escribimos por WhatsApp cuando abra.</p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <DownloadLink slug={documentFor(service).slug} location="gracias" className={buttonClass("svc", "lg")}>
+                <DownloadSimple size={20} weight="bold" aria-hidden="true" />
+                Descargar la presentación
+              </DownloadLink>
+              {whatsapp}
+            </div>
+            <ul className="mt-10 space-y-3">
+              {services
+                .filter((s) => s.id !== service.id)
+                .map((s) => (
+                  <li key={s.id} className={s.scope}>
+                    <Link href={s.href} className="font-semibold text-[var(--svc-ink)] underline underline-offset-4">
+                      {s.name}
+                    </Link>
+                    <span className="text-body">: {s.tagline}</span>
+                  </li>
+                ))}
+            </ul>
           </>
         ) : (
           <>
-            <h1 className="mt-5 text-4xl font-semibold leading-tight sm:text-5xl">Solicitud de asesoría recibida</h1>
-            <p className="mt-4 text-lg leading-relaxed text-body">
-              {plan ? `Registramos su interés en el plan ${plan.name}` : "Registramos su solicitud"}
-              {orderedAddons.length > 0 && ` con ${orderedAddons.map((a) => `el módulo ${a.name}`).join(" y ")}`}
-              {". "}
-              El siguiente paso es elegir el día y la hora de su llamada para evaluar si su negocio califica para Oryn Presence.
-            </p>
+            <h1 className="mt-5 text-4xl font-semibold leading-tight sm:text-5xl">Recibimos sus datos</h1>
+            <p className="mt-4 text-lg leading-relaxed text-body">Elija el día y la hora que mejor le queden.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <TrackedLink
-                href={calUrl(plan)}
-                event="cal_click"
-                location="gracias"
-                plan={plan?.slug}
-                className={buttonClass("primary", "lg")}
-              >
-                Elegir fecha y hora de la asesoría
+              <TrackedLink href={calUrl(id)} event="cal_click" location="gracias" service={id ?? undefined} className={buttonClass(id ? "svc" : "primary", "lg")}>
+                {CTA.call}
               </TrackedLink>
-              <TrackedLink
-                href={whatsappUrl(
-                  plan
-                    ? `Hola Purple Cove Labs, acabo de solicitar una asesoría para el plan ${plan.name}.`
-                    : "Hola Purple Cove Labs, acabo de solicitar una asesoría en su sitio web.",
-                )}
-                event="whatsapp_click"
-                market={marketId}
-                location="gracias"
-                plan={plan?.slug}
-                className={buttonClass("secondary", "lg")}
-              >
-                {CTA.whatsapp}
-              </TrackedLink>
+              {whatsapp}
             </div>
           </>
         )}

@@ -1,3 +1,4 @@
+-- Old prices removed from the repository (D30); this migration was already applied.
 -- purpleoryn.com — initial schema.
 -- Public site reads tiers / site_settings / published portfolio with the anon
 -- key; leads are insert-only for anon; everything else requires an admin.
@@ -149,7 +150,7 @@ create policy "site-media admin delete" on storage.objects for delete to authent
 insert into public.tiers
   (slug, name, sort_order, one_time_price, monthly_price, website, seo, gbp, analytics, ai_agent, conversation_cap, support, tagline, highlights)
 values
-  ('presencia', 'Presencia', 1, 15499.99, 1499.99,
+  ('presencia', 'Presencia', 1, 0, 0,
    'Sitio de una página enfocado en conversión: portada, servicios, sellos de confianza, testimonios y botón de WhatsApp',
    'SEO on-page básico: meta etiquetas, datos estructurados (schema), sitemap y velocidad',
    'Configuración completa: categorías, horario, fotos y publicaciones iniciales',
@@ -159,7 +160,7 @@ values
    'Correo y WhatsApp, atención estándar',
    'Para aparecer en Google y empezar a recibir clientes por WhatsApp.',
    array['Sitio de una página', 'Google Business Profile configurado', 'GA4 y Search Console', 'Agente que califica y pasa a WhatsApp']),
-  ('conversion', 'Conversión', 2, 21999.99, 1999.99,
+  ('conversion', 'Conversión', 2, 0, 0,
    'Sitio de varias páginas: agrega páginas por servicio y una página de reservas o catálogo',
    'Todo lo de Presencia, más citaciones locales, datos estructurados para resultados enriquecidos y 1 artículo de blog al mes',
    'Todo lo de Presencia, más publicaciones mensuales en Google y respuestas a reseñas asistidas por IA',
@@ -169,7 +170,7 @@ values
    'Todo lo de Presencia, más reunión de seguimiento mensual',
    'Para convertir más visitas con páginas por servicio y seguimiento automático.',
    array['Sitio de varias páginas con reservas o catálogo', '1 artículo de blog al mes', 'Reporte mensual de rendimiento', 'Seguimiento automático a las 24 horas']),
-  ('autoridad', 'Autoridad', 3, 28999.99, 2999.99,
+  ('autoridad', 'Autoridad', 3, 0, 0,
    'Todo lo de Conversión, más optimización continua de conversión con pruebas A/B',
    'Todo lo de Conversión, más monitoreo de competidores, calendario de contenido completo e indexación prioritaria',
    'Todo lo de Conversión, más campaña para generar reseñas y publicaciones semanales',

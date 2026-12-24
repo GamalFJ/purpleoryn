@@ -14,9 +14,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       // Old URLs that were indexed or linked before the rebuild.
-      { source: "/pricing", destination: "/servicios", permanent: true },
-      { source: "/planes", destination: "/oryn-presence", permanent: true },
-      { source: "/calculator.html", destination: "/oryn-presence#calculadora", permanent: true },
+      { source: "/pricing", destination: "/servicios", statusCode: 301 },
+      { source: "/planes", destination: "/servicios", statusCode: 301 },
+      { source: "/calculator.html", destination: "/servicios", statusCode: 301 },
       // Oryn Responde was merged into Oryn Operations (D29).
       { source: "/oryn-responde", destination: "/oryn-operations", statusCode: 301 },
       { source: "/apps", destination: "/", permanent: true },

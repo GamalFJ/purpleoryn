@@ -3,6 +3,23 @@
 Immediate development sequence. Keep this list short and current; move finished items to
 [ROADMAP.md](ROADMAP.md) "Completed" and update [CURRENT-STATE.md](CURRENT-STATE.md).
 
+## Owner reminder
+
+- [ ] **Rewrite "Cómo Trabajamos" with Claude** (removed 2026-12-23). The old text is in `brand/docs/como-trabajamos/build_doc.py`, already
+  updated to the three services and 50/25/25; still to decide: when each 25% is due and the reactivation fee. Then regenerate the PDF and restore
+  its download.
+
+## D30 launch (in order; owner approves each production step)
+
+- [x] Apply `20261223000000_services_model.sql` (additive). Applied 2026-12-23 to "Purple Cove Labs Website" and verified.
+- [ ] Deploy.
+- [ ] Redeploy the `telegram-notify` edge function.
+- [ ] Unpublish the Voice add-on (`addons.published = false`).
+- [ ] Owner enters private prices in `/admin/servicios`.
+- [ ] Verify (forms, Cal.com booking with `metadata[market]=do`, price search, PDFs).
+- [ ] Apply `20261223000100_lock_legacy_prices.sql`.
+- [ ] Run `node scripts/oryn-replay.mjs` once OpenRouter has credits.
+
 ## Before Step 5 (owner / environment — blockers)
 
 - [x] **T1 — Migrations applied and verified (2026-09-30)** in the "Purple Cove Labs Website" project
@@ -13,7 +30,7 @@ Immediate development sequence. Keep this list short and current; move finished 
 - [x] **T3 — State flow verified live (2026-09-30).** Real chats stored the expected states with no errors; `anon`/`authenticated`
   have no execute rights on the state functions (checked in the database). Not exercised: checks 5 and 6 below (Preview-only failure tests).
 - [x] **T3b — Chat-behavior fixes retested live (2026-09-30, deploy 01cc6ae).** Real-estate sales chat: one question at a time, asked about
-  appointments/orders, recommended Autoridad, ROI correct (RD$70,999.87), `intent = sales` held across 7 turns, ended
+  appointments/orders, recommended Autoridad, ROI correct, `intent = sales` held across 7 turns, ended
   `plan_recommendation` with `recommended_plan = autoridad`. Booking chat: one question at a time, never claimed to schedule, said the
   button lets the visitor pick the time, ended `booking_offered` + `handoff = cal_com`. One flaw: see T3c.
 - [~] **T3c — Intent flips on a stray keyword.** Implemented in Step 5 (strong/weak active-flow rule; offline harness passes, including
@@ -45,7 +62,7 @@ Immediate development sequence. Keep this list short and current; move finished 
   3. **No Markdown/asterisks, exact prices:** PASS.
   4. **Handoff reply:** PASS (includes +1 809-603-4113, no "notified" claim).
   5. **Negation and plural booking detection:** PASS ("agendar citas" does not start booking; a real request still does).
-  6. **ROI asks for the value of one purchase first:** PASS (then 3000 pesos gave Presencia RD$33,499.87 / 12 / 34 / 3).
+  6. **ROI asks for the value of one purchase first:** PASS (then 3000 pesos gave the expected Presencia figures).
   Batch 2 (2026-10-01):
   - **G, order-form link:** PASS. A business with a website but no Google profile ended `plan_recommendation` with `recommended_plan = conversion`;
     the owner confirmed the "Elegir Conversión" button opens the order form with the plan preselected (T9 item 8). The Presencia button is covered by check 6's chat.

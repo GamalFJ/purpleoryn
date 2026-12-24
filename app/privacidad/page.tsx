@@ -34,7 +34,7 @@ export default function PrivacidadPage() {
           <section>
             <h2>Qué datos recopilamos</h2>
             <ul>
-              <li>Los datos que escribe en el formulario: nombre, WhatsApp, correo, nombre del negocio, mensaje y el plan elegido.</li>
+              <li>Los datos que escribe en el formulario: nombre, WhatsApp, correo, nombre y tipo de negocio, mensaje, sus respuestas del formulario y el servicio de su interés.</li>
               <li>Si usó la calculadora, el valor promedio de venta que escribió.</li>
               <li>De dónde llegaste al sitio (por ejemplo, un enlace de Google) y la página por la que entraste.</li>
               <li>Datos de uso anónimos del sitio, como páginas visitadas y clics en botones.</li>
@@ -45,7 +45,7 @@ export default function PrivacidadPage() {
           <section>
             <h2>Para qué los usamos</h2>
             <ul>
-              <li>Contactarte sobre el plan o servicio que solicitaste.</li>
+              <li>Contactarle sobre el servicio que solicitó.</li>
               <li>Preparar su propuesta y dar seguimiento a su solicitud.</li>
               <li>Entender qué partes del sitio funcionan y mejorarlo.</li>
             </ul>

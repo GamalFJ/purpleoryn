@@ -35,7 +35,7 @@ export function DocumentUploader({
   label,
   folder,
   defaultUrl,
-  defaultLabel = "Documento por defecto",
+  defaultLabel = "Default file",
 }: {
   name: string;
   label: string;
@@ -52,11 +52,11 @@ export function DocumentUploader({
   async function onFile(file: File) {
     setError(null);
     if (!isPdf(file)) {
-      setError("Ese archivo no es un PDF.");
+      setError("That file is not a PDF.");
       return;
     }
     if (file.size > MAX_BYTES) {
-      setError("El PDF pesa demasiado (máximo 20 MB).");
+      setError("The PDF is too large (20 MB maximum).");
       return;
     }
     setBusy(true);
@@ -79,7 +79,7 @@ export function DocumentUploader({
         <FilePdf size={22} className="shrink-0 text-accent" />
         {url ? (
           <a href={url} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate text-sm font-medium text-accent underline-offset-4 hover:underline">
-            Ver PDF actual
+            Preview current PDF
           </a>
         ) : (
           <span className="min-w-0 flex-1 truncate text-sm text-muted">{defaultLabel}</span>
@@ -88,7 +88,7 @@ export function DocumentUploader({
       <div className="flex flex-wrap gap-2">
         <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-medium hover:border-accent">
           <UploadSimple size={16} />
-          {busy ? "Subiendo..." : url ? "Reemplazar PDF" : "Subir PDF"}
+          {busy ? "Uploading..." : url ? "Replace PDF" : "Upload PDF"}
           <input
             type="file"
             accept="application/pdf"
@@ -110,7 +110,7 @@ export function DocumentUploader({
             }}
             className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full px-4 text-sm text-danger hover:bg-danger/10"
           >
-            <Trash size={16} /> Usar el de por defecto
+            <Trash size={16} /> Restore default
           </button>
         )}
       </div>

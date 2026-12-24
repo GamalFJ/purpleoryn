@@ -1,61 +1,52 @@
 import { About } from "@/components/home/About";
 import { Faq } from "@/components/home/Faq";
-import { Hero } from "@/components/home/Hero";
-import { HomeServices } from "@/components/home/HomeServices";
-import { Pain } from "@/components/home/Pain";
+import { HomeHero } from "@/components/home/HomeHero";
 import { PortfolioPreview } from "@/components/home/PortfolioPreview";
-import { Solution } from "@/components/home/Solution";
-import { Stats } from "@/components/home/Stats";
+import { SeeItWorking } from "@/components/home/SeeItWorking";
+import { Situations } from "@/components/home/Situations";
+import { ThreeSteps } from "@/components/home/ThreeSteps";
 import { ClosingCta } from "@/components/layout/ClosingCta";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
-import { ProcesoTeaser } from "@/components/proceso/ProcesoTeaser";
+import { ServiceCards } from "@/components/services/ServiceCards";
 import { getPortfolio, getSiteSettings } from "@/lib/content";
 import { getCurrentMarket } from "@/lib/market";
 import { pageMetadata } from "@/lib/seo";
+import { getServices } from "@/lib/services-server";
 
 // Admin edits call revalidatePath; this is the safety net.
 export const revalidate = 300;
 
 export const metadata = pageMetadata({
   // The root layout title template does not apply to its own segment.
-  title: "Purple Cove Labs | Sitios web, SEO y agentes de IA en Santo Domingo",
+  title: "Purple Cove Labs | Páginas web, atención por WhatsApp y clientes que vuelven",
   description:
-    "Sitios web, SEO local, Google Business Profile y agentes de IA para negocios en Santo Domingo. Agende una asesoría para evaluar si califica para Oryn Presence.",
+    "Páginas web que se encuentran en Google, atención por WhatsApp y programas para que sus clientes vuelvan, para negocios en Santo Domingo y República Dominicana. Asesoría gratis de 20 minutos.",
   path: "/",
 });
 
 export default async function HomePage() {
-  const [settings, portfolio, currentMarket] = await Promise.all([
+  const [settings, portfolio, currentMarket, services] = await Promise.all([
     getSiteSettings(),
-    getPortfolio(2),
+    getPortfolio(3),
     getCurrentMarket(),
+    getServices(),
   ]);
-
-  // Hero headline/subheadline are market-scoped (market_content); everything
-  // else on SiteSettings (images, about bio) stays global for now. Falls
-  // back to the existing site_settings-driven copy if a market has no
-  // market_content rows yet.
-  const heroSettings = {
-    ...settings,
-    heroHeadline: currentMarket.content.hero_headline || settings.heroHeadline,
-    heroSubheadline: currentMarket.content.hero_subheadline || settings.heroSubheadline,
-  };
 
   return (
     <>
       <Header />
       <main id="contenido">
-        <Hero settings={heroSettings} />
-        {/* Presentación → Dolor → Solución → proceso → servicios → prueba → CTA */}
-        <Pain />
-        <Solution />
-        <ProcesoTeaser />
-        <HomeServices />
-        <Stats />
+        <HomeHero headline={settings.heroHeadline} subheadline={settings.heroSubheadline} />
+        <section aria-label="Los servicios" className="mx-auto max-w-6xl px-4 sm:px-6">
+          <ServiceCards services={services} />
+        </section>
+        <Situations services={services} />
+        <SeeItWorking services={services} />
+        <ThreeSteps />
         <PortfolioPreview items={portfolio} />
         <About settings={settings} marketId={currentMarket.market?.id ?? "do"} />
-        <Faq />
+        <Faq services={services} />
         <ClosingCta location="home_closing" />
       </main>
       <Footer />

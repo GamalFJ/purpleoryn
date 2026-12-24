@@ -26,7 +26,7 @@ export function DownloadLink({
       download={doc.fileName}
       type="application/pdf"
       className={className}
-      onClick={() => track("document_download", { document: doc.slug, cta_location: location })}
+      onClick={() => track("document_download", { document: doc.slug, service: doc.service, cta_location: location })}
     >
       {children}
     </a>

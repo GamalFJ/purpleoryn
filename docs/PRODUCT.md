@@ -16,31 +16,14 @@ in code, it says so. Implementation status lives in [CURRENT-STATE.md](CURRENT-S
 
 ## What is sold
 
-Three fixed-price plans plus optional add-ons. Names and slugs are fixed in code
-(`lib/tiers.ts`, `TierSlug`); **prices and plan content are owned by the Supabase `tiers`
-and `addons` tables at runtime** (edited in the admin panel). The values below are the
-seed values from the migrations and `DEFAULT_TIERS`; treat the database as authoritative.
-
-| Plan (slug) | One-time | Monthly | Agent conversations / month | Extra conversation |
-| --- | --- | --- | --- | --- |
-| Presencia (`presencia`) | RD$15,499.99 | RD$4,499.99 | 150 | RD$18.00 |
-| Conversión (`conversion`, recommended) | RD$21,999.99 | RD$8,499.99 | 300 | RD$16.00 |
-| Autoridad (`autoridad`) | RD$28,999.99 | RD$13,499.99 | 600 | RD$14.00 |
-
-Add-on seeded in migrations: **Agente de Voz IA** (RD$20,000.00 one-time, RD$5,999.99
-monthly, 300 minutes included, RD$25.00 per extra minute). Add-ons are sold on top of a
-plan, never as a fourth plan, and are paid 100% upfront (plans: 50% at start, 50% on delivery).
-
-Every plan includes a website, on-page SEO, Google Business Profile setup, analytics and an
-AI agent tier, plus support; the exact per-plan wording comes from the `tiers` rows.
+Three independent services with one scope each (D30): Oryn Presence, Oryn Frecuente ("Próximamente") and Oryn
+Operations. The public copy lives in `lib/services.ts` and the `services` table. **Prices are private** (table
+`service_private`, edited in the admin) and appear nowhere in the repository or on the site. Projects are paid
+50% / 25% / 25%.
 
 Rules that must hold everywhere:
 
-- Prices keep their exact decimals (RD$15,499.99). Never round or strip decimals.
-- Currency is written with the `RD$` prefix and no space.
-- Completing and submitting the `/servicios` plan form is a **formal order** (same weight
-  as a WhatsApp or email approval) and reserves the slot for 7 calendar days. It is never
-  described as a quote request.
+- Currency is written with the `RD$` prefix and no space; decimals are kept exactly.
 
 ## The Oryn conversational AI
 

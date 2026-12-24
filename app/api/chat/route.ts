@@ -4,18 +4,19 @@ import { z } from "zod";
 import { chatWithFallback, isAgentConfigured } from "@/lib/ai";
 import type { AgentMessage } from "@/lib/ai/types";
 import { nextFlow, sameFlow, sanitizeFlow, type AlertKind, type Flow } from "@/lib/agent/flow";
-import { inferAnswer, isSingleSaleValue } from "@/lib/agent/answers";
+import { inferAnswer } from "@/lib/agent/answers";
 import { enforceTurn } from "@/lib/agent/enforce";
 import { chatAlertText } from "@/lib/agent/handoff";
 import { buildSystemPrompt } from "@/lib/agent/prompt";
 import { fallbackPlan, planTurn, SALES_OFFER_RE, type TurnPlan } from "@/lib/agent/orchestrator";
 import { toPlainText } from "@/lib/agent/plain-text";
 import { guardQualification, mergeQualification, sanitizeQualification, type Qualification } from "@/lib/agent/qualification";
-import { salesStatus } from "@/lib/agent/sales";
 import { lintReply } from "@/lib/agent/reply-lint";
 import { runTool, toolsFor, type AgentAction } from "@/lib/agent/tools";
 import { notifyChatEvent } from "@/lib/telegram";
-import { getAddons, getTiers } from "@/lib/content";
+import { PRICE_TEXT } from "@/lib/faq";
+import { getAllServices } from "@/lib/services-server";
+import type { ServiceId } from "@/lib/services";
 import {
   isConversationIntent,
   isConversationState,
@@ -55,10 +56,10 @@ const foldForMatch = (text: string) =>
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "");
 
-type RecommendAction = Extract<AgentAction, { type: "recommend_plan" }>;
+type RecommendAction = Extract<AgentAction, { type: "recommend_service" }>;
 type OfferCallAction = Extract<AgentAction, { type: "offer_call" }>;
 type HandoffAction = Extract<AgentAction, { type: "handoff_whatsapp" }>;
-const isRecommendAction = (a: AgentAction): a is RecommendAction => a.type === "recommend_plan";
+const isRecommendAction = (a: AgentAction): a is RecommendAction => a.type === "recommend_service";
 const isOfferCallAction = (a: AgentAction): a is OfferCallAction => a.type === "offer_call";
 const isHandoffAction = (a: AgentAction): a is HandoffAction => a.type === "handoff_whatsapp";
 
@@ -82,16 +83,15 @@ interface StoredSession {
   state: ConversationState | null;
   qualification: Qualification;
   flow: Flow;
-  recommendedPlan: string | null;
   handoffStatus: string | null;
 }
 
 async function readStoredState(sessionId: string): Promise<StoredSession> {
-  const none: StoredSession = { intent: null, state: null, qualification: {}, flow: {}, recommendedPlan: null, handoffStatus: null };
+  const none: StoredSession = { intent: null, state: null, qualification: {}, flow: {}, handoffStatus: null };
   if (!isServiceRoleConfigured()) return none;
   const { data, error } = await serviceClient()
     .from("chat_sessions")
-    .select("intent, state, qualification, flow, recommended_plan, handoff_status")
+    .select("intent, state, qualification, flow, handoff_status")
     .eq("id", sessionId)
     .maybeSingle();
   if (error) {
@@ -103,7 +103,6 @@ async function readStoredState(sessionId: string): Promise<StoredSession> {
     state: isConversationState(data?.state) ? data.state : null,
     qualification: sanitizeQualification(data?.qualification),
     flow: sanitizeFlow(data?.flow),
-    recommendedPlan: typeof data?.recommended_plan === "string" ? data.recommended_plan : null,
     handoffStatus: typeof data?.handoff_status === "string" ? data.handoff_status : null,
   };
 }
@@ -123,7 +122,6 @@ async function persistState(
   options: {
     qualification?: Qualification | null;
     flow?: Flow | null;
-    recommendedPlan?: string | null;
     bookingStatus?: "offered" | "failed" | null;
     handoffStatus?: "offered" | "requested" | "failed" | null;
     handoffSummary?: string | null;
@@ -141,7 +139,7 @@ async function persistState(
     p_intent: intent,
     p_qualification: options.qualification ?? null,
     p_flow: options.flow ?? null,
-    p_recommended_plan: options.recommendedPlan ?? null,
+    p_recommended_plan: null,
     p_booking_status: options.bookingStatus ?? null,
     p_handoff_status: options.handoffStatus ?? null,
     p_handoff_summary: options.handoffSummary ?? null,
@@ -193,7 +191,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         reply: `Llegamos al límite de mensajes por ahora. Para seguir, agende una llamada gratis o escríbanos por WhatsApp al ${SITE.phoneDisplay}.`,
-        actions: [{ type: "offer_call", plan: null, planName: null, summary: "" } satisfies AgentAction],
+        actions: [{ type: "offer_call", service: null, summary: "" } satisfies AgentAction],
         limited: true,
       },
       { status: 429 },
@@ -203,7 +201,7 @@ export async function POST(request: NextRequest) {
   // The orchestrator turns what is stored (state, intent, qualification) plus the last
   // message into this turn's capability, prompt addendum and allowed tools. If it ever
   // fails, fall back to the pre-orchestration behavior instead of breaking the chat.
-  const [stored, tiers, addons] = await Promise.all([readStoredState(sessionId), getTiers(), getAddons()]);
+  const [stored, services] = await Promise.all([readStoredState(sessionId), getAllServices()]);
   // The visitor's answer to the question the agent asked last, read in code, so a fact the model
   // forgets to save still counts this turn (whatever the model saves wins over this).
   const lastAsked = stored.flow.asked?.at(-1);
@@ -216,8 +214,7 @@ export async function POST(request: NextRequest) {
       message: last.content,
       qualification: mergeQualification(stored.qualification, inferred),
       flow: stored.flow,
-      tiers,
-      recommendedPlan: stored.recommendedPlan,
+      services,
     });
   } catch (error) {
     console.error("[agent] orchestration failed, using fallback:", error instanceof Error ? error.message : "unknown error");
@@ -226,7 +223,7 @@ export async function POST(request: NextRequest) {
   const { intent, inherited, baseState: intentState, capability } = plan;
   const allowedTools = new Set<string>(plan.allowedTools);
 
-  const basePrompt = buildSystemPrompt(tiers, addons);
+  const basePrompt = buildSystemPrompt(services);
   // Turn budget (E4): a long conversation that has not reached a button stops asking and hands over.
   const visitorTurns = messages.filter((m) => m.role === "user").length;
   const budgetNote =
@@ -246,24 +243,12 @@ ${addendum}` : basePrompt;
 
   // Evidence for what the model may save: only the visitor's own words count (E1).
   const visitorText = messages.filter((m) => m.role === "user").map((m) => m.content).join("\n");
-  const storedPlanName = tiers.find((t) => t.slug === stored.recommendedPlan)?.name ?? null;
-  const toolContext = () => {
-    const planNow = [...actions].reverse().find(isRecommendAction);
-    const known = mergeQualification(stored.qualification, qualificationPatch);
-    const asked = stored.flow.asked ?? [];
-    const recommending = capability === "sales" && (plan.stage === undefined || plan.stage === "discovery");
-    const status = recommending ? salesStatus(known, asked) : null;
-    return {
-      known,
-      planName: planNow?.planName ?? storedPlanName,
-      asked,
-      stage: plan.stage,
-      // From the moment the rubric has decided, any figures card is for that plan.
-      roiPlan: status?.plan?.plan,
-    };
-  };
-  // Tools called by the model also check the sale value against what the visitor actually wrote.
-  const modelToolContext = () => ({ ...toolContext(), visitorText });
+  const storedService: ServiceId | null = stored.flow.recommended_service ?? null;
+  const toolContext = () => ({
+    known: mergeQualification(stored.qualification, qualificationPatch),
+    service: [...actions].reverse().find(isRecommendAction)?.service ?? storedService,
+    message: last.content,
+  });
 
   try {
     for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
@@ -275,12 +260,10 @@ ${addendum}` : basePrompt;
       conversation.push({ role: "assistant", content: result.text, toolCalls: result.toolCalls });
       for (const call of result.toolCalls) {
         // Only tools the active capability was offered may run.
-        const out = allowedTools.has(call.name) ? runTool(call, tiers, modelToolContext()) : { content: JSON.stringify({ error: "Herramienta no disponible ahora." }) };
+        const out = allowedTools.has(call.name) ? runTool(call, services, toolContext()) : { content: JSON.stringify({ error: "Herramienta no disponible ahora." }) };
         if ("action" in out && out.action) actions.push(out.action);
         if ("qualification" in out && out.qualification) {
-          const kept = guardQualification(out.qualification, visitorText, { allowRubricKeys: true });
-          // A unit price or a volume is not the value of one sale, even when the visitor did say the number.
-          if (kept.average_sale !== undefined && !isSingleSaleValue(visitorText, kept.average_sale)) delete kept.average_sale;
+          const kept = guardQualification(out.qualification, visitorText);
           qualificationPatch = mergeQualification(qualificationPatch, kept);
         }
         conversation.push({ role: "tool", toolCallId: call.id, name: call.name, content: out.content });
@@ -296,8 +279,7 @@ ${addendum}` : basePrompt;
     return NextResponse.json({ reply: FALLBACK, actions: [], state: failure.state, stateUpdate: failure.status, capability }, { status: 502 });
   }
 
-  // What the stage requires and the model skipped is done here: the recommendation with its plan, prices
-  // and break-even, the released buttons, the call button, the WhatsApp button (see lib/agent/enforce.ts).
+  // What the stage requires and the model skipped is done here: the recommendation, the released buttons, the call button, the WhatsApp button (see lib/agent/enforce.ts).
   // Each planned call goes through the same runTool, so every rule of the tools still applies.
   const enforced = enforceTurn({
     capability,
@@ -307,17 +289,14 @@ ${addendum}` : basePrompt;
     storedStage: stored.flow.sales_stage,
     known: toolContext().known,
     asked: stored.flow.asked ?? [],
-    tiers,
+    services,
+    recommendedService: storedService,
     message: last.content,
     reply,
     actions,
   });
-  if (enforced.dropRoiOtherThan) {
-    const keep = actions.filter((a) => !(a.type === "roi" && a.plan !== enforced.dropRoiOtherThan));
-    actions.splice(0, actions.length, ...keep);
-  }
   for (const [i, planned] of enforced.calls.entries()) {
-    const out = runTool({ id: `code-${i}`, name: planned.name, arguments: planned.arguments }, tiers, toolContext());
+    const out = runTool({ id: `code-${i}`, name: planned.name, arguments: planned.arguments }, services, toolContext());
     if ("action" in out && out.action) actions.push(out.action);
   }
   if (enforced.calls.length || enforced.reply !== reply) {
@@ -326,9 +305,11 @@ ${addendum}` : basePrompt;
   reply = enforced.reply;
 
   // Sentences that break the contract (permission questions, false claims, promises, a button that is not there) are removed.
-  const linted = lintReply(reply, { hasButtons: actions.some((a) => a.type !== "roi") });
+  const linted = lintReply(reply, { hasButtons: actions.length > 0 });
   if (linted.removed.length) console.warn(`[agent] reply lint removed: ${linted.removed.join(",")}`);
   reply = linted.text;
+  // An amount was removed: answer the price question with the approved words instead.
+  if (linted.removed.includes("price") && !reply.includes(PRICE_TEXT)) reply = `${PRICE_TEXT} ${reply}`.trim();
 
   if (!reply) reply = actions.length ? "Aquí tiene:" : "Cuénteme un poco más para poder ayudarle.";
   // A visitor who asked for a person always sees the number as text too, not only the buttons.
@@ -345,12 +326,8 @@ ${addendum}` : basePrompt;
   const recommended = [...actions].reverse().find(isRecommendAction);
   const call = actions.find(isOfferCallAction);
   const handoff = [...actions].reverse().find(isHandoffAction);
-  if (recommended || call) {
-    await supabase.rpc("chat_record_outcome", {
-      p_session_id: sessionId,
-      p_recommended_plan: recommended?.plan ?? null,
-      p_handoff: call ? "cal_com" : null,
-    });
+  if (call) {
+    await supabase.rpc("chat_record_outcome", { p_session_id: sessionId, p_recommended_plan: null, p_handoff: "cal_com" });
   }
 
   const finalState = resolveResponseState(intentState, actions);
@@ -362,11 +339,10 @@ ${addendum}` : basePrompt;
   // Only code advances the flow. A question counts as asked only if this reply really asked one and no
   // button took its place; the receptionist's offer to help choose a plan is recognised in the reply.
   const nextFlowValue = nextFlow(stored.flow, {
-    recommended: Boolean(recommended),
+    recommended: recommended?.service ?? null,
     objection: plan.objection,
     asks: !recommended && !call && reply.includes("?") ? plan.asks : null,
     offeredSales: capability === "receptionist" && SALES_OFFER_RE.test(foldForMatch(reply)),
-    clarifiedSale: plan.clarifiesSale && reply.includes("?"),
     newAlerts,
   });
   const flowChanged = !sameFlow(stored.flow, nextFlowValue);
@@ -376,7 +352,6 @@ ${addendum}` : basePrompt;
     // Merge into what was stored; only written when the visitor gave something new.
     qualification: Object.keys(qualificationPatch).length ? mergeQualification(stored.qualification, qualificationPatch) : null,
     flow: flowChanged ? nextFlowValue : null,
-    recommendedPlan: recommended?.plan ?? null,
     bookingStatus: call ? "offered" : null,
     handoffStatus,
     // An inherited intent ("Sí") is not the visitor's own description of what they need.
@@ -390,10 +365,10 @@ ${addendum}` : basePrompt;
   const isReplay = landingPage?.startsWith("/__replay") ?? false;
   if (update.status === "ok" && newAlerts.length && !isReplay) {
     const known = mergeQualification(stored.qualification, qualificationPatch);
-    const planName = recommended?.planName ?? storedPlanName;
+    const serviceName = services.find((x) => x.id === (recommended?.service ?? storedService))?.name ?? null;
     after(async () => {
       for (const kind of newAlerts) {
-        await notifyChatEvent(chatAlertText(kind, sessionId, known, planName, kind === "handoff" ? handoff?.reason : undefined));
+        await notifyChatEvent(chatAlertText(kind, sessionId, known, serviceName, kind === "handoff" ? handoff?.reason : undefined));
       }
     });
   }

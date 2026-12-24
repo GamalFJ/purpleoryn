@@ -15,7 +15,7 @@ import {
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
-import type { ServiceCopy, ServiceId } from "@/lib/services";
+import type { Service, ServiceId } from "@/lib/services";
 import { SERVICE_ICON } from "./icons";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -30,13 +30,13 @@ const CHIPS: Record<ServiceId, { icon: Icon; label: string; pos: string }[]> = {
   ],
   frecuente: [
     { icon: QrCode, label: "Escanea el código", pos: "-left-3 top-10 sm:-left-8" },
-    { icon: Sparkle, label: "La IA le recomienda", pos: "-right-2 top-1/2 sm:-right-6" },
+    { icon: Sparkle, label: "Suma su visita", pos: "-right-2 top-1/2 sm:-right-6" },
     { icon: WhatsappLogo, label: "Lo invita a volver", pos: "-left-2 bottom-8 sm:-left-10" },
   ],
   operations: [
     { icon: ChatCircleDots, label: "Cliente respondido", pos: "-left-3 top-8 sm:-left-8" },
     { icon: CalendarCheck, label: "Cita agendada", pos: "-right-2 top-1/3 sm:-right-6" },
-    { icon: Bell, label: "Cotización en seguimiento", pos: "-left-2 bottom-10 sm:-left-10" },
+    { icon: Bell, label: "Seguimiento al día", pos: "-left-2 bottom-10 sm:-left-10" },
   ],
 };
 
@@ -64,16 +64,9 @@ function FloatChip({ icon: ChipIcon, label, pos, delay }: { icon: Icon; label: s
 
 export function ServiceHero({
   service,
-  title,
-  subtitle,
-  chips,
   children,
 }: {
-  service: ServiceCopy;
-  title: string;
-  subtitle: string;
-  /** Short scan-able facts under the buttons (max 3). */
-  chips?: readonly string[];
+  service: Service;
   /** The call-to-action buttons. */
   children: ReactNode;
 }) {
@@ -81,7 +74,7 @@ export function ServiceHero({
   const floating = CHIPS[service.id];
 
   return (
-    <section aria-labelledby="servicio-titulo" className="px-4 pt-6 sm:px-6 md:pt-10">
+    <section id="servicio-hero" aria-labelledby="servicio-titulo" className="px-4 pt-6 sm:px-6 md:pt-10">
       <div className="relative isolate mx-auto grid max-w-6xl items-center gap-12 overflow-hidden rounded-[32px] bg-plum px-5 py-10 text-plum-ink sm:px-10 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:px-14 lg:py-16">
         {/* Ambient light in the service color. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
@@ -101,6 +94,9 @@ export function ServiceHero({
               <ServiceIcon size={16} weight="fill" aria-hidden="true" />
             </span>
             {service.name}
+            {service.availability === "coming_soon" && (
+              <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold ring-1 ring-white/25">Próximamente</span>
+            )}
           </motion.span>
 
           <motion.h1
@@ -110,7 +106,7 @@ export function ServiceHero({
             transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
             className="mt-6 max-w-[16ch] text-[2.4rem] font-semibold leading-[1.04] text-plum-ink sm:text-5xl lg:text-[3.6rem]"
           >
-            {title}
+            {service.tagline}
           </motion.h1>
 
           <motion.p
@@ -119,7 +115,7 @@ export function ServiceHero({
             transition={{ duration: 0.8, delay: 0.25, ease: EASE }}
             className="mt-5 max-w-[44ch] text-lg leading-relaxed text-plum-muted"
           >
-            {subtitle}
+            {service.outcome}
           </motion.p>
 
           <motion.div
@@ -131,20 +127,13 @@ export function ServiceHero({
             {children}
           </motion.div>
 
-          {chips && chips.length > 0 && (
-            <motion.ul
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
-              className="mt-8 flex flex-wrap gap-2"
-            >
-              {chips.map((c) => (
-                <li key={c} className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[13px] font-medium text-plum-muted">
-                  {c}
-                </li>
-              ))}
-            </motion.ul>
-          )}
+          <motion.ul initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.6 }} className="mt-8 flex flex-wrap gap-2">
+            {service.chips.map((c) => (
+              <li key={c} className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[13px] font-medium text-plum-muted">
+                {c}
+              </li>
+            ))}
+          </motion.ul>
         </div>
 
         <motion.div

@@ -2,9 +2,11 @@ import { ChatCircleDots } from "@phosphor-icons/react/dist/ssr";
 import { JsonLd, faqSchema } from "@/components/seo/JsonLd";
 import { IconTile } from "@/components/ui/IconTile";
 import { Accordion } from "@/components/ui/Accordion";
-import { FAQ_ITEMS } from "@/lib/faq";
+import { homeFaq } from "@/lib/faq";
+import type { Service } from "@/lib/services";
 
-export function Faq() {
+export function Faq({ services }: { services: readonly Service[] }) {
+  const items = homeFaq(services);
   return (
     <section id="preguntas" aria-labelledby="preguntas-titulo" className="mx-auto max-w-6xl px-4 pt-24 sm:px-6 md:pt-32">
       <div className="grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
@@ -16,9 +18,9 @@ export function Faq() {
             </h2>
           </div>
         </div>
-        <Accordion items={FAQ_ITEMS.map(({ id, q, a }) => ({ id, title: q, content: <p>{a}</p> }))} />
+        <Accordion items={items.map(({ id, q, a }) => ({ id, title: q, content: <p>{a}</p> }))} />
       </div>
-      <JsonLd data={faqSchema(FAQ_ITEMS)} />
+      <JsonLd data={faqSchema(items)} />
     </section>
   );
 }

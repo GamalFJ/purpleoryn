@@ -1,25 +1,27 @@
-import Link from "next/link";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { DocumentCard } from "@/components/documents/DocumentCard";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { RoadGrid } from "@/components/proceso/RoadGrid";
 import { buttonClass } from "@/components/ui/button";
-import { DOCUMENTS } from "@/lib/documents";
+import { documentFor } from "@/lib/documents";
 import { calUrl } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
+import { getServices } from "@/lib/services-server";
+import { CTA } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Cómo trabajamos",
   description:
-    "El proceso de un proyecto en Purple Cove Labs, paso por paso: presentación, evaluación y plan, confirmación, inicio y configuración, construcción, revisión y entrega.",
+    "El proceso de un proyecto en Purple Cove Labs, paso por paso: presentación, propuesta, aprobación escrita, inicio y configuración, construcción, revisión y entrega.",
   path: "/como-trabajamos",
 });
 
 // Only two CTAs on this page by design: the free diagnosis at the start of the
 // road, and starting the project at the end. No closing block, so neither one
 // competes with a third.
-export default function ComoTrabajamosPage() {
+export default async function ComoTrabajamosPage() {
+  const services = await getServices();
   return (
     <>
       <Header />
@@ -39,12 +41,12 @@ export default function ComoTrabajamosPage() {
               location="como_trabajamos_inicio"
               className={buttonClass("primary", "lg")}
             >
-              Agende su asesoría gratis
+              {CTA.call}
             </TrackedLink>
           </div>
           <p className="mt-10 text-sm text-muted">
-            <span className="pointer-coarse:hidden">Pasa el cursor sobre cada punto del camino para ver el detalle.</span>
-            <span className="hidden pointer-coarse:inline">Toca cada punto del camino para ver el detalle.</span>
+            <span className="pointer-coarse:hidden">Pase el cursor sobre cada punto del camino para ver el detalle.</span>
+            <span className="hidden pointer-coarse:inline">Toque cada punto del camino para ver el detalle.</span>
           </p>
         </section>
 
@@ -54,14 +56,15 @@ export default function ComoTrabajamosPage() {
 
         <section aria-labelledby="documentos-titulo" className="mx-auto max-w-6xl px-4 pt-20 sm:px-6">
           <h2 id="documentos-titulo" className="text-2xl font-semibold leading-tight sm:text-[1.75rem]">
-            Llévatelo por escrito
+            Lléveselo por escrito
           </h2>
           <p className="mt-3 max-w-[58ch] text-[15px] leading-relaxed text-body">
-            El mismo camino con sus compromisos y políticas, y el documento completo de Oryn Presence.
+            La presentación de cada servicio, para verla con calma.
           </p>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <DocumentCard doc={DOCUMENTS["como-trabajamos"]} location="como_trabajamos_docs" variant="compact" />
-            <DocumentCard doc={DOCUMENTS["oryn-presence"]} location="como_trabajamos_docs" variant="compact" />
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            {services.map((s) => (
+              <DocumentCard key={s.id} doc={documentFor(s)} location="como_trabajamos_docs" variant="compact" />
+            ))}
           </div>
         </section>
 
@@ -70,11 +73,11 @@ export default function ComoTrabajamosPage() {
             Ya conoce el camino
           </h2>
           <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-body">
-            Agende su asesoría de 20 minutos para evaluar si su negocio califica para Oryn Presence y definir el alcance ideal.
+            Agende su asesoría de 20 minutos, sin costo ni compromiso, y vemos qué le conviene.
           </p>
-          <Link href="/oryn-presence#elegir-plan" className={buttonClass("primary", "lg", "mt-8")}>
-            Agendar asesoría
-          </Link>
+          <TrackedLink href={calUrl()} event="cal_click" location="como_trabajamos_final" className={buttonClass("primary", "lg", "mt-8")}>
+            {CTA.call}
+          </TrackedLink>
         </section>
       </main>
       <Footer />

@@ -8,16 +8,14 @@ import { ArrowUp, CalendarBlank, WhatsappLogo, X } from "@phosphor-icons/react";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { buttonClass } from "@/components/ui/button";
 import type { AgentAction } from "@/lib/agent/tools";
-import { track } from "@/lib/analytics";
-import { formatRD, salesLabel } from "@/lib/format";
-import { calUrl } from "@/lib/links";
-import { CTA } from "@/lib/site";
-import { TIER_CTA } from "@/lib/tiers";
+import { calUrl, WHATSAPP_GENERAL, whatsappUrl } from "@/lib/links";
 
 interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   actions?: AgentAction[];
+  /** The assistant could not answer: show WhatsApp and the consultation. */
+  failed?: boolean;
 }
 
 interface ChatPanelProps {
@@ -32,8 +30,8 @@ const STORAGE_PREFIX = "pcl_chat_";
 
 const LOCALIZED_COPY = {
   es: {
-    greeting: "Hola, soy Oryn, el asistente de IA de Purple Cove Labs. Puedo explicarle el alcance de los planes, evaluar si su negocio califica para Oryn Presence o ayudarle a agendar una asesoría.",
-    starters: ["Conocer los planes", "¿Cómo califico para Oryn Presence?", "Agendar una asesoría"],
+    greeting: "Hola, soy Oryn, el asistente de IA de Purple Cove Labs. Cuénteme de su negocio y le ayudo a ver qué le conviene, o a agendar su asesoría gratis.",
+    starters: ["¿Cuál servicio me conviene?", "Quiero que me encuentren en Google", "Agendar una asesoría"],
     subtitle: "Asistente de IA de Purple Cove Labs. Puede equivocarse.",
     typing: "Escribiendo...",
     inputLabel: "Escriba su mensaje",
@@ -44,9 +42,9 @@ const LOCALIZED_COPY = {
     privacy: "Guardamos esta conversación para mejorar el servicio.",
     privacyLink: "Privacidad",
     errGeneral: "No pude responder. Inténtelo de nuevo.",
-    errConn: "Se perdió la conexión. Inténtelo de nuevo en un momento.",
+    errConn: "Se perdió la conexión. Inténtelo de nuevo, escríbanos por WhatsApp o agende su asesoría.",
     whatsappCta: "Escribir por WhatsApp",
-    callCta: "Agendar llamada",
+    callCta: "Agendar asesoría",
   },
   en: {
     greeting: "Hello, I am Oryn, Purple Cove Labs' AI assistant. I can explain our plans, help you choose yours, or connect you directly with our team.",
@@ -95,64 +93,22 @@ function loadState(locale: string = "es"): { sessionId: string; messages: ChatMe
   const greetingMsg: ChatMessage = { role: "assistant", content: copy.greeting };
   try {
     const raw = sessionStorage.getItem(`${STORAGE_PREFIX}${locale.slice(0, 2)}`);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const saved = JSON.parse(raw) as { sessionId: string; messages: ChatMessage[] };
+      const known = ["recommend_service", "offer_call", "handoff_whatsapp", "show_page"];
+      return { ...saved, messages: saved.messages.map((m) => ({ ...m, actions: m.actions?.filter((a) => known.includes(a.type)) })) };
+    }
   } catch {}
   return { sessionId: crypto.randomUUID(), messages: [greetingMsg] };
 }
 
 function ActionBlock({ action, locale = "es" }: { action: AgentAction; locale?: string }) {
   const copy = getCopy(locale);
-  if (action.type === "roi") {
+  if (action.type === "recommend_service") {
     return (
-      <dl className="grid grid-cols-2 gap-3 rounded-[var(--radius-field)] border border-warm-line bg-warm-soft p-3 text-sm">
-        <div className="col-span-2">
-          <dt className="font-semibold text-ink">Método Oryn ROI</dt>
-          <dd className="text-muted">
-            {action.planName}, venta promedio de {formatRD(action.averageSaleValue)}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-muted">Inversión primer año</dt>
-          <dd className="tabular font-semibold text-warm-ink">{formatRD(action.yearOneInvestment)}</dd>
-        </div>
-        <div>
-          <dt className="text-muted">Ventas para recuperarla</dt>
-          <dd className="tabular font-semibold">{action.breakEvenSales}</dd>
-        </div>
-        <div>
-          <dt className="text-muted">Meta 3x al año</dt>
-          <dd className="tabular font-semibold">{salesLabel(action.targetSalesPerYear)}</dd>
-        </div>
-        <div>
-          <dt className="text-muted">Meta 3x al mes</dt>
-          <dd className="tabular font-semibold">{salesLabel(action.targetSalesPerMonth)}</dd>
-        </div>
-      </dl>
-    );
-  }
-  if (action.type === "recommend_plan") {
-    const cta = TIER_CTA[action.plan];
-    if (cta.action === "call") {
-      return (
-        <TrackedLink
-          href={calUrl({ slug: action.plan, name: action.planName })}
-          event="cal_click"
-          location="chat_agent"
-          plan={action.plan}
-          className={buttonClass("primary", "sm", "w-full")}
-        >
-          <CalendarBlank size={16} weight="bold" />
-          {copy.callCta}
-        </TrackedLink>
-      );
-    }
-    return (
-      <Link
-        href={`/oryn-presence?plan=${action.plan}#elegir-plan`}
-        onClick={() => track("tier_selected", { plan: action.plan, selection_source: "chat_agent" })}
-        className={buttonClass("primary", "sm", "w-full")}
-      >
-        Elegir {action.planName}
+      <Link href={action.href} className={buttonClass("primary", "sm", "w-full")}>
+        Conocer {action.name}
+        {action.comingSoon ? " (próximamente)" : ""}
       </Link>
     );
   }
@@ -177,14 +133,14 @@ function ActionBlock({ action, locale = "es" }: { action: AgentAction; locale?: 
   }
   return (
     <TrackedLink
-      href={calUrl(action.plan && action.planName ? { slug: action.plan, name: action.planName } : null, action.summary)}
+      href={calUrl(action.service, action.summary)}
       event="cal_click"
       location="chat_agent"
-      plan={action.plan ?? undefined}
+      service={action.service ?? undefined}
       className={buttonClass("primary", "sm", "w-full")}
     >
       <CalendarBlank size={16} weight="bold" />
-      {copy.callCta || CTA.call}
+      {copy.callCta}
     </TrackedLink>
   );
 }
@@ -235,9 +191,9 @@ export function ChatPanel({ open, onClose, market = "dr", locale = "es", orynIco
         }),
       });
       const data = (await res.json()) as { reply?: string; actions?: AgentAction[] };
-      reply = { role: "assistant", content: data.reply || copy.errGeneral, actions: data.actions };
+      reply = { role: "assistant", content: data.reply || copy.errGeneral, actions: data.actions, failed: res.status >= 500 };
     } catch {
-      reply = { role: "assistant", content: copy.errConn };
+      reply = { role: "assistant", content: copy.errConn, failed: true };
     }
     setState((s) => ({ ...s, messages: [...s.messages, reply] }));
     setSending(false);
@@ -284,6 +240,18 @@ export function ChatPanel({ open, onClose, market = "dr", locale = "es", orynIco
                 >
                   {m.content}
                 </p>
+                {m.failed && (
+                  <div className="flex max-w-[92%] flex-col gap-2">
+                    <TrackedLink href={whatsappUrl(WHATSAPP_GENERAL)} event="whatsapp_click" location="chat_error" className={buttonClass("secondary", "sm", "w-full")}>
+                      <WhatsappLogo size={16} weight="bold" />
+                      {copy.whatsappCta}
+                    </TrackedLink>
+                    <TrackedLink href={calUrl()} event="cal_click" location="chat_error" className={buttonClass("primary", "sm", "w-full")}>
+                      <CalendarBlank size={16} weight="bold" />
+                      {copy.callCta}
+                    </TrackedLink>
+                  </div>
+                )}
                 {m.actions?.map((a, j) => (
                   <div key={j} className="max-w-[92%]">
                     <ActionBlock action={a} locale={locale} />

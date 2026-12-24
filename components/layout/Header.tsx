@@ -4,12 +4,14 @@ import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { buttonClass } from "@/components/ui/button";
 import { calUrl } from "@/lib/links";
 import { getSeasonalState } from "@/lib/seasonal";
+import { getServices } from "@/lib/services-server";
 import { CTA, NAV_LINKS, SITE } from "@/lib/site";
 import { MobileMenu } from "./MobileMenu";
 import { ServicesMenu } from "./ServicesMenu";
 
-export function Header() {
+export async function Header() {
   const seasonal = getSeasonalState("dr");
+  const services = await getServices();
 
   return (
     <header
@@ -40,7 +42,7 @@ export function Header() {
             at 1024px without overflowing the viewport. */}
         <nav aria-label="Principal" className="ml-auto hidden xl:block">
           <ul className="flex items-center gap-5 text-[15px] text-muted xl:gap-7">
-            <ServicesMenu />
+            <ServicesMenu services={services} />
             {NAV_LINKS.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="transition-colors hover:text-ink">
@@ -61,7 +63,7 @@ export function Header() {
           {CTA.call}
         </TrackedLink>
 
-        <MobileMenu links={NAV_LINKS} />
+        <MobileMenu links={NAV_LINKS} services={services} />
       </div>
     </header>
   );

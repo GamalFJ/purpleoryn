@@ -88,7 +88,10 @@ export function DocumentCard({
       slug={doc.slug}
       location={location}
       className={cn(
-        "group flex flex-col items-center gap-6 rounded-[var(--radius-panel)] border border-accent/25 bg-linear-to-br from-accent-soft via-surface to-surface p-6 shadow-[0_28px_60px_-44px_rgb(109_47_216/0.7)] transition-[border-color,box-shadow] duration-300 hover:border-accent/50 hover:shadow-[0_28px_60px_-36px_rgb(109_47_216/0.8)] sm:flex-row sm:items-center",
+        "group flex flex-col items-center gap-6 rounded-[var(--radius-panel)] border bg-linear-to-br via-surface to-surface p-6 transition-[border-color,box-shadow] duration-300 sm:flex-row sm:items-center",
+        doc.service
+          ? "border-[var(--svc)]/30 from-[var(--svc-soft)] shadow-[0_28px_60px_-44px_rgb(var(--svc-glow)/0.7)] hover:border-[var(--svc)]/60"
+          : "border-accent/25 from-accent-soft shadow-[0_28px_60px_-44px_rgb(109_47_216/0.7)] hover:border-accent/50",
         className,
       )}
     >
@@ -99,9 +102,9 @@ export function DocumentCard({
       <span className="min-w-0 text-center sm:text-left">
         <span className="block font-display text-xl font-semibold text-ink">{doc.title}</span>
         <span className="mt-1.5 block text-[15px] leading-relaxed text-body">{doc.description}</span>
-        <span className={buttonClass("primary", "sm", "mt-4")}>
+        <span className={buttonClass(doc.service ? "svc" : "primary", "sm", "mt-4")}>
           <DownloadSimple size={18} weight="bold" aria-hidden="true" />
-          Descargar el PDF
+          Descargar la presentación
         </span>
         <span className="mt-2 block text-sm text-muted">{documentMeta(doc)}</span>
       </span>

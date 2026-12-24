@@ -3,6 +3,13 @@
 Legend: **[implemented]** exists in the repo and was verified; **[planned]** does not exist yet.
 Implementation detail and known gaps are tracked in [CURRENT-STATE.md](CURRENT-STATE.md).
 
+## D30 update (2026-12-23)
+
+Where the sections below mention tiers, plans, add-ons, `calculate_roi`, `recommend_plan`, `choosePlan` or orders created by the
+public form, D30 replaces them: services come from `lib/services.ts` / table `services`, private prices from `service_private`
+(admin only), the chat uses `recommend_service` (`lib/agent/service-rubric.ts`), and orders are created in the admin.
+See "Three services, one scope each" in [CURRENT-STATE.md](CURRENT-STATE.md).
+
 ## Stack [implemented]
 
 Next.js 15 (App Router) · React 19 · TypeScript · Tailwind 4 · Supabase (`@supabase/ssr`,
@@ -178,7 +185,7 @@ that ends in none of them but leaves a saved qualification is a weaker fourth ou
 | G2 | Plain text only: no markdown, no links, no URLs except the ones under CONTACT. | P, C (`toPlainText`) |
 | G3 | At most 4 sentences and 90 words; one question per reply, placed last; no question in a reply that shows a button. The recommendation turn may use 5 sentences and 110 words. | P |
 | G4 | Facts come only from the prompt (plans, add-ons, FAQ, contact, approved claims). An unknown fact is confirmed by the team, through `handoff_whatsapp`; never invented. | P, T |
-| G5 | Prices exactly as listed, with decimals (RD$15,499.99); never rounded, never negotiated, never discounted. | P, T |
+| G5 | Prices exactly as listed, with decimals (RD$1,234.56); never rounded, never negotiated, never discounted. | P, T |
 | G6 | A plan is described only with what its own rows say (Conversión has lead scoring and 24-hour follow-up; only Autoridad's agent books by itself and takes orders). | P, T |
 | G7 | A button exists only if a tool returned it this turn. The assistant never asks permission to show one; it says the button is below. | P, C (lint), T |
 | G8 | No claim of an action it did not see: scheduled, booked, notified, registered, "le contactarán", "contactar a alguien de inmediato". Saving facts is silent. | P, C (lint), T |
@@ -242,7 +249,7 @@ Run with `node scripts/oryn-replay.mjs` (see its header for pacing and options).
 | Script | Covers | Pass |
 | --- | --- | --- |
 | A1 | receptionist offer then "Sí" | next turn is sales and asks the next sales question |
-| B1 | salon, services, "que el agente agende solo", RD$2,500 | Autoridad; RD$28,999.99 and RD$13,499.99; break-even; call button; no question |
+| B1 | salon, services, "que el agente agende solo", a typical sale value | Autoridad; the listed prices; break-even; call button; no question |
 | B2 | same, "yo cierro" | Conversión; order-form button |
 | B3 | launch, "solo quiero que me encuentren" | Presencia |
 | B4 | "no sé qué necesito" | Conversión |

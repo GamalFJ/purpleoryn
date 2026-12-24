@@ -1,6 +1,4 @@
 import { SITE } from "@/lib/site";
-import type { Addon } from "@/lib/addons";
-import type { Tier } from "@/lib/tiers";
 
 export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
@@ -25,8 +23,8 @@ export function businessSchema() {
     email: SITE.email,
     logo: `${SITE.url}/media/logo-512.png`,
     image: `${SITE.url}/media/logo-512.png`,
-    description: "Diseño de sitios web, SEO local, Google Business Profile y agentes de IA para negocios en Santo Domingo.",
-    knowsAbout: ["Diseño de sitios web", "SEO local", "Google Business Profile", "Agentes de IA"],
+    description: "Páginas web, visibilidad en Google, atención por WhatsApp y programas de clientes frecuentes para negocios en Santo Domingo.",
+    knowsAbout: ["Páginas web", "SEO local", "Google Business Profile", "Atención por WhatsApp", "Fidelización de clientes"],
     areaServed: SITE.serviceAreas.map((name) => ({ "@type": "City", name })),
     founder: { "@type": "Person", name: SITE.founder },
     currenciesAccepted: "DOP",
@@ -43,34 +41,6 @@ export function websiteSchema() {
     name: SITE.name,
     inLanguage: "es-DO",
     publisher: { "@id": `${SITE.url}/#business` },
-  };
-}
-
-export function offerCatalogSchema(tiers: Tier[], addons: Addon[]) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name: "Planes de Oryn Presence - Purple Cove Labs",
-    url: `${SITE.url}/oryn-presence`,
-    provider: { "@id": `${SITE.url}/#business` },
-    hasOfferCatalog: {
-      "@type": "OfferCatalog",
-      name: "Planes y complementos de Purple Cove Labs",
-      itemListElement: [
-        ...tiers.map((t) => ({
-          "@type": "Offer",
-          name: `Plan ${t.name}`,
-          description: t.tagline,
-          seller: { "@id": `${SITE.url}/#business` },
-        })),
-        ...addons.map((a) => ({
-          "@type": "Offer",
-          name: a.name,
-          description: a.description,
-          seller: { "@id": `${SITE.url}/#business` },
-        })),
-      ],
-    },
   };
 }
 

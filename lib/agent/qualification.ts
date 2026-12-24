@@ -6,7 +6,7 @@
 export const APPOINTMENTS_OR_ORDERS = ["appointments", "orders", "both", "neither"] as const;
 // What the business sells, from the visitor's own description.
 export const BUSINESS_MODELS = ["products", "services", "both"] as const;
-// What the visitor wants the agent to do with THEIR customers (drives the plan, see plan-rubric.ts):
+// What the visitor wants the agent to do with THEIR customers (kept for older conversations):
 // presence_only = digital presence plus answering a few questions (a launch or a start-up);
 // qualify_followup = qualify each lead and follow up, the owner closes;
 // agent_completes = the agent books the appointment or takes the order by itself;
@@ -178,9 +178,9 @@ export function guardQualification(patch: Qualification, visitorText: string, op
 }
 
 // Order in which the next useful question is picked, per capability. The sales questions find out
-// the business reality that decides the plan (plan-rubric.ts); website, Google profile and how
-// customers arrive are not asked: they are saved when the visitor mentions them.
-export const SALES_QUALIFICATION_ORDER: readonly QualificationKey[] = ["business_type", "pain", "business_model", "customer_interaction", "average_sale"];
+// what is wrong today, which decides the service (service-rubric.ts). The other keys stay readable
+// for older conversations and are saved only when the visitor mentions them.
+export const SALES_QUALIFICATION_ORDER: readonly QualificationKey[] = ["business_type", "pain", "goal"];
 // A call needs very little: what the business is and what they want from the call. Each is asked once.
 export const BOOKING_QUALIFICATION_ORDER: readonly QualificationKey[] = ["business_type", "goal"];
 
@@ -193,7 +193,7 @@ export const QUESTION_HINT: Record<QualificationKey, string> = {
   average_sale: "what a customer spends in ONE typical purchase or order, in RD$ (not a unit price, a volume or a daily or monthly total)",
   goal: "their main goal",
   timing: "how soon they want to start",
-  pain: "what is not working in their business today, for example how customers reach them and what slips through",
+  pain: "what is hardest today: not being found, too many messages and appointments to keep up with, or customers who come once and do not return",
   business_model: "whether they sell products, services or both",
   customer_interaction:
     "how they want the agent to deal with their customers: only give information and pass them on, qualify each lead and follow up while the owner closes, or take the appointment or order by itself",

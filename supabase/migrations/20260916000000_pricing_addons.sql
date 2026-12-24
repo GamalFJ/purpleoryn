@@ -1,3 +1,4 @@
+-- Old prices removed from the repository (D30); this migration was already applied.
 -- Final pricing, per-plan conversation cap + overage, recommended flag, and
 -- the add-ons table (Agente de Voz IA).
 --
@@ -16,20 +17,20 @@ alter table public.tiers
 create unique index tiers_one_recommended on public.tiers (recommended) where recommended;
 
 update public.tiers set
-  one_time_price = 15499.99, monthly_price = 1499.99,
-  conversations_included = 75, conversation_overage = 18.00,
+  one_time_price = 0, monthly_price = 0,
+  conversations_included = 75, conversation_overage = 0,
   conversation_cap = '75 al mes', recommended = false
 where slug = 'presencia';
 
 update public.tiers set
-  one_time_price = 21999.99, monthly_price = 2199.99,
-  conversations_included = 150, conversation_overage = 16.00,
+  one_time_price = 0, monthly_price = 0,
+  conversations_included = 150, conversation_overage = 0,
   conversation_cap = '150 al mes', recommended = true
 where slug = 'conversion';
 
 update public.tiers set
-  one_time_price = 28999.99, monthly_price = 3499.99,
-  conversations_included = 300, conversation_overage = 14.00,
+  one_time_price = 0, monthly_price = 0,
+  conversations_included = 300, conversation_overage = 0,
   conversation_cap = '300 al mes', recommended = false
 where slug = 'autoridad';
 
@@ -62,4 +63,4 @@ insert into public.addons
   (slug, name, description, sort_order, one_time_price, monthly_price, included_units, unit_label, overage_rate)
 values
   ('agente-de-voz', 'Agente de Voz IA', 'Un agente de IA que contesta las llamadas de tu negocio.', 1,
-   20000.00, 2199.99, 150, 'minutos', 16.00);
+   0, 0, 150, 'minutos', 0);

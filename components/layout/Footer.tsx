@@ -8,7 +8,7 @@ import { WHATSAPP_GENERAL, whatsappUrl } from "@/lib/links";
 import type { LogoKey } from "@/lib/logos";
 import { getCurrentMarket } from "@/lib/market";
 import { getSeasonalState } from "@/lib/seasonal";
-import { SERVICES } from "@/lib/services";
+import { getServices } from "@/lib/services-server";
 import { NAV_LINKS, SITE } from "@/lib/site";
 
 // Brand logo sized to line up with the IconTile column.
@@ -21,7 +21,7 @@ function LogoMark({ logo }: { logo: LogoKey }) {
 }
 
 export async function Footer() {
-  const { market } = await getCurrentMarket();
+  const [{ market }, services] = await Promise.all([getCurrentMarket(), getServices()]);
   const marketId = market?.id ?? "do";
   const seasonal = getSeasonalState(marketId);
 
@@ -40,7 +40,7 @@ export async function Footer() {
             <p className="font-display text-lg font-semibold text-ink">{SITE.name}</p>
           </div>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-body">
-            Sitios web, SEO local y agentes de IA para negocios en {SITE.serviceAreas.join(", ").replace(/, ([^,]*)$/, " y $1")}.
+            Páginas web, atención por WhatsApp y clientes que vuelven, para negocios en {SITE.serviceAreas.join(", ").replace(/, ([^,]*)$/, " y $1")}.
           </p>
           <a
             href={SITE.instagram}
@@ -64,11 +64,11 @@ export async function Footer() {
                 Servicios
               </Link>
               <ul className="mt-2 space-y-2 border-l border-line pl-3">
-                {SERVICES.map((s) => (
+                {services.map((s) => (
                   <li key={s.id}>
                     <Link href={s.href} className="hover:text-accent">
                       {s.name}
-                      {s.comingSoon && <span className="ml-2 text-xs text-muted">(próximamente)</span>}
+                      {s.availability === "coming_soon" && <span className="ml-2 text-xs text-muted">(próximamente)</span>}
                     </Link>
                   </li>
                 ))}

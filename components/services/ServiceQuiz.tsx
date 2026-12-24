@@ -9,12 +9,13 @@ import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { whatsappUrl } from "@/lib/links";
-import { getService, QUIZ, scoreQuiz, type ServiceId } from "@/lib/services";
+import { QUIZ, scoreQuiz, whatsappMessage, type Service, type ServiceId } from "@/lib/services";
+import { calUrl } from "@/lib/links";
 import { SERVICE_ICON } from "./icons";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-export function ServiceQuiz({ marketId, id = "cuestionario" }: { marketId: string; id?: string }) {
+export function ServiceQuiz({ marketId, services, id = "cuestionario" }: { marketId: string; services: readonly Service[]; id?: string }) {
   const [answers, setAnswers] = useState<number[]>([]);
   const [direction, setDirection] = useState(1);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -22,9 +23,17 @@ export function ServiceQuiz({ marketId, id = "cuestionario" }: { marketId: strin
 
   const step = answers.length;
   const done = step >= QUIZ.length;
-  const result = done ? scoreQuiz(answers) : null;
-  const winner = result ? getService(result.winner) : null;
-  const also = result?.alsoConsider ? getService(result.alsoConsider) : null;
+  const result = done ? scoreQuiz(answers, services) : null;
+  const winner = result ? (services.find((s) => s.id === result.winner) ?? null) : null;
+  const also = result?.alsoConsider ? (services.find((s) => s.id === result.alsoConsider) ?? null) : null;
+  const soon = winner?.availability === "coming_soon";
+  // The reason, in the visitor's own words: the answers that pointed here.
+  const reasons = winner
+    ? QUIZ.flatMap((q, i) => {
+        const option = q.options[answers[i] ?? -1];
+        return option?.score[winner.id] ? [option.label] : [];
+      }).slice(0, 3)
+    : [];
 
   // Move focus to the new question or result so keyboard and screen-reader
   // users land on what changed. Skipped on first render.
@@ -146,7 +155,7 @@ export function ServiceQuiz({ marketId, id = "cuestionario" }: { marketId: strin
                     <div className="px-6 pb-7 pt-1 sm:px-8 sm:pb-9">
                       <p className="flex flex-wrap items-center gap-3 text-sm font-semibold text-[var(--svc-2)]">
                         Su mejor opción
-                        {winner.comingSoon && (
+                        {soon && (
                           <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-plum-ink ring-1 ring-white/25">Próximamente</span>
                         )}
                       </p>
@@ -156,27 +165,55 @@ export function ServiceQuiz({ marketId, id = "cuestionario" }: { marketId: strin
                       </h3>
                       <p className="mt-3 text-lg font-medium leading-snug text-plum-ink">{winner.tagline}</p>
                       <p className="mt-2 text-base leading-relaxed text-plum-muted">
-                        {winner.comingSoon ? `${winner.forWho} Todavía no está disponible: deje sus datos y le avisamos cuando abra.` : winner.outcome}
+                        {soon ? `${winner.outcome} Está en preparación y todavía no está disponible.` : winner.outcome}
                       </p>
+                      {reasons.length > 0 && (
+                        <div className="mt-4">
+                          <p className="text-sm font-semibold text-plum-ink">Porque nos dijo:</p>
+                          <ul className="mt-2 space-y-1 text-[15px] leading-snug text-plum-muted">
+                            {reasons.map((r) => (
+                              <li key={r}>{r}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
 
-                      <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                        <Link
-                          href={winner.comingSoon ? `${winner.href}#lista-de-espera` : winner.href}
-                          className={buttonClass("svc", "lg", "w-full sm:w-auto")}
-                        >
-                          {winner.comingSoon ? "Avíseme cuando esté disponible" : `Ver ${winner.name}`}
-                          <ArrowRight size={18} aria-hidden="true" />
-                        </Link>
-                        <TrackedLink
-                          href={whatsappUrl(`Hola Purple Cove Labs, hice el cuestionario y me recomendaron ${winner.name}. ${winner.comingSoon ? "Quiero que me avisen cuando esté disponible." : "Quiero más información."}`)}
-                          event="whatsapp_click"
-                          market={marketId}
-                          location="cuestionario_resultado"
-                          className={buttonClass("onPlumSecondary", "lg", "w-full sm:w-auto")}
-                        >
-                          <WhatsappLogo size={20} weight="duotone" aria-hidden="true" />
-                          Escribir por WhatsApp
-                        </TrackedLink>
+                      <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                        {soon ? (
+                          <>
+                            <Link href={`${winner.href}#solicitar`} className={buttonClass("svc", "lg", "w-full sm:w-auto")}>
+                              Quiero ser de los primeros
+                              <ArrowRight size={18} aria-hidden="true" />
+                            </Link>
+                            <TrackedLink
+                              href={whatsappUrl(whatsappMessage(winner.id))}
+                              event="whatsapp_click"
+                              market={marketId}
+                              service={winner.id}
+                              location="cuestionario_resultado"
+                              className={buttonClass("onPlumSecondary", "lg", "w-full sm:w-auto")}
+                            >
+                              <WhatsappLogo size={20} weight="duotone" aria-hidden="true" />
+                              Escríbanos por WhatsApp
+                            </TrackedLink>
+                          </>
+                        ) : (
+                          <>
+                            <Link href={winner.href} className={buttonClass("svc", "lg", "w-full sm:w-auto")}>
+                              Ver lo que incluye
+                              <ArrowRight size={18} aria-hidden="true" />
+                            </Link>
+                            <TrackedLink
+                              href={calUrl(winner.id)}
+                              event="cal_click"
+                              service={winner.id}
+                              location="cuestionario_resultado"
+                              className={buttonClass("onPlumSecondary", "lg", "w-full sm:w-auto")}
+                            >
+                              Agendar asesoría
+                            </TrackedLink>
+                          </>
+                        )}
                       </div>
 
                       <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-plum-muted">
@@ -186,7 +223,7 @@ export function ServiceQuiz({ marketId, id = "cuestionario" }: { marketId: strin
                             <Link href={also.href} className="font-semibold text-plum-ink underline underline-offset-4 hover:text-white">
                               {also.name}
                             </Link>
-                            {also.comingSoon ? " (próximamente)" : ""}
+                            {also.availability === "coming_soon" ? " (próximamente)" : ""}
                             .
                           </span>
                         )}

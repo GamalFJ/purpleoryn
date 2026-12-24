@@ -42,6 +42,12 @@ Deno.serve(async (req: Request) => {
   const payload = (await req.json()) as WebhookPayload;
   const { table, record } = payload;
 
+  // Dominican rows are alerted by the site itself (form and booking webhook) or
+  // created by the owner in the admin (orders), so a second ping is noise.
+  if (String(record.market_id ?? "").toLowerCase() === "do") {
+    return new Response("ignored: handled by the site", { status: 200 });
+  }
+
   let text: string;
   if (table === "market_leads") {
     text =

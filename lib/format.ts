@@ -1,4 +1,4 @@
-// Prices always render as "RD$15,499.99": RD$ prefix, no space, two decimals.
+// Prices always render as "RD$1,234.56": RD$ prefix, no space, two decimals.
 const rd = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,

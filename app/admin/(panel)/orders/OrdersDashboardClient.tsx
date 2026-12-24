@@ -70,34 +70,34 @@ export function OrdersDashboardClient({
       });
   }, [initialOrders, search, selectedMarket, selectedStatus, sortBy]);
 
-  // Overall KPIs
+  // Overall KPIs. Money is totalled per currency: RD$, US$ and CA$ never add up.
   const stats = useMemo(() => {
     let pendingCount = 0;
     let paidCount = 0;
-    let pendingOwedUSD = 0;
-    let paidUSD = 0;
-    let totalMonthlyUSD = 0;
+    const owed: Record<string, number> = {};
+    const paid: Record<string, number> = {};
+    const monthly: Record<string, number> = {};
+    const add = (bag: Record<string, number>, key: string, value: number) => {
+      bag[key] = (bag[key] ?? 0) + value;
+    };
 
     for (const o of initialOrders) {
-      if (o.paymentStatus === "paid") {
-        paidCount++;
-        paidUSD += o.oneTimePrice;
-      } else if (o.paymentStatus !== "cancelled") {
-        pendingCount++;
-        pendingOwedUSD += o.oneTimePrice;
-      }
-      totalMonthlyUSD += o.monthlyPrice;
+      if (o.paymentStatus === "cancelled") continue;
+      const unpaid = o.paymentStatus === "paid" ? 0 : o.stages.length ? o.stages.reduce((n, s) => n + (s.paid ? 0 : s.amount), 0) : o.oneTimePrice;
+      if (o.paymentStatus === "paid") paidCount++;
+      else pendingCount++;
+      add(owed, o.currency, unpaid);
+      add(paid, o.currency, o.oneTimePrice - unpaid);
+      add(monthly, o.currency, o.monthlyPrice);
     }
 
-    return {
-      total: initialOrders.length,
-      pendingCount,
-      paidCount,
-      pendingOwedUSD,
-      paidUSD,
-      totalMonthlyUSD,
-    };
+    return { total: initialOrders.length, pendingCount, paidCount, owed, paid, monthly };
   }, [initialOrders]);
+
+  const money = (bag: Record<string, number>) =>
+    Object.entries(bag)
+      .map(([currency, value]) => formatMarketPrice(value, currency))
+      .join(" · ") || "None";
 
   // Market counts
   const marketCounts = useMemo(() => {
@@ -134,7 +134,7 @@ export function OrdersDashboardClient({
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Client Orders</h1>
           <p className="mt-1 text-sm text-muted sm:text-base">
-            Verified orders with full client contact dossiers, chosen plans, amount owed, and payment tracking.
+            Orders created from leads, with amount owed and payment stages.
           </p>
         </div>
       </div>
@@ -163,7 +163,7 @@ export function OrdersDashboardClient({
             {stats.pendingCount} <span className="text-xs font-medium text-amber-200">orders</span>
           </p>
           <p className="text-[11px] text-amber-200/80 mt-0.5">
-            Awaiting deposit
+            {money(stats.owed)}
           </p>
         </div>
 
@@ -176,7 +176,7 @@ export function OrdersDashboardClient({
           <p className="mt-2 text-xl font-extrabold text-emerald-400 sm:text-2xl tabular-nums">
             {stats.paidCount} <span className="text-xs font-medium text-emerald-300">orders</span>
           </p>
-          <p className="text-[11px] text-emerald-300/80 mt-0.5">Verified collected</p>
+          <p className="text-[11px] text-emerald-300/80 mt-0.5">Collected: {money(stats.paid)}</p>
         </div>
 
         {/* Monthly Retainer */}
@@ -186,7 +186,7 @@ export function OrdersDashboardClient({
             <span>Monthly MRR</span>
           </div>
           <p className="mt-2 text-xl font-extrabold text-warm-ink sm:text-2xl tabular-nums">
-            {formatMarketPrice(stats.totalMonthlyUSD, "USD")}
+            {money(stats.monthly)}
           </p>
           <p className="text-[11px] text-muted mt-0.5">Active recurring pipeline</p>
         </div>
@@ -343,7 +343,7 @@ export function OrdersDashboardClient({
           <p className="mt-1 text-sm text-muted">
             {search || selectedMarket !== "all" || selectedStatus !== "all"
               ? "No orders match the selected filters or search query. Try clearing your search."
-              : "Confirmed orders submitted across any market checkout will appear here as rich client cards."}
+              : "Create an order from a lead and it appears here."}
           </p>
           {(search || selectedMarket !== "all" || selectedStatus !== "all") && (
             <button

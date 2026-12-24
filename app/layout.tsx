@@ -29,11 +29,11 @@ const searchConsoleToken = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: "Purple Cove Labs | Sitios web, SEO y agentes de IA en Santo Domingo",
+    default: "Purple Cove Labs | Páginas web, atención por WhatsApp y clientes que vuelven",
     template: "%s | Purple Cove Labs",
   },
   description:
-    "Sitios web, SEO local, Google Business Profile y agentes de IA para negocios en Santo Domingo. Agende una asesoría para evaluar si califica para Oryn Presence.",
+    "Páginas web que se encuentran en Google, atención por WhatsApp y programas para que sus clientes vuelvan, para negocios en Santo Domingo y República Dominicana.",
   applicationName: SITE.name,
   openGraph: { type: "website", locale: SITE.locale, siteName: SITE.name },
   twitter: { card: "summary_large_image" },

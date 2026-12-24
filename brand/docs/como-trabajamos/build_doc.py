@@ -1,7 +1,7 @@
 # Builds the updated "Cómo Trabajamos" client document (usted) as HTML, to be
 # printed to PDF by headless Chrome. Content follows the original
 # PCL-Como-Trabajamos.pdf, adapted to the road on purpleoryn.com/como-trabajamos
-# and to the add-on payment rule (100% upfront, unlike plans).
+# for the three services (D30), paid 50% / 25% / 25%.
 #
 # Regenerate after a policy change (keep the site road in lib/proceso.ts in step):
 #   python build_doc.py
@@ -17,47 +17,30 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOTAL = 4
 
 STEPS = [
-    ("01", "Presentación del Sistema",
-     "Según lo que mejor se ajuste a su negocio, le mostramos purpleoryn.com funcionando en tiempo real, "
-     "le preparamos una demostración rápida y específica, o le compartimos el documento de Oryn Presence "
-     "(Presencia), descargable desde el sitio, para que vea el sistema completo antes de invertir."),
+    ("01", "Presentación",
+     "Le mostramos ejemplos funcionando, le compartimos la presentación del servicio que le interesa "
+     "(descargable desde purpleoryn.com) o coordinamos una asesoría de 20 minutos, sin costo ni compromiso, "
+     "para ver qué le conviene."),
     ("02", "Propuesta",
-     "Recibe por escrito el plan elegido (Presencia, Conversión o Autoridad), cualquier módulo adicional que "
-     "decida incluir, la inversión total con su calendario de pago (50% inicial y 50% final para el plan; "
-     "100% por adelantado para cualquier módulo adicional) y el plan de trabajo. Precio fijo según el plan, "
-     "sin costos sorpresa."),
+     "Recibe por escrito el servicio elegido, su alcance, la inversión total y el calendario de pago "
+     "(50%, 25% y 25%). Precio fijo, sin costos sorpresa."),
     ("03", "Aprobación Escrita",
-     "Confirma por WhatsApp, correo, o llenando y enviando el formulario de selección de plan en "
-     "purpleoryn.com. Un formulario completado y enviado constituye una orden formal, con el mismo peso que "
-     "una confirmación por WhatsApp o correo, por eso es importante leer toda la información del sitio y "
-     "consultar a Oryn AI o las preguntas frecuentes antes de enviarlo. Cualquiera de las dos vías reserva su "
-     "cupo por 7 días calendario."),
+     "El proyecto queda confirmado cuando usted aprueba la propuesta por escrito, por WhatsApp o por correo. "
+     "Enviar el formulario de purpleoryn.com es solo una solicitud de asesoría: no es una orden. Su "
+     "aprobación escrita reserva su cupo por 7 días calendario."),
     ("04", "Pago Inicial (50%)",
-     "Con el 50% inicial confirmado, su proyecto queda activado y su cupo asegurado. Si su pedido incluye "
-     "módulos adicionales, se pagan completos (100%) en este mismo momento. La mensualidad correspondiente a "
-     "su plan es parte de esta misma inversión, no un paso aparte, y comienza a contar desde la salida en vivo "
-     "de su sistema."),
+     "Con el 50% inicial confirmado, su proyecto queda activado y su cupo asegurado. La mensualidad de su "
+     "servicio comienza a contar desde la salida en vivo."),
     ("05", "Formulario de Configuración",
      "Nos envía logo, textos, fotos y datos del negocio en un solo formulario, completo. El formulario "
-     "corresponde al plan elegido."),
+     "corresponde al servicio elegido."),
     ("06", "Construcción y Revisión",
-     "Construimos su sistema. Al terminar, usted recibe una ronda completa de revisión antes de la entrega, "
+     "Preparamos su servicio. Al terminar, usted recibe una ronda completa de revisión antes de la entrega, "
      "que cubre textos, colores, espaciado y detalles visuales."),
     ("07", "Aprobación, Entrega y Salida en Vivo",
-     "Usted aprueba la versión final, se realiza el pago final del plan (50%) y su sistema sale en vivo. "
-     "Desde ese día empieza a contar la mensualidad de su plan."),
+     "Usted aprueba la versión final, se completan los pagos según el calendario de su propuesta y su "
+     "servicio empieza a trabajar. Desde ese día empieza a contar la mensualidad."),
 ]
-
-MODULES = (
-    "Además de los tres planes, Purple Cove Labs ofrece módulos adicionales (por ejemplo, el Agente de Voz IA) "
-    "que se agregan por separado, incluso en el mismo formulario de selección de plan en purpleoryn.com. A "
-    "diferencia de la mensualidad de su plan, cada módulo adicional es verdaderamente aparte: tiene su propia "
-    "inversión (pago único y/o mensualidad, según corresponda), <b>se paga al 100% por adelantado</b>, a "
-    "diferencia de los planes (50% inicial y 50% final), y puede agregarse desde el inicio del proyecto o en "
-    "cualquier momento después de la salida en vivo de su sistema. Los módulos disponibles en el momento de su "
-    "propuesta, y su inversión correspondiente, se indican ahí. Esta política aplica igual a cualquier módulo "
-    "que se incorpore a la oferta de Purple Cove Labs en el futuro, sin necesidad de modificar este documento."
-)
 
 CRONOGRAMA = (
     "El tiempo de entrega comienza a contar únicamente cuando se cumplen dos condiciones a la vez: el pago "
@@ -66,25 +49,24 @@ CRONOGRAMA = (
 )
 
 COMPROMISO = [
-    "Precio fijo según el plan elegido, sin costos sorpresa.",
+    "Precio fijo según el servicio elegido, sin costos sorpresa.",
     "Respuesta a sus mensajes dentro de 24 horas hábiles.",
     "Una ronda completa de revisión incluida antes de la entrega.",
     "Confidencialidad total sobre la información de su negocio.",
     "Fechas de entrega establecidas por escrito antes de iniciar.",
-    "Uso incluido claro por plan y por módulo, con tarifa de excedente publicada por adelantado.",
+    "Uso incluido claro por servicio; cualquier adicional lo aprueba usted antes.",
 ]
 NECESITAMOS = [
     "Respuestas dentro de 48 horas hábiles.",
     "Materiales completos al enviar el formulario.",
-    "Pagos según el calendario acordado en la propuesta (50% inicial y 50% final para el plan; 100% por "
-    "adelantado para los módulos adicionales).",
+    "Pagos según el calendario de su propuesta (50%, 25% y 25%).",
     "Decisiones a través de una sola voz autorizada.",
     "Un contacto autorizado disponible durante todo el proyecto, con un suplente designado para cubrir "
     "cualquier ausencia o falta de disponibilidad del propietario.",
 ]
 POLICIES = [
     ("Reserva de cupo: 7 días",
-     "Su aprobación escrita (o el envío del formulario del sitio) reserva su cupo por 7 días calendario. Si el "
+     "Su aprobación escrita de la propuesta reserva su cupo por 7 días calendario. Si el "
      "pago inicial no se recibe en ese plazo, la reserva vence y el cupo se libera automáticamente."),
     ("Contacto autorizado obligatorio",
      "Cada proyecto requiere una persona con autoridad para aprobar y responder. Si el propietario no está "
@@ -93,26 +75,22 @@ POLICIES = [
      "Sin respuesta durante 5 días hábiles, el proyecto entra en pausa y su cupo se libera. Pasados 10 días "
      "hábiles se archiva; reactivación sujeta a disponibilidad y una cuota de RD$3,000."),
     ("Los pagos son finales",
-     "El calendario del plan es 50% inicial y 50% final; los módulos adicionales se pagan al 100% por "
-     "adelantado. Los 7 días previos al primer pago existen para que usted decida con calma. Una vez ejecutado "
+     "El calendario es 50%, 25% y 25%. Los 7 días previos al primer pago existen para que usted decida con "
+     "calma. Una vez ejecutado "
      "cada pago, es final y no reembolsable."),
-    ("Precio fijo por plan y alcance definido",
-     "El precio corresponde al plan y alcance acordados en la propuesta. Si el alcance cambia, o si agrega "
-     "cualquier módulo adicional después de iniciado el proyecto, se emite una orden de cambio con su costo "
-     "antes de ejecutar trabajo adicional."),
+    ("Precio fijo y alcance definido",
+     "El precio corresponde al servicio y alcance acordados en la propuesta. Si el alcance cambia o agrega "
+     "algo después de iniciado el proyecto, se emite una orden de cambio con su costo antes de ejecutar "
+     "trabajo adicional."),
     ("Alcance de la revisión",
      "Cubre textos, colores, espaciado y detalles visuales. No incluye páginas nuevas, funciones nuevas ni "
      "cambios estructurales. Cambios después de la entrega se cotizan como proyecto nuevo."),
     ("Uso incluido y excedente",
-     "Cada plan, y cada módulo adicional que incluya uso mensual (conversaciones, minutos u otra unidad), indica "
-     "su cantidad incluida y su tarifa de excedente en la propuesta. El uso adicional se factura de forma clara, "
-     "sin interrupción del servicio."),
-    ("El formulario del sitio es una orden formal",
-     "Elegir un plan (y, si lo desea, módulos adicionales) y enviar el formulario correspondiente en "
-     "purpleoryn.com tiene el mismo peso que una aprobación por WhatsApp o correo: es una orden formal. El "
-     "formulario incluye una casilla de confirmación que debe marcar antes de enviarlo. Lea toda la información "
-     "del sitio y consulte a Oryn AI o las preguntas frecuentes antes de enviarlo, el envío del formulario es "
-     "la confirmación."),
+     "Cada servicio indica en la propuesta su cantidad incluida cada mes. Lo adicional se agrega solo si lo "
+     "necesita, usted lo aprueba antes y se factura de forma clara, sin interrupción del servicio."),
+    ("El formulario del sitio es una solicitud",
+     "Enviar un formulario en purpleoryn.com es solicitar una asesoría. No es una orden ni reserva un cupo: "
+     "el proyecto se confirma cuando usted aprueba la propuesta por escrito."),
 ]
 
 FOOT = ("Purple Cove Labs · Santo Domingo Este, República Dominicana · purpleoryn.com · "
@@ -137,7 +115,7 @@ def header(title, subtitle, n, oryn=False):
 
 
 def footer():
-    return f'<footer>{e(FOOT)}<span>Actualizado: septiembre de 2026</span></footer>'
+    return f'<footer>{e(FOOT)}<span>Actualizado: diciembre de 2026</span></footer>'
 
 
 def road_row(num, title, text, bend):
@@ -155,22 +133,6 @@ def road_row(num, title, text, bend):
         <span class="num">{num}</span>
       </div>
       <div class="body"><h3>{e(title)}</h3><p>{e(text)}</p></div>
-    </div>"""
-
-
-def branch_row():
-    return f"""
-    <div class="step branch">
-      <div class="lane">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M 50 0 L 50 7" class="asphalt"/>
-          <path d="M 50 0 C 50 5, 62 8, 100 8.5" class="side"/>
-        </svg>
-      </div>
-      <div class="body box dashed">
-        <h3 class="amber">Módulos opcionales</h3>
-        <p>{MODULES}</p>
-      </div>
     </div>"""
 
 
@@ -253,13 +215,13 @@ def build():
     p2 = f"""
     <section class="page">
       {header("Cómo Trabajamos", "El camino, continuación", 2)}
-      <div class="road">{steps_b}{branch_row()}</div>
+      <div class="road">{steps_b}</div>
       <div class="box plain">
         <h3>Cuándo inicia el cronograma de entrega</h3>
         <p>{e(CRONOGRAMA)}</p>
       </div>
-      <div class="cta">¿Listo para elegir su plan? Ver planes en purpleoryn.com/servicios
-        <small>El documento de Oryn Presence (Presencia) está disponible para descargar en purpleoryn.com</small></div>
+      <div class="cta">¿Conversamos? Agende su asesoría en purpleoryn.com/servicios
+        <small>La presentación de cada servicio se descarga en su página.</small></div>
       {footer()}
     </section>"""
 

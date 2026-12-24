@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isServiceId } from "@/lib/services";
 import { serviceClient } from "@/lib/supabase/service";
 
 // Fire-and-forget attribution beacon, POST only -- called via
@@ -18,15 +19,17 @@ const VALID_MARKETS = new Set(["do", "us", "ca", "ht"]);
 
 export async function POST(req: NextRequest) {
   let market = "do";
+  let service: string | null = null;
   try {
     const body = await req.json();
     if (typeof body?.market_id === "string" && VALID_MARKETS.has(body.market_id)) market = body.market_id;
+    if (isServiceId(body?.service)) service = body.service;
   } catch {
     // Malformed or empty body: fall back to the default market rather than fail.
   }
 
   try {
-    await serviceClient().from("market_leads").insert({ market_id: market, channel: "whatsapp", status: "new" });
+    await serviceClient().from("market_leads").insert({ market_id: market, channel: "whatsapp", status: "new", ...(service ? { service } : {}) });
   } catch (err) {
     console.error("[whatsapp beacon] lead insert failed:", err instanceof Error ? err.message : err);
   }

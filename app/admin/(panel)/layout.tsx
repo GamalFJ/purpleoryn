@@ -6,7 +6,6 @@ import {
   CurrencyCircleDollar,
   GearSix,
   ImageSquare,
-  MapPinLine,
   Receipt,
   SquaresFour,
   Tag,
@@ -26,18 +25,16 @@ export const metadata: Metadata = {
 
 // Each section gets its own tone, echoed from the dashboard cards, so the
 // same color always means the same section everywhere in the panel.
-const NAV: { href: string; label: string; icon: Icon; tone: Tone }[] = [
+const NAV: { href: string; label: string; icon: Icon; tone: Tone; group?: string }[] = [
   { href: "/admin", label: "Overview", icon: SquaresFour, tone: "violet" },
+  { href: "/admin/leads", label: "Leads", icon: UsersThree, tone: "teal" },
   { href: "/admin/orders", label: "Orders", icon: Receipt, tone: "rose" },
-  { href: "/admin/prospectos", label: "Leads", icon: UsersThree, tone: "violet" },
   { href: "/admin/conversaciones", label: "Conversations", icon: ChatCircleText, tone: "teal" },
-  { href: "/admin/planes", label: "Plans & pricing", icon: Tag, tone: "amber" },
+  { href: "/admin/servicios", label: "Services", icon: Tag, tone: "amber" },
   { href: "/admin/portafolio", label: "Portfolio", icon: ImageSquare, tone: "rose" },
   { href: "/admin/ajustes", label: "Site settings", icon: GearSix, tone: "violet" },
-  // Multi-market configuration
-  { href: "/admin/market-pricing", label: "Market Pricing", icon: CurrencyCircleDollar, tone: "amber" },
+  { href: "/admin/market-pricing", label: "Market Pricing", icon: CurrencyCircleDollar, tone: "amber", group: "Other markets" },
   { href: "/admin/market-content", label: "Market Content", icon: Translate, tone: "violet" },
-  { href: "/admin/market-leads", label: "Inquiries & CRM", icon: MapPinLine, tone: "teal" },
 ];
 
 // One literal class per tone: Tailwind needs the full strings in source to
@@ -101,7 +98,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           >
             <ul className="flex items-center gap-1.5 text-sm sm:text-[15px]">
               {NAV.map((n) => (
-                <li key={n.href}>
+                <li key={n.href} className="flex items-center gap-1.5">
+                  {n.group && <span className="ml-2 whitespace-nowrap border-l border-plum-muted/30 pl-3 text-xs text-plum-muted">{n.group}</span>}
                   <Link
                     href={n.href}
                     className={cn(

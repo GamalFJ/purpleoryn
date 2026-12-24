@@ -9,9 +9,9 @@ import { buttonClass } from "@/components/ui/button";
 import { ComingSoonBadge } from "@/components/services/ComingSoonBadge";
 import { SERVICE_ICON } from "@/components/services/icons";
 import { CTA } from "@/lib/site";
-import { SERVICES } from "@/lib/services";
+import type { Service } from "@/lib/services";
 
-export function MobileMenu({ links }: { links: readonly { href: string; label: string }[] }) {
+export function MobileMenu({ links, services }: { links: readonly { href: string; label: string }[]; services: readonly Service[] }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const reduce = useReducedMotion();
@@ -55,7 +55,7 @@ export function MobileMenu({ links }: { links: readonly { href: string; label: s
                 Servicios
               </Link>
               <ul className="mt-1 space-y-1">
-                {SERVICES.map((s) => {
+                {services.map((s) => {
                   const I = SERVICE_ICON[s.id];
                   return (
                     <li key={s.id} className={s.scope}>
@@ -66,7 +66,7 @@ export function MobileMenu({ links }: { links: readonly { href: string; label: s
                         <span>
                           <span className="flex items-center gap-2 font-semibold text-[var(--svc-ink)]">
                             {s.name}
-                            {s.comingSoon && <ComingSoonBadge />}
+                            {s.availability === "coming_soon" && <ComingSoonBadge />}
                           </span>
                           <span className="block text-sm leading-snug text-muted">{s.tagline}</span>
                         </span>
@@ -91,7 +91,7 @@ export function MobileMenu({ links }: { links: readonly { href: string; label: s
               </ul>
             </nav>
             <Link href="/servicios" className={buttonClass("secondary", "lg", "mt-4 w-full")} onClick={() => setOpen(false)}>
-              {CTA.plan}
+              {CTA.explore}
             </Link>
           </motion.div>
         )}

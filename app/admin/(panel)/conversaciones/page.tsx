@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
-import { getTiers } from "@/lib/content";
 import { formatDate } from "../prospectos/shared";
 import { OutcomeBadges, intentLabel, outcomeLabels, stateLabel } from "./shared";
 
@@ -8,13 +7,12 @@ export const dynamic = "force-dynamic";
 
 export default async function ConversacionesPage() {
   const { supabase } = await requireAdmin();
-  const [{ data: sessions }, tiers] = await Promise.all([
+  const [{ data: sessions }] = await Promise.all([
     supabase
       .from("chat_sessions")
-      .select("id, created_at, updated_at, message_count, recommended_plan, handoff, landing_page, state, intent")
+      .select("id, created_at, updated_at, message_count, recommended_plan, handoff, landing_page, state, intent, flow")
       .order("updated_at", { ascending: false })
       .limit(200),
-    getTiers(),
   ]);
 
   return (
@@ -45,7 +43,7 @@ export default async function ConversacionesPage() {
                     {stateLabel(s.state)} · {intentLabel(s.intent)}
                   </p>
                 </div>
-                <OutcomeBadges labels={outcomeLabels(s, tiers)} />
+                <OutcomeBadges labels={outcomeLabels(s)} />
               </Link>
             </li>
           ))}

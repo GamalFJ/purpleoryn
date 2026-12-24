@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { cn } from "@/lib/cn";
-import { getTiers } from "@/lib/content";
 import { formatDate } from "../../prospectos/shared";
 import { OutcomeBadges, bookingStatusLabel, handoffStatusLabel, intentLabel, outcomeLabels, qualificationRows, stateLabel } from "../shared";
 
@@ -15,10 +14,9 @@ export default async function ConversacionPage({ params }: { params: Params }) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { supabase } = await requireAdmin();
 
-  const [{ data: session }, { data: messages }, tiers] = await Promise.all([
+  const [{ data: session }, { data: messages }] = await Promise.all([
     supabase.from("chat_sessions").select("*").eq("id", id).maybeSingle(),
     supabase.from("chat_messages").select("id, created_at, role, content").eq("session_id", id).order("id"),
-    getTiers(),
   ]);
   if (!session) notFound();
   const qualification = qualificationRows(session.qualification);
@@ -30,7 +28,7 @@ export default async function ConversacionPage({ params }: { params: Params }) {
       </Link>
       <h1 className="mt-3 text-3xl font-semibold">Conversation from {formatDate(session.created_at)}</h1>
       <div className="mt-3">
-        <OutcomeBadges labels={outcomeLabels(session, tiers)} />
+        <OutcomeBadges labels={outcomeLabels(session)} />
       </div>
 
       <dl className="mt-6 grid gap-4 rounded-[var(--radius-panel)] border border-line bg-surface p-6 text-[15px] sm:grid-cols-3">

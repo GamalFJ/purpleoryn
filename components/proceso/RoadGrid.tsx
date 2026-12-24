@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { IconTile } from "@/components/ui/IconTile";
 import { cn } from "@/lib/cn";
-import { BRANCH, STEPS, type Road } from "@/lib/proceso";
+import { STEPS, type Road } from "@/lib/proceso";
 import { TONE } from "@/lib/tone";
 import { RoadCanvas } from "./RoadCanvas";
 import { useStill } from "./useStill";
@@ -14,7 +14,7 @@ import { useUnfoldProgress } from "./useUnfoldProgress";
  * The seven steps as a wrapped grid instead of a tall vertical scroll: the
  * whole road is visible at once, at any screen size, with nothing to scroll
  * past. The connecting line isn't hand-authored geometry like the homepage
- * teaser's; the grid reflows per breakpoint, so the line is measured from
+ * sketch; the grid reflows per breakpoint, so the line is measured from
  * the cards' actual rendered positions and rebuilt on resize.
  *
  * Each card's detail never changes the card's own size (it opens as an
@@ -127,12 +127,6 @@ export function RoadGrid() {
         ))}
       </div>
 
-      {/* The branch: visually distinct, not part of the measured connector,
-          joined to the grid above by a short dashed drop instead. */}
-      <div className="mt-3 flex flex-col items-center">
-        <span aria-hidden="true" className="h-6 w-px border-l-2 border-dashed border-warm/50" />
-        <BranchCard open={open === BRANCH.id} onOpen={setOpen} />
-      </div>
     </div>
   );
 }
@@ -208,44 +202,5 @@ function StepCard({
         <p className="mt-2 text-sm leading-relaxed text-body">{step.detail}</p>
       </div>
     </motion.div>
-  );
-}
-
-function BranchCard({ open, onOpen }: { open: boolean; onOpen: (id: string | null) => void }) {
-  return (
-    <div className="relative w-full max-w-sm">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={`paso-${BRANCH.id}`}
-        onClick={() => onOpen(open ? null : BRANCH.id)}
-        onPointerEnter={(e) => e.pointerType === "mouse" && onOpen(BRANCH.id)}
-        onPointerLeave={(e) => e.pointerType === "mouse" && onOpen(null)}
-        onFocus={() => onOpen(BRANCH.id)}
-        onBlur={() => onOpen(null)}
-        className="flex w-full cursor-pointer items-center gap-3 rounded-[var(--radius-panel)] border border-dashed border-warm/60 bg-warm-soft/60 px-5 py-4 text-left focus-visible:outline-offset-4"
-      >
-        <IconTile icon={BRANCH.icon} tone={BRANCH.tone} size="md" />
-        <span className="min-w-0">
-          <span className="block text-[15px] font-semibold text-warm-ink">{BRANCH.title}</span>
-          <span className="block text-sm text-body">Opcional, con cualquier plan</span>
-        </span>
-      </button>
-
-      <div
-        id={`paso-${BRANCH.id}`}
-        role="group"
-        aria-label={BRANCH.title}
-        aria-hidden={!open}
-        className={cn(
-          "pointer-events-none absolute inset-x-0 top-full z-20 mt-2 rounded-[var(--radius-panel)] border border-warm/40 bg-surface p-4 text-left shadow-[0_28px_60px_-32px_rgb(28_16_48/0.6)]",
-          "transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
-          open ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0",
-        )}
-      >
-        <p className="text-[15px] font-semibold leading-snug text-warm-ink">{BRANCH.title}</p>
-        <p className="mt-2 text-sm leading-relaxed text-body">{BRANCH.detail}</p>
-      </div>
-    </div>
   );
 }
