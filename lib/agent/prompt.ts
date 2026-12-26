@@ -79,7 +79,7 @@ ${offered.map(serviceBlock).join("\n\n")}
 
 EXTRAS (any service; no amounts): ${EXTRAS_NOTE}
 MINIMUM TIME: ${MIN_TERM_TEXT}
-PAYMENT: the project is paid 50%, 25% and 25%, on the schedule written in the proposal. It is confirmed when the client approves the proposal in writing.
+PAYMENT: a one-time setup paid 50%, 25% and 25%, on the schedule written in the proposal, then a fixed monthly fee. It is confirmed when the client approves the proposal in writing.
 
 BONUSES AND INTAKE (state them as facts, never as urgency)
 - ${PRESENCE_BONUSES_TEXT}

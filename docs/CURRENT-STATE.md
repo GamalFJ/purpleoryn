@@ -200,6 +200,12 @@ This section supersedes the chat UI, home page and form details above.
 - **`/como-trabajamos`:** all seven steps are written out; the road is measured from the icons and never crosses the text.
 - `/api/go/whatsapp` now logs insert errors, which Supabase returns instead of throwing.
 
+## 2026-12-26 — How payment works (D34)
+
+- `/oryn-presence` and `/oryn-operations` show "Cómo se paga" (`components/services/ServicePayment.tsx`) after "Incluido cada mes": one setup payment split 50/25/25,
+  then a fixed monthly fee, with no amounts. Hidden while a service is coming soon. The FAQs have a matching "¿Cómo se paga?".
+- The split on the page is fixed text. The admin's "Payment split %" is private and does not change it.
+
 ## 2026-12-25 — Loading speed pass
 
 - Google Tag Manager loads after the page is finished and idle (`lazyOnload`), on every market. It was the largest single block of the main thread.

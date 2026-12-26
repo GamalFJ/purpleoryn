@@ -13,6 +13,7 @@ import { ServiceHero } from "@/components/services/ServiceHero";
 import { ServiceLeadForm } from "@/components/services/ServiceLeadForm";
 import { FrecuenteVersions, IdealFor, ServiceQuantities, ServiceScope } from "@/components/services/ServiceScope";
 import { OtherServices } from "@/components/services/ServiceSections";
+import { ServicePayment } from "@/components/services/ServicePayment";
 import { StickyCta } from "@/components/services/StickyCta";
 import { Accordion } from "@/components/ui/Accordion";
 import { buttonClass } from "@/components/ui/button";
@@ -85,6 +86,7 @@ export async function ServicePage({ id }: { id: ServiceId }) {
         <ServiceScope service={service} />
         {id === "operations" && <FlowScene />}
         <ServiceQuantities service={service} />
+        {!soon && <ServicePayment />}
         {id === "frecuente" && <FrecuenteVersions />}
         <IdealFor service={service} />
         {portfolio.length > 0 && <PortfolioPreview items={portfolio} title="Páginas que ya hicimos" />}

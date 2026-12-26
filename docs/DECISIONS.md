@@ -303,3 +303,10 @@ configuración" and "Construcción".
 
 **Consequences:** leads arrive without business name, email, message volume or start date, so those are asked on WhatsApp. Every WhatsApp click is a `market_leads` row, so expect
 more leads without a name. To bring the chat back: set `SHOW_CHAT` to true, check the OpenRouter credits (T15), and move the phone bar (`StickyCta`) clear of the chat button.
+
+## D34 — The site explains how payment works, without amounts (2026-12-26, owner confirmed)
+
+**Decision:** Oryn Presence and Oryn Operations are both paid as a one-time setup (50% / 25% / 25%) and then a monthly fee. The service pages and the FAQ say so.
+No amount is published (D30 stands), and the dates of the second and third payments stay in the proposal.
+
+**Consequences:** if the split changes, edit `ServicePayment.tsx`, `PAYMENT_TEXT` in `lib/faq.ts`, the PAYMENT line in `lib/agent/prompt.ts` and step 4 in `lib/proceso.ts`.

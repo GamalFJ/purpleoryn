@@ -6,7 +6,8 @@ Immediate development sequence. Keep this list short and current; move finished 
 ## D33 conversion pass, phase 1 (2026-12-25)
 
 - [x] Phase 1 deployed (440eec2). The owner still has to send one real form and one WhatsApp click.
-- [ ] Phase 2: cost block, booking tracking. Client quotes and reviews are on hold: two of the three candidates are family (Google does not allow their
+- [x] Phase 2: cost block (D34).
+- [ ] Phase 2: booking tracking. Client quotes and reviews are on hold: two of the three candidates are family (Google does not allow their
   reviews) and Expression is not finished.
 - The chat tasks below (T9 to T15) are paused while `SHOW_CHAT` is false.
 

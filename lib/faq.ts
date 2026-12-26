@@ -12,6 +12,10 @@ export interface FaqItem {
 export const PRICE_TEXT =
   "Cada servicio tiene un precio fijo. Se lo presentamos por escrito después de conocer su negocio, para que sepa exactamente qué recibe. La asesoría es gratis y no lo compromete.";
 
+/** Oryn Presence and Oryn Operations (D34). No amounts, and no dates for the last two payments. */
+export const PAYMENT_TEXT =
+  "El pago tiene dos partes: la puesta en marcha, que se paga una sola vez y se divide en 50%, 25% y 25%, y una mensualidad fija mientras el servicio trabaja para usted. Las fechas de cada pago van en su propuesta.";
+
 export const MIN_TERM_TEXT =
   "Tres meses para ver el servicio andando. Después sigue mes a mes, y nos avisa con 30 días si desea terminar.";
 
@@ -60,6 +64,7 @@ export function homeFaq(services: readonly Service[] = DEFAULT_SERVICES): FaqIte
       a: "Sí. Son servicios independientes: ninguno incluye ni requiere otro. Elija el que necesita; cada uno funciona por sí solo.",
     },
     { id: "precio", q: "¿Cuánto cuesta?", a: PRICE_TEXT },
+    { id: "pago", q: "¿Cómo se paga?", a: PAYMENT_TEXT },
     { id: "minimo", q: "¿Hay un tiempo mínimo?", a: MIN_TERM_TEXT },
     {
       id: "empezar",
@@ -90,6 +95,7 @@ export function serviceFaq(service: Service): FaqItem[] {
       a: `No. ${service.name} funciona por sí solo. Los otros servicios son aparte y ninguno es requisito.`,
     },
     { id: "precio", q: "¿Cuánto cuesta?", a: PRICE_TEXT },
+    ...(soon ? [] : [{ id: "pago", q: "¿Cómo se paga?", a: PAYMENT_TEXT }]),
     { id: "minimo", q: "¿Hay un tiempo mínimo?", a: MIN_TERM_TEXT },
     { id: "empezar", q: "¿Qué necesitan de mí?", a: service.needs },
     { id: "equipo", q: "¿Esto reemplaza a mi equipo?", a: TEAM_TEXT },
