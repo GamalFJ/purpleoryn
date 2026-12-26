@@ -149,7 +149,7 @@ export function ServiceQuiz({ marketId, services, id = "cuestionario" }: { marke
                     className="overflow-hidden rounded-[28px] border border-white/20 bg-white/[0.07] backdrop-blur"
                   >
                     <div className="relative aspect-[16/8] w-full overflow-hidden">
-                      <Image src={winner.image} alt="" fill sizes="(min-width: 1024px) 560px, 90vw" className="object-cover" />
+                      <Image src={winner.imageSmall} alt="" fill sizes="(min-width: 1024px) 560px, 90vw" className="object-cover" />
                       <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-plum via-[var(--svc)]/25 to-transparent" />
                     </div>
                     <div className="px-6 pb-7 pt-1 sm:px-8 sm:pb-9">

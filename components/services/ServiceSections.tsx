@@ -23,7 +23,7 @@ export function OtherServices({ current, services }: { current: Service["id"]; s
               "group relative isolate flex min-h-[15rem] flex-col justify-end overflow-hidden rounded-[var(--radius-panel)] p-6 text-plum-ink ring-1 ring-line",
             )}
           >
-            <Image src={s.image} alt="" fill sizes="(min-width: 768px) 50vw, 90vw" className="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+            <Image src={s.imageSmall} alt="" fill sizes="(min-width: 768px) 50vw, 90vw" className="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
             <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-plum via-plum/75 to-plum/10" />
             <span aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-1.5 bg-linear-to-r from-[var(--svc)] to-[var(--svc-2)]" />
             <h3 className="flex flex-wrap items-center gap-3 font-display text-2xl font-semibold text-plum-ink">

@@ -5,8 +5,9 @@ Immediate development sequence. Keep this list short and current; move finished 
 
 ## D33 conversion pass, phase 1 (2026-12-25)
 
-- [ ] Owner checks the pages by hand, then approves the commit and deploy.
-- [ ] Phase 2, not started: client quotes and reviews, a real case, the cost block, speed work, booking tracking.
+- [x] Phase 1 deployed (440eec2). The owner still has to send one real form and one WhatsApp click.
+- [ ] Phase 2: cost block, booking tracking. Client quotes and reviews are on hold: two of the three candidates are family (Google does not allow their
+  reviews) and Expression is not finished.
 - The chat tasks below (T9 to T15) are paused while `SHOW_CHAT` is false.
 
 ## Owner reminder

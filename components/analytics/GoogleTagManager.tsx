@@ -2,11 +2,13 @@ import Script from "next/script";
 
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
 
-// GA4 is configured inside the GTM container, not loaded separately.
+// GA4 is configured inside the GTM container, not loaded separately. It loads
+// once the page is finished and idle, because its scripts block the main thread
+// for up to a second. Clicks made before that wait in dataLayer, so none is lost.
 export function GoogleTagManagerScript() {
   if (!GTM_ID) return null;
   return (
-    <Script id="gtm" strategy="afterInteractive">
+    <Script id="gtm" strategy="lazyOnload">
       {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`}
     </Script>
   );

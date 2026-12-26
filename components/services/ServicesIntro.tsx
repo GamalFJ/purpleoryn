@@ -17,16 +17,16 @@ export function ServicesIntro() {
       <div className="mx-auto max-w-6xl">
         <motion.h1
           id="servicios-titulo"
-          initial={{ opacity: 0, y: 28 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ y: 28 }}
+          animate={{ y: 0 }}
           transition={{ duration: 0.9, ease: EASE }}
           className="max-w-[18ch] text-[2.6rem] font-semibold leading-[1.02] text-ink sm:text-6xl lg:text-[4.4rem]"
         >
           Tres servicios. Cada uno resuelve algo distinto.
         </motion.h1>
         <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ y: 20 }}
+          animate={{ y: 0 }}
           transition={{ duration: 0.9, delay: 0.15, ease: EASE }}
           className="mt-6 max-w-[50ch] text-lg leading-relaxed text-body sm:text-xl"
         >
@@ -34,8 +34,8 @@ export function ServicesIntro() {
         </motion.p>
         <motion.a
           href="#cuestionario"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ y: 16 }}
+          animate={{ y: 0 }}
           transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
           className="mt-7 inline-flex h-12 items-center rounded-full border border-accent/30 bg-surface px-6 text-[15px] font-medium text-ink transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent"
         >

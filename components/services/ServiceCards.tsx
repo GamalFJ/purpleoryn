@@ -28,8 +28,10 @@ function ServiceCard({ service, index, detailed }: { service: Service; index: nu
 
   return (
     <motion.li
-      initial={{ opacity: 0, y: 56 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      // Movement only: a card that starts transparent is a blank screen to
+      // anyone who scrolls faster than the fade.
+      initial={{ y: 56 }}
+      whileInView={{ y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.9, delay: index * 0.14, ease: EASE }}
       className={cn(service.scope)}
@@ -42,7 +44,7 @@ function ServiceCard({ service, index, detailed }: { service: Service; index: nu
       >
         <div className="relative aspect-[16/11] overflow-hidden">
           <Image
-            src={service.image}
+            src={service.imageSmall}
             alt=""
             fill
             sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"

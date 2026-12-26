@@ -188,7 +188,7 @@ Christmas images shrunk to 192px WebP (originals in `brand/logo/seasonal/`). Kno
 Dominican pages and `/us` are static with a 5-minute refresh; darker dark palette; springy hover and press feedback (`.press` in `app/globals.css`,
 `components/motion/PressFeedback.tsx`).
 
-## 2026-12-25 — Conversion pass, phase 1 (D33), in the repo, not deployed
+## 2026-12-25 — Conversion pass, phase 1 (D33), deployed (440eec2)
 
 This section supersedes the chat UI, home page and form details above.
 
@@ -199,3 +199,10 @@ This section supersedes the chat UI, home page and form details above.
 - **Form:** name, WhatsApp, type of business, optional message. Older answers still show in `/admin/leads`.
 - **`/como-trabajamos`:** all seven steps are written out; the road is measured from the icons and never crosses the text.
 - `/api/go/whatsapp` now logs insert errors, which Supabase returns instead of throwing.
+
+## 2026-12-25 — Loading speed pass
+
+- Google Tag Manager loads after the page is finished and idle (`lazyOnload`), on every market. It was the largest single block of the main thread.
+- Service heroes, the `/servicios` intro and the service cards move in but no longer fade from transparent, so their text shows before JavaScript runs.
+- Service photos: 1280px for heroes (`image`), 960px for cards (`imageSmall`). The originals are in git history (440eec2).
+- The endless animations were measured (56 to 58 fps with them, 60 without) and left alone.

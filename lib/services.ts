@@ -56,12 +56,14 @@ export interface Service extends ServiceContent {
   href: string;
   /** Wrapper class that sets the --svc* color variables (globals.css). */
   scope: "svc-presence" | "svc-frecuente" | "svc-operations";
-  /** Photo used on cards and heroes. */
+  /** Photo for the service page hero (1280px). */
   image: string;
+  /** The same photo for cards (960px). */
+  imageSmall: string;
   receivesTitle: string;
 }
 
-type Identity = Pick<Service, "id" | "name" | "descriptor" | "href" | "scope" | "image" | "receivesTitle">;
+type Identity = Pick<Service, "id" | "name" | "descriptor" | "href" | "scope" | "image" | "imageSmall" | "receivesTitle">;
 
 const IDENTITY: Record<ServiceId, Identity> = {
   presence: {
@@ -71,6 +73,7 @@ const IDENTITY: Record<ServiceId, Identity> = {
     href: "/oryn-presence",
     scope: "svc-presence",
     image: "/media/services/oryn-presence.webp",
+    imageSmall: "/media/services/oryn-presence-small.webp",
     receivesTitle: "Todo lo que recibe",
   },
   frecuente: {
@@ -80,6 +83,7 @@ const IDENTITY: Record<ServiceId, Identity> = {
     href: "/oryn-frecuente",
     scope: "svc-frecuente",
     image: "/media/services/oryn-frecuente.webp",
+    imageSmall: "/media/services/oryn-frecuente-small.webp",
     receivesTitle: "Todo lo que recibe",
   },
   operations: {
@@ -89,6 +93,7 @@ const IDENTITY: Record<ServiceId, Identity> = {
     href: "/oryn-operations",
     scope: "svc-operations",
     image: "/media/services/oryn-operations.webp",
+    imageSmall: "/media/services/oryn-operations-small.webp",
     receivesTitle: "Diez ayudantes trabajando para usted",
   },
 };

@@ -62,6 +62,8 @@ function FloatChip({ icon: ChipIcon, label, pos, delay }: { icon: Icon; label: s
   );
 }
 
+// Entrances move but never fade: text that starts transparent stays blank until
+// the JavaScript has loaded.
 export function ServiceHero({
   service,
   children,
@@ -85,8 +87,8 @@ export function ServiceHero({
 
         <div>
           <motion.span
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 12 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.6, ease: EASE }}
             className="inline-flex items-center gap-2.5 rounded-3xl border border-white/20 bg-white/10 py-1.5 pl-1.5 pr-4 text-sm font-semibold backdrop-blur"
           >
@@ -103,8 +105,8 @@ export function ServiceHero({
 
           <motion.h1
             id="servicio-titulo"
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 24 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
             className="mt-6 max-w-[16ch] text-[2.4rem] font-semibold leading-[1.04] text-plum-ink sm:text-5xl lg:text-[3.6rem]"
           >
@@ -112,8 +114,8 @@ export function ServiceHero({
           </motion.h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 18 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.8, delay: 0.25, ease: EASE }}
             className="mt-5 max-w-[44ch] text-lg leading-relaxed text-plum-muted"
           >
@@ -121,26 +123,26 @@ export function ServiceHero({
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 18 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.8, delay: 0.38, ease: EASE }}
             className="mt-8"
           >
             {children}
           </motion.div>
 
-          <motion.ul initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.6 }} className="mt-8 flex flex-wrap gap-2">
+          <ul className="mt-8 flex flex-wrap gap-2">
             {service.chips.map((c) => (
               <li key={c} className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[13px] font-medium text-plum-muted">
                 {c}
               </li>
             ))}
-          </motion.ul>
+          </ul>
         </div>
 
         <motion.div
-          initial={{ opacity: 0, scale: 0.94, rotate: 1.5 }}
-          animate={{ opacity: 1, scale: 1, rotate: 0 }}
+          initial={{ scale: 0.94, rotate: 1.5 }}
+          animate={{ scale: 1, rotate: 0 }}
           transition={{ duration: 1, delay: 0.15, ease: EASE }}
           className="relative mx-auto w-full max-w-[420px] lg:max-w-none"
         >
