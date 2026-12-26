@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import { WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { buttonClass } from "@/components/ui/button";
-import { calUrl } from "@/lib/links";
+import { WHATSAPP_GENERAL, whatsappUrl } from "@/lib/links";
 import { getSeasonalState } from "@/lib/seasonal";
 import { getServices } from "@/lib/services-server";
 import { CTA, NAV_LINKS, SITE } from "@/lib/site";
@@ -56,12 +57,18 @@ export async function Header() {
 
         {/* Visible at every width: roughly half the traffic is mobile. */}
         <TrackedLink
-          href={calUrl()}
-          event="cal_click"
+          href={whatsappUrl(WHATSAPP_GENERAL)}
+          event="whatsapp_click"
+          market="do"
           location="header"
-          className={buttonClass("primary", "sm", "ml-auto xl:ml-6")}
+          aria-label={CTA.whatsapp}
+          className={buttonClass("primary", "sm", "ml-auto h-11 xl:ml-6")}
         >
-          {CTA.call}
+          <WhatsappLogo size={18} weight="duotone" aria-hidden="true" />
+          {/* The full label does not fit beside the logo and menu on a phone. */}
+          <span>
+            Escríbanos<span className="hidden sm:inline"> por WhatsApp</span>
+          </span>
         </TrackedLink>
 
         <ThemeToggle />

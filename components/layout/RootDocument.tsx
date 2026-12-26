@@ -9,7 +9,7 @@ import { PressFeedback } from "@/components/motion/PressFeedback";
 import { JsonLd, businessSchema, websiteSchema } from "@/components/seo/JsonLd";
 import { ChristmasAccents } from "@/components/seasonal/ChristmasAccents";
 import { getSeasonalState } from "@/lib/seasonal";
-import { SITE } from "@/lib/site";
+import { SHOW_CHAT, SITE } from "@/lib/site";
 import "@/app/globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -90,7 +90,7 @@ export function RootDocument({ market, locale, children }: { market: string; loc
         {seasonal.isChristmas && market === "dr" && <ChristmasAccents />}
         <AttributionCapture />
         <PressFeedback />
-        <ChatLauncher market={market} locale={locale} orynIconSrc={seasonal.orynIconSrc} isChristmas={seasonal.isChristmas} />
+        {SHOW_CHAT && <ChatLauncher market={market} locale={locale} orynIconSrc={seasonal.orynIconSrc} isChristmas={seasonal.isChristmas} />}
         <JsonLd data={businessSchema()} />
         <JsonLd data={websiteSchema()} />
         <Analytics />

@@ -8,9 +8,9 @@ import { ArrowLeft, ArrowRight, ArrowCounterClockwise, Compass, WhatsappLogo } f
 import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { whatsappUrl } from "@/lib/links";
+import { calUrl, whatsappUrl } from "@/lib/links";
 import { QUIZ, scoreQuiz, whatsappMessage, type Service, type ServiceId } from "@/lib/services";
-import { calUrl } from "@/lib/links";
+import { CTA } from "@/lib/site";
 import { SERVICE_ICON } from "./icons";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -194,15 +194,22 @@ export function ServiceQuiz({ marketId, services, id = "cuestionario" }: { marke
                               className={buttonClass("onPlumSecondary", "lg", "w-full sm:w-auto")}
                             >
                               <WhatsappLogo size={20} weight="duotone" aria-hidden="true" />
-                              Escríbanos por WhatsApp
+                              {CTA.whatsapp}
                             </TrackedLink>
                           </>
                         ) : (
                           <>
-                            <Link href={winner.href} className={buttonClass("svc", "lg", "w-full sm:w-auto")}>
-                              Ver lo que incluye
-                              <ArrowRight size={18} aria-hidden="true" />
-                            </Link>
+                            <TrackedLink
+                              href={whatsappUrl(whatsappMessage(winner.id))}
+                              event="whatsapp_click"
+                              market={marketId}
+                              service={winner.id}
+                              location="cuestionario_resultado"
+                              className={buttonClass("svc", "lg", "w-full sm:w-auto")}
+                            >
+                              <WhatsappLogo size={20} weight="duotone" aria-hidden="true" />
+                              {CTA.whatsapp}
+                            </TrackedLink>
                             <TrackedLink
                               href={calUrl(winner.id)}
                               event="cal_click"
@@ -210,11 +217,17 @@ export function ServiceQuiz({ marketId, services, id = "cuestionario" }: { marke
                               location="cuestionario_resultado"
                               className={buttonClass("onPlumSecondary", "lg", "w-full sm:w-auto")}
                             >
-                              Agendar asesoría
+                              {CTA.call}
                             </TrackedLink>
                           </>
                         )}
                       </div>
+                      {!soon && (
+                        <Link href={winner.href} className="mt-4 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-plum-ink underline-offset-4 hover:underline">
+                          Ver lo que incluye
+                          <ArrowRight size={18} aria-hidden="true" />
+                        </Link>
+                      )}
 
                       <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-plum-muted">
                         {also && (

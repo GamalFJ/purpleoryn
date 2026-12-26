@@ -10,6 +10,8 @@ public form, D30 replaces them: services come from `lib/services.ts` / table `se
 (admin only), the chat uses `recommend_service` (`lib/agent/service-rubric.ts`), and orders are created in the admin.
 See "Three services, one scope each" in [CURRENT-STATE.md](CURRENT-STATE.md).
 
+**D33 update (2026-12-25):** the website chat described below is switched off with `SHOW_CHAT` (`lib/site.ts`); the design still applies if it returns.
+
 ## Stack [implemented]
 
 Next.js 15 (App Router) · React 19 · TypeScript · Tailwind 4 · Supabase (`@supabase/ssr`,

@@ -29,7 +29,11 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    await serviceClient().from("market_leads").insert({ market_id: market, channel: "whatsapp", status: "new", ...(service ? { service } : {}) });
+    // Supabase returns insert errors instead of throwing them.
+    const { error } = await serviceClient()
+      .from("market_leads")
+      .insert({ market_id: market, channel: "whatsapp", status: "new", ...(service ? { service } : {}) });
+    if (error) console.error("[whatsapp beacon] lead insert failed:", error.message);
   } catch (err) {
     console.error("[whatsapp beacon] lead insert failed:", err instanceof Error ? err.message : err);
   }

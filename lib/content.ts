@@ -12,7 +12,7 @@ export interface SiteSettings {
 // Factual placeholder copy falling back if remote database is unreachable.
 export const DEFAULT_SETTINGS: SiteSettings = {
   heroHeadline: "Que lo encuentren. Que le respondan. Que vuelvan.",
-  heroSubheadline: "Creamos y cuidamos los sistemas que atraen, atienden y hacen volver a sus clientes. Usted se dedica a su negocio.",
+  heroSubheadline: "Hacemos su página web, lo ponemos en Google y atendemos su WhatsApp. Para negocios en República Dominicana.",
   heroImageUrl: "/media/fundador.webp",
   aboutImageUrl: "/media/fundador-2.webp",
   aboutBio:

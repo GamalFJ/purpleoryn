@@ -28,7 +28,7 @@ import {
 import { isServiceRoleConfigured, isSupabaseConfigured } from "@/lib/supabase/env";
 import { publicClient } from "@/lib/supabase/server";
 import { serviceClient } from "@/lib/supabase/service";
-import { SITE } from "@/lib/site";
+import { SHOW_CHAT, SITE } from "@/lib/site";
 
 export const runtime = "nodejs";
 
@@ -160,6 +160,8 @@ async function persistState(
 }
 
 export async function POST(request: NextRequest) {
+  if (!SHOW_CHAT) return NextResponse.json({ error: "not_found" }, { status: 404 });
+
   if (!isAgentConfigured() || !isSupabaseConfigured()) {
     return NextResponse.json({ reply: FALLBACK, actions: [], unavailable: true }, { status: 503 });
   }

@@ -6,11 +6,25 @@ import { whatsappMessage, type ServiceId } from "@/lib/services";
 import { CTA } from "@/lib/site";
 
 // The single deep-plum block on the page, lit by drifting color glows. On a
-// service page the buttons carry that service; while it is coming soon the
-// main action is the early list instead of the consultation.
+// service page the buttons carry that service. WhatsApp leads; while the
+// service is coming soon the early list does.
 export function ClosingCta({ location, service, earlyList = false }: { location: string; service?: ServiceId; earlyList?: boolean }) {
+  const whatsapp = (
+    <TrackedLink
+      href={whatsappUrl(service ? whatsappMessage(service) : WHATSAPP_GENERAL)}
+      event="whatsapp_click"
+      market="do"
+      service={service}
+      location={location}
+      className={buttonClass(earlyList ? "onPlumSecondary" : "onPlum", "lg", "w-full sm:w-auto")}
+    >
+      <WhatsappLogo size={20} weight="duotone" aria-hidden="true" />
+      {CTA.whatsapp}
+    </TrackedLink>
+  );
+
   return (
-    <section aria-labelledby="cierre-titulo" className="px-4 pb-16 pt-24 sm:px-6 md:pt-32">
+    <section id="cierre" aria-labelledby="cierre-titulo" className="px-4 pb-16 pt-24 sm:px-6 md:pt-32">
       <div className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-plum px-5 py-10 text-plum-ink sm:px-12 sm:py-16">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
           <div className="animate-drift absolute -right-20 -top-24 h-80 w-80 rounded-full bg-[#2563eb]/35 blur-3xl" />
@@ -26,29 +40,24 @@ export function ClosingCta({ location, service, earlyList = false }: { location:
         <p className="mt-4 max-w-[54ch] text-base leading-relaxed text-plum-muted sm:text-lg">
           {earlyList
             ? "Déjenos sus datos y le escribimos primero a usted cuando abra."
-            : "Cuéntenos de su negocio y le decimos cuál de los tres le conviene."}
+            : "Cuéntenos de su negocio y le decimos cuál le conviene."}
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           {earlyList ? (
-            <a href="#solicitar" className={buttonClass("onPlum", "lg", "w-full sm:w-auto")}>
-              Quiero ser de los primeros
-            </a>
+            <>
+              <a href="#solicitar" className={buttonClass("onPlum", "lg", "w-full sm:w-auto")}>
+                Quiero ser de los primeros
+              </a>
+              {whatsapp}
+            </>
           ) : (
-            <TrackedLink href={calUrl(service)} event="cal_click" service={service} location={location} className={buttonClass("onPlum", "lg", "w-full sm:w-auto")}>
-              {CTA.call}
-            </TrackedLink>
+            <>
+              {whatsapp}
+              <TrackedLink href={calUrl(service)} event="cal_click" service={service} location={location} className={buttonClass("onPlumSecondary", "lg", "w-full sm:w-auto")}>
+                {CTA.call}
+              </TrackedLink>
+            </>
           )}
-          <TrackedLink
-            href={whatsappUrl(service ? whatsappMessage(service) : WHATSAPP_GENERAL)}
-            event="whatsapp_click"
-            market="do"
-            service={service}
-            location={location}
-            className={buttonClass("onPlumSecondary", "lg", "w-full sm:w-auto")}
-          >
-            <WhatsappLogo size={20} weight="duotone" aria-hidden="true" />
-            {CTA.whatsapp}
-          </TrackedLink>
         </div>
       </div>
     </section>

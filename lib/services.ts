@@ -51,6 +51,8 @@ export interface ServiceContent {
 export interface Service extends ServiceContent {
   id: ServiceId;
   name: string;
+  /** What it is in plain words. Always shown beside the name. */
+  descriptor: string;
   href: string;
   /** Wrapper class that sets the --svc* color variables (globals.css). */
   scope: "svc-presence" | "svc-frecuente" | "svc-operations";
@@ -59,12 +61,13 @@ export interface Service extends ServiceContent {
   receivesTitle: string;
 }
 
-type Identity = Pick<Service, "id" | "name" | "href" | "scope" | "image" | "receivesTitle">;
+type Identity = Pick<Service, "id" | "name" | "descriptor" | "href" | "scope" | "image" | "receivesTitle">;
 
 const IDENTITY: Record<ServiceId, Identity> = {
   presence: {
     id: "presence",
     name: "Oryn Presence",
+    descriptor: "Página web y Google",
     href: "/oryn-presence",
     scope: "svc-presence",
     image: "/media/services/oryn-presence.webp",
@@ -73,6 +76,7 @@ const IDENTITY: Record<ServiceId, Identity> = {
   frecuente: {
     id: "frecuente",
     name: "Oryn Frecuente",
+    descriptor: "Clientes que vuelven",
     href: "/oryn-frecuente",
     scope: "svc-frecuente",
     image: "/media/services/oryn-frecuente.webp",
@@ -81,6 +85,7 @@ const IDENTITY: Record<ServiceId, Identity> = {
   operations: {
     id: "operations",
     name: "Oryn Operations",
+    descriptor: "WhatsApp, citas y seguimiento",
     href: "/oryn-operations",
     scope: "svc-operations",
     image: "/media/services/oryn-operations.webp",

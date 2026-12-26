@@ -41,3 +41,7 @@ export const CTA = {
 // Show the delivery guarantee (page block, short note above the order button,
 // FAQ entry and the agent's knowledge). Off until the owner turns it on.
 export const SHOW_GUARANTEE = false;
+
+// Show the Oryn website chat (floating button) and answer on /api/chat. Off
+// since 2026-12-25 (D33): the code, tables and admin history stay in place.
+export const SHOW_CHAT: boolean = false;

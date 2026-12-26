@@ -1,8 +1,7 @@
 import { redirect } from "next/navigation";
-import { CalendarCheck, DownloadSimple, BellRinging } from "@phosphor-icons/react/dist/ssr";
+import { CalendarCheck, BellRinging, WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { DocumentCard } from "@/components/documents/DocumentCard";
-import { DownloadLink } from "@/components/documents/DownloadLink";
 import { PortfolioPreview } from "@/components/home/PortfolioPreview";
 import { ClosingCta } from "@/components/layout/ClosingCta";
 import { Footer } from "@/components/layout/Footer";
@@ -42,6 +41,20 @@ export async function ServicePage({ id }: { id: ServiceId }) {
   const doc = documentFor(service);
   const faq = serviceFaq(service);
 
+  const heroWhatsapp = (
+    <TrackedLink
+      href={whatsappUrl(whatsappMessage(id))}
+      event="whatsapp_click"
+      market={marketId}
+      service={id}
+      location={`${id}_hero`}
+      className={buttonClass(soon ? "onPlumSecondary" : "svc", "lg", "w-full sm:w-auto")}
+    >
+      <WhatsappLogo size={22} weight="duotone" aria-hidden="true" />
+      {CTA.whatsapp}
+    </TrackedLink>
+  );
+
   return (
     <>
       <Header />
@@ -49,20 +62,22 @@ export async function ServicePage({ id }: { id: ServiceId }) {
         <ServiceHero service={service}>
           <div className="flex flex-col gap-3 sm:flex-row">
             {soon ? (
-              <a href="#solicitar" className={buttonClass("svc", "lg", "w-full sm:w-auto")}>
-                <BellRinging size={20} weight="duotone" aria-hidden="true" />
-                Quiero ser de los primeros
-              </a>
+              <>
+                <a href="#solicitar" className={buttonClass("svc", "lg", "w-full sm:w-auto")}>
+                  <BellRinging size={20} weight="duotone" aria-hidden="true" />
+                  Quiero ser de los primeros
+                </a>
+                {heroWhatsapp}
+              </>
             ) : (
-              <TrackedLink href={calUrl(id)} event="cal_click" service={id} location={`${id}_hero`} className={buttonClass("svc", "lg", "w-full sm:w-auto")}>
-                <CalendarCheck size={20} weight="duotone" aria-hidden="true" />
-                {CTA.call}
-              </TrackedLink>
+              <>
+                {heroWhatsapp}
+                <TrackedLink href={calUrl(id)} event="cal_click" service={id} location={`${id}_hero`} className={buttonClass("onPlumSecondary", "lg", "w-full sm:w-auto")}>
+                  <CalendarCheck size={20} weight="duotone" aria-hidden="true" />
+                  {CTA.call}
+                </TrackedLink>
+              </>
             )}
-            <DownloadLink slug={doc.slug} location={`${id}_hero`} className={buttonClass("onPlumSecondary", "lg", "w-full sm:w-auto")}>
-              <DownloadSimple size={20} weight="bold" aria-hidden="true" />
-              Descargar la presentación
-            </DownloadLink>
           </div>
         </ServiceHero>
 
@@ -94,8 +109,9 @@ export async function ServicePage({ id }: { id: ServiceId }) {
       <StickyCta
         service={id}
         marketId={marketId}
-        mainHref={soon ? "#solicitar" : calUrl(id)}
-        mainLabel={soon ? "Quiero ser de los primeros" : CTA.call}
+        heroId="servicio-hero"
+        hideOnId="solicitar"
+        callHref={soon ? undefined : calUrl(id)}
         whatsappHref={whatsappUrl(whatsappMessage(id))}
       />
       <Footer />

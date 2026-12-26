@@ -187,3 +187,15 @@ Christmas images shrunk to 192px WebP (originals in `brand/logo/seasonal/`). Kno
 
 Dominican pages and `/us` are static with a 5-minute refresh; darker dark palette; springy hover and press feedback (`.press` in `app/globals.css`,
 `components/motion/PressFeedback.tsx`).
+
+## 2026-12-25 — Conversion pass, phase 1 (D33), in the repo, not deployed
+
+This section supersedes the chat UI, home page and form details above.
+
+- **Website chat is off** (`SHOW_CHAT` in `lib/site.ts`): no button, `/api/chat` returns 404. Admin conversations remain as history.
+- **WhatsApp leads** in the header, heroes, closing block, quiz result, "Cómo trabajamos" and the phone bar (`StickyCta`, now also on the home page).
+- **Home** shows available services only, plus one "Próximamente" link. `getServices()` lists available services first.
+- **Services** have a `descriptor` in `lib/services.ts`, shown beside the name.
+- **Form:** name, WhatsApp, type of business, optional message. Older answers still show in `/admin/leads`.
+- **`/como-trabajamos`:** all seven steps are written out; the road is measured from the icons and never crosses the text.
+- `/api/go/whatsapp` now logs insert errors, which Supabase returns instead of throwing.

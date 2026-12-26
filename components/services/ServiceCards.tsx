@@ -37,7 +37,7 @@ function ServiceCard({ service, index, detailed }: { service: Service; index: nu
       <Link
         href={service.href}
         onMouseMove={onMove}
-        aria-label={`${service.name}${soon ? " (próximamente)" : ""}: ${service.tagline}`}
+        aria-label={`${service.name}${soon ? " (próximamente)" : ""}, ${service.descriptor}: ${service.tagline}`}
         className="group relative flex h-full flex-col overflow-hidden rounded-[28px] border border-line bg-surface transition-[translate,scale,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.34,1.6,0.5,1)] active:scale-[0.97] active:duration-100 hover:-translate-y-2 hover:border-[var(--svc)]/60 hover:shadow-[0_36px_80px_-40px_rgb(var(--svc-glow)/0.85)]"
       >
         <div className="relative aspect-[16/11] overflow-hidden">
@@ -69,7 +69,8 @@ function ServiceCard({ service, index, detailed }: { service: Service; index: nu
           <motion.span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ background: spotlight }} />
 
           <h3 className="font-display text-2xl font-semibold text-[var(--svc-ink)]">{service.name}</h3>
-          <p className="mt-2 text-xl font-semibold leading-snug text-ink">{service.tagline}</p>
+          <p className="mt-1 text-base font-medium text-body">{service.descriptor}</p>
+          <p className="mt-4 text-xl font-semibold leading-snug text-ink">{service.tagline}</p>
           {detailed && <p className="mt-3 text-[15px] leading-relaxed text-body">{service.outcome}</p>}
 
           <ul className="mt-5 flex flex-wrap gap-2">

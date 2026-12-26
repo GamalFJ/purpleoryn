@@ -3,7 +3,7 @@
 import { after } from "next/server";
 import { z } from "zod";
 import { phone } from "@/lib/leads";
-import { MESSAGES_PER_DAY, START_WHEN, type LeadAnswers } from "@/lib/lead-questions";
+import type { LeadAnswers } from "@/lib/lead-questions";
 import { SERVICE_IDS, WAITLIST_SOURCE, isComingSoon, type ServiceId } from "@/lib/services";
 import { getService } from "@/lib/services-server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -21,15 +21,7 @@ const schema = z.object({
   service: z.enum(SERVICE_IDS),
   name: z.string().trim().min(2, "Escriba su nombre.").max(120),
   whatsapp: phone,
-  business: z.string().trim().min(2, "Escriba el nombre de su negocio.").max(160),
   businessType: z.string().trim().min(2, "Escriba qué tipo de negocio tiene.").max(120),
-  messagesPerDay: z.enum(MESSAGES_PER_DAY, { error: "Elija una opción." }),
-  startWhen: z.enum(START_WHEN).or(z.literal("")),
-  email: z
-    .string()
-    .trim()
-    .max(160)
-    .refine((v) => v === "" || z.email().safeParse(v).success, "Revise el correo o déjelo en blanco."),
   message: z.string().trim().max(1500),
   consent: z.string().refine((v) => v === "on", "Marque la casilla para que podamos escribirle."),
   utmSource: z.string().max(120),
@@ -39,9 +31,7 @@ const schema = z.object({
   referrer: z.string().max(300),
 });
 
-export type ServiceLeadFieldErrors = Partial<
-  Record<"name" | "whatsapp" | "business" | "businessType" | "messagesPerDay" | "startWhen" | "email" | "consent", string>
->;
+export type ServiceLeadFieldErrors = Partial<Record<"name" | "whatsapp" | "businessType" | "consent", string>>;
 
 export type ServiceLeadState =
   | { status: "idle" }
@@ -60,11 +50,7 @@ export async function submitServiceLead(_prev: ServiceLeadState, formData: FormD
     service: field("service"),
     name: field("name"),
     whatsapp: field("whatsapp"),
-    business: field("business"),
     businessType: field("businessType"),
-    messagesPerDay: field("messagesPerDay"),
-    startWhen: field("startWhen"),
-    email: field("email"),
     message: field("message"),
     consent: field("consent"),
     utmSource: field("utm_source"),
@@ -97,9 +83,6 @@ export async function submitServiceLead(_prev: ServiceLeadState, formData: FormD
     return { status: "error", message: "Este servicio no está disponible ahora. Escríbanos por WhatsApp." };
   }
   const earlyList = isComingSoon(service);
-  if (!earlyList && !lead.startWhen) {
-    return { status: "error", message: "Revise los campos marcados.", fieldErrors: { startWhen: "Elija una opción." } };
-  }
 
   if (!isSupabaseConfigured()) {
     console.error("[service-lead] Supabase is not configured; lead was not saved.");
@@ -108,8 +91,6 @@ export async function submitServiceLead(_prev: ServiceLeadState, formData: FormD
 
   const answers: LeadAnswers = {
     business_type: lead.businessType,
-    messages_per_day: lead.messagesPerDay,
-    start_when: earlyList ? undefined : lead.startWhen,
     utm_source: lead.utmSource || undefined,
     utm_medium: lead.utmMedium || undefined,
     utm_campaign: lead.utmCampaign || undefined,
@@ -122,8 +103,6 @@ export async function submitServiceLead(_prev: ServiceLeadState, formData: FormD
     .insert({
       market_id: "do",
       name: lead.name,
-      business_name: lead.business,
-      email: lead.email || null,
       phone: lead.whatsapp,
       channel: "form",
       service: lead.service,
@@ -146,12 +125,8 @@ export async function submitServiceLead(_prev: ServiceLeadState, formData: FormD
         earlyList ? `Nueva persona en la lista de espera: ${service.name}` : `Nueva solicitud de asesoría: ${service.name}`,
         "",
         `Nombre: ${lead.name}`,
-        `Negocio: ${lead.business}`,
         `Tipo de negocio: ${lead.businessType}`,
-        `Le escriben al día: ${lead.messagesPerDay}`,
-        earlyList ? null : `Quiere empezar: ${lead.startWhen}`,
         `WhatsApp: ${lead.whatsapp} (https://wa.me/${lead.whatsapp.replace("+", "")})`,
-        lead.email ? `Correo: ${lead.email}` : null,
         lead.message ? `Mensaje: ${lead.message.slice(0, 500)}` : null,
         `Origen: ${lead.utmSource || "directo"}${lead.landingPage ? `, entró por ${lead.landingPage}` : ""}`,
         "",

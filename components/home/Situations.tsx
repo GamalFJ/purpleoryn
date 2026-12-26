@@ -32,7 +32,7 @@ export function Situations({ services }: { services: readonly Service[] }) {
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-xl font-semibold leading-snug text-ink sm:text-3xl">&ldquo;{text}&rdquo;</span>
                   <span className="mt-1 block text-[15px] font-medium text-[var(--svc-ink)]">
-                    {service.name}
+                    {service.name}: {service.descriptor}
                     {service.availability === "coming_soon" ? " (próximamente)" : ""}
                   </span>
                 </span>

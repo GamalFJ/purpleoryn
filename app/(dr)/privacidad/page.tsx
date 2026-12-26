@@ -9,7 +9,7 @@ export const metadata = pageMetadata({
   path: "/privacidad",
 });
 
-const UPDATED = "16 de septiembre de 2026";
+const UPDATED = "25 de diciembre de 2026";
 
 export default function PrivacidadPage() {
   return (
@@ -38,7 +38,7 @@ export default function PrivacidadPage() {
               <li>Si usó la calculadora, el valor promedio de venta que escribió.</li>
               <li>De dónde llegaste al sitio (por ejemplo, un enlace de Google) y la página por la que entraste.</li>
               <li>Datos de uso anónimos del sitio, como páginas visitadas y clics en botones.</li>
-              <li>Si conversas con nuestro asistente de IA, el contenido de esa conversación.</li>
+              <li>Si conversó con el asistente de IA que tuvo este sitio, el contenido de esa conversación.</li>
             </ul>
           </section>
 

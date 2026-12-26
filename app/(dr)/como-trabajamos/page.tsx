@@ -1,3 +1,4 @@
+import { WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { DocumentCard } from "@/components/documents/DocumentCard";
 import { Footer } from "@/components/layout/Footer";
@@ -5,7 +6,7 @@ import { Header } from "@/components/layout/Header";
 import { RoadGrid } from "@/components/proceso/RoadGrid";
 import { buttonClass } from "@/components/ui/button";
 import { documentFor } from "@/lib/documents";
-import { calUrl } from "@/lib/links";
+import { WHATSAPP_GENERAL, calUrl, whatsappUrl } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
 import { getServices } from "@/lib/services-server";
 import { CTA } from "@/lib/site";
@@ -13,13 +14,32 @@ import { CTA } from "@/lib/site";
 export const metadata = pageMetadata({
   title: "Cómo trabajamos",
   description:
-    "El proceso de un proyecto en Purple Cove Labs, paso por paso: presentación, propuesta, aprobación escrita, inicio y configuración, construcción, revisión y entrega.",
+    "El proceso de un proyecto en Purple Cove Labs, paso por paso: presentación, propuesta, aprobación escrita, pago inicial y configuración, construcción, revisión y entrega.",
   path: "/como-trabajamos",
 });
 
-// Only two CTAs on this page by design: the free diagnosis at the start of the
-// road, and starting the project at the end. No closing block, so neither one
-// competes with a third.
+// The same two actions at the start and at the end of the road, WhatsApp first.
+// No closing block, so nothing competes with them.
+function Actions({ location }: { location: string }) {
+  return (
+    <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+      <TrackedLink
+        href={whatsappUrl(WHATSAPP_GENERAL)}
+        event="whatsapp_click"
+        market="do"
+        location={location}
+        className={buttonClass("primary", "lg", "w-full sm:w-auto")}
+      >
+        <WhatsappLogo size={22} weight="duotone" aria-hidden="true" />
+        {CTA.whatsapp}
+      </TrackedLink>
+      <TrackedLink href={calUrl()} event="cal_click" location={location} className={buttonClass("secondary", "lg", "w-full sm:w-auto")}>
+        {CTA.call}
+      </TrackedLink>
+    </div>
+  );
+}
+
 export default async function ComoTrabajamosPage() {
   const services = await getServices();
   return (
@@ -34,23 +54,10 @@ export default async function ComoTrabajamosPage() {
             Todo inicia con una asesoría de diagnóstico, sin costo y sin compromiso. Desde la presentación del
             sistema en adelante, este es el camino que recorremos juntos. Siete pasos, sin sorpresas.
           </p>
-          <div className="mt-8">
-            <TrackedLink
-              href={calUrl()}
-              event="cal_click"
-              location="como_trabajamos_inicio"
-              className={buttonClass("primary", "lg")}
-            >
-              {CTA.call}
-            </TrackedLink>
-          </div>
-          <p className="mt-10 text-sm text-muted">
-            <span className="pointer-coarse:hidden">Pase el cursor sobre cada punto del camino para ver el detalle.</span>
-            <span className="hidden pointer-coarse:inline">Toque cada punto del camino para ver el detalle.</span>
-          </p>
+          <Actions location="como_trabajamos_inicio" />
         </section>
 
-        <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
           <RoadGrid />
         </div>
 
@@ -73,11 +80,9 @@ export default async function ComoTrabajamosPage() {
             Ya conoce el camino
           </h2>
           <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-body">
-            Agende su asesoría de 20 minutos, sin costo ni compromiso, y vemos qué le conviene.
+            Escríbanos o agende su asesoría de 20 minutos, sin costo ni compromiso, y vemos qué le conviene.
           </p>
-          <TrackedLink href={calUrl()} event="cal_click" location="como_trabajamos_final" className={buttonClass("primary", "lg", "mt-8")}>
-            {CTA.call}
-          </TrackedLink>
+          <Actions location="como_trabajamos_final" />
         </section>
       </main>
       <Footer />

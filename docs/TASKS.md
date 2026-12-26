@@ -3,6 +3,12 @@
 Immediate development sequence. Keep this list short and current; move finished items to
 [ROADMAP.md](ROADMAP.md) "Completed" and update [CURRENT-STATE.md](CURRENT-STATE.md).
 
+## D33 conversion pass, phase 1 (2026-12-25)
+
+- [ ] Owner checks the pages by hand, then approves the commit and deploy.
+- [ ] Phase 2, not started: client quotes and reviews, a real case, the cost block, speed work, booking tracking.
+- The chat tasks below (T9 to T15) are paused while `SHOW_CHAT` is false.
+
 ## Owner reminder
 
 - [ ] **Rewrite "Cómo Trabajamos" with Claude** (removed 2026-12-23). The old text is in `brand/docs/como-trabajamos/build_doc.py`, already

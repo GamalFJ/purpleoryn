@@ -3,26 +3,24 @@
 import Image from "next/image";
 import { MotionConfig, motion } from "framer-motion";
 import { ArrowsClockwise, type Icon } from "@phosphor-icons/react";
-import { ComingSoonBadge } from "@/components/services/ComingSoonBadge";
 import { cn } from "@/lib/cn";
 import type { Service, ServiceId } from "@/lib/services";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-// One card per sentence of the headline, in the same order and color.
-const CARDS: { id: ServiceId; logo?: string; icon?: Icon; title: string; text: string; place: string }[] = [
-  { id: "presence", logo: "/media/logos/google-maps.svg", title: "Lo encuentran", text: "Su negocio aparece en el mapa", place: "self-start" },
-  { id: "operations", logo: "/media/logos/whatsapp.svg", title: "Le responden", text: "Mensaje contestado al momento", place: "self-end" },
-  { id: "frecuente", icon: ArrowsClockwise, title: "Vuelve", text: "Su cliente regresa por más", place: "self-start lg:ml-6" },
+// One card per sentence of the headline, in the same order and color. A card
+// shows while any service that delivers it can be bought: Oryn Operations also
+// follows up with past clients, so "Vuelve" does not depend on Oryn Frecuente.
+const CARDS: { from: readonly ServiceId[]; scope: Service["scope"]; logo?: string; icon?: Icon; title: string; text: string; place: string }[] = [
+  { from: ["presence"], scope: "svc-presence", logo: "/media/logos/google-maps.svg", title: "Lo encuentran", text: "Su negocio aparece en el mapa", place: "self-start" },
+  { from: ["operations"], scope: "svc-operations", logo: "/media/logos/whatsapp.svg", title: "Le responden", text: "Mensaje contestado al momento", place: "self-end" },
+  { from: ["frecuente", "operations"], scope: "svc-frecuente", icon: ArrowsClockwise, title: "Vuelve", text: "Su cliente regresa por más", place: "self-start lg:ml-6" },
 ];
 
 // The illustration beside the home headline: Oryn at work, and the three things
 // the headline promises arriving one after another.
 export function HeroScene({ services }: { services: readonly Service[] }) {
-  const cards = CARDS.flatMap((card) => {
-    const service = services.find((s) => s.id === card.id);
-    return service ? [{ ...card, service }] : [];
-  });
+  const cards = CARDS.filter((card) => services.some((s) => card.from.includes(s.id)));
 
   return (
     // The owner wants the motion shown even with reduced motion on in the OS.
@@ -42,11 +40,11 @@ export function HeroScene({ services }: { services: readonly Service[] }) {
           const CardIcon = card.icon;
           return (
             <motion.div
-              key={card.id}
+              key={card.title}
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.35 + i * 0.3, ease: EASE }}
-              className={cn(card.service.scope, card.place)}
+              className={cn(card.scope, card.place)}
             >
               <motion.div
                 animate={{ y: [0, -5, 0] }}
@@ -58,10 +56,7 @@ export function HeroScene({ services }: { services: readonly Service[] }) {
                   {CardIcon ? <CardIcon size={24} weight="bold" /> : null}
                 </span>
                 <span>
-                  <span className="flex flex-wrap items-center gap-2 font-display text-base font-semibold text-[var(--svc-ink)]">
-                    {card.title}
-                    {card.service.availability === "coming_soon" && <ComingSoonBadge />}
-                  </span>
+                  <span className="block font-display text-base font-semibold text-[var(--svc-ink)]">{card.title}</span>
                   <span className="block text-sm leading-snug text-muted">{card.text}</span>
                 </span>
               </motion.div>

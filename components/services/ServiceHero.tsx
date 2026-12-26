@@ -88,12 +88,14 @@ export function ServiceHero({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: EASE }}
-            className="inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 py-1.5 pl-1.5 pr-4 text-sm font-semibold backdrop-blur"
+            className="inline-flex items-center gap-2.5 rounded-3xl border border-white/20 bg-white/10 py-1.5 pl-1.5 pr-4 text-sm font-semibold backdrop-blur"
           >
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-linear-to-br from-[var(--svc)] to-[var(--svc-2)] text-white">
+            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-[var(--svc)] to-[var(--svc-2)] text-white">
               <ServiceIcon size={16} weight="fill" aria-hidden="true" />
             </span>
-            {service.name}
+            <span>
+              {service.name}: <span className="font-medium text-plum-muted">{service.descriptor}</span>
+            </span>
             {service.availability === "coming_soon" && (
               <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold ring-1 ring-white/25">Próximamente</span>
             )}

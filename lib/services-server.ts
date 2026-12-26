@@ -8,6 +8,7 @@ import {
   DEFAULT_SERVICES,
   SERVICE_IDS,
   buildService,
+  isComingSoon,
   type Availability,
   type QuantityItem,
   type ReceiveItem,
@@ -67,9 +68,10 @@ async function load(): Promise<readonly Service[]> {
 /** All three, including hidden ones. One read per request. */
 export const getAllServices = cache(load);
 
-/** What visitors may see: available and coming soon. */
+/** What visitors may see, the ones they can buy today first. */
 export async function getServices(): Promise<Service[]> {
-  return (await getAllServices()).filter((s) => s.availability !== "hidden");
+  const visible = (await getAllServices()).filter((s) => s.availability !== "hidden");
+  return [...visible.filter((s) => !isComingSoon(s)), ...visible.filter(isComingSoon)];
 }
 
 export async function getService(id: ServiceId): Promise<Service> {

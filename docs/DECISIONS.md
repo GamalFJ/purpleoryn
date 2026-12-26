@@ -291,3 +291,15 @@ a page per property, service or product. It does not depend on Oryn Presence.
 every 5 minutes. Unknown addresses use `app/global-not-found.tsx` (`experimental.globalNotFound`). **Consequences:** reading `headers()` or `cookies()` in a
 Dominican layout or shared component would silently undo this; check the build output (`○`, not `ƒ`). Shared pages such as `/privacidad` now render the
 Dominican shell on every host. `/ca`, `/ht`, `/gracias` and admin stay per-visit. Dark mode also moved to `#150629`, and interactive elements use `.press`.
+
+## D33 — Conversion pass, phase 1: chat off, WhatsApp first (2026-12-25, owner approved)
+
+**Decision:** (1) The Oryn website chat is off "for now": `SHOW_CHAT = false` in `lib/site.ts` hides the button and `/api/chat` answers 404. The code, tables and admin
+history stay, and the assistants sold inside the services are not affected. (2) WhatsApp is the main action everywhere and the call is second, always with the labels in
+`CTA`; the PDF is no longer a hero button. (3) Every service name carries a fixed `descriptor` (in code, not in the admin). (4) The home page shows only services that are
+available; a coming-soon one gets a single link, and returns by itself when the admin marks it Available. Lists put available services first. (5) The consultation form
+asks for name, WhatsApp and type of business, plus an optional message. (6) "Cómo trabajamos" shows every step in full, with no hover; steps 4 and 5 are "Pago inicial y
+configuración" and "Construcción".
+
+**Consequences:** leads arrive without business name, email, message volume or start date, so those are asked on WhatsApp. Every WhatsApp click is a `market_leads` row, so expect
+more leads without a name. To bring the chat back: set `SHOW_CHAT` to true, check the OpenRouter credits (T15), and move the phone bar (`StickyCta`) clear of the chat button.

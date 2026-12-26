@@ -68,7 +68,7 @@ export function MobileMenu({ links, services }: { links: readonly { href: string
                             {s.name}
                             {s.availability === "coming_soon" && <ComingSoonBadge />}
                           </span>
-                          <span className="block text-sm leading-snug text-muted">{s.tagline}</span>
+                          <span className="block text-sm leading-snug text-muted">{s.descriptor}</span>
                         </span>
                       </Link>
                     </li>

@@ -1,8 +1,6 @@
-// The two quick choices on the consultation form. Stored in market_leads.answers
-// and shown in the admin. Neither one turns anyone away.
-export const MESSAGES_PER_DAY = ["Menos de 10", "De 10 a 30", "Más de 30", "No estoy seguro"] as const;
-export const START_WHEN = ["Lo antes posible", "En uno o dos meses", "Solo estoy mirando"] as const;
-
+// What the consultation form stores in market_leads.answers, shown in the admin.
+// The form asks for the type of business only (D33); messages_per_day and
+// start_when are kept because older leads have them.
 export interface LeadAnswers {
   business_type?: string;
   messages_per_day?: string;

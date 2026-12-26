@@ -1,206 +1,124 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import { IconTile } from "@/components/ui/IconTile";
-import { cn } from "@/lib/cn";
 import { STEPS, type Road } from "@/lib/proceso";
-import { TONE } from "@/lib/tone";
 import { RoadCanvas } from "./RoadCanvas";
 import { useStill } from "./useStill";
 import { useUnfoldProgress } from "./useUnfoldProgress";
 
+type Point = { x: number; y: number };
+
+// Distance from a row's icon centers up to the empty lane above it, and from
+// the container's edge to the side lanes. They match gap-y-16 and px-12 below.
+const LANE_ABOVE = 64;
+const LANE_SIDE = 16;
+const BEND = 20;
+
 /**
- * The seven steps as a wrapped grid instead of a tall vertical scroll: the
- * whole road is visible at once, at any screen size, with nothing to scroll
- * past. The connecting line isn't hand-authored geometry like the homepage
- * sketch; the grid reflows per breakpoint, so the line is measured from
- * the cards' actual rendered positions and rebuilt on resize.
- *
- * Each card's detail never changes the card's own size (it opens as an
- * overlay, not an inline expansion), so the grid's height never shifts while
- * a visitor is hovering or tapping, which is what keeps "no scrolling to see
- * the whole thing" true even mid-interaction, not just on first paint.
+ * The road only ever runs through the icons and the empty lanes, never through
+ * the text. One column (phones and tablets): straight down the icons. Four
+ * columns: along the icons, then out to the right edge, back through the gap
+ * between the rows, and in from the left.
  */
-function buildConnectorPath(points: { x: number; y: number }[]): string {
+function buildConnectorPath(points: Point[], width: number): string {
   if (points.length < 2) return "";
+  const left = LANE_SIDE;
+  const right = width - LANE_SIDE;
   const segments = [`M ${points[0].x} ${points[0].y}`];
   for (let i = 1; i < points.length; i++) {
     const prev = points[i - 1];
     const cur = points[i];
-    if (Math.abs(prev.y - cur.y) < 4) {
-      // Same row: a straight run to the next card.
+    if (Math.abs(prev.y - cur.y) < 4 || Math.abs(prev.x - cur.x) < 4) {
       segments.push(`L ${cur.x} ${cur.y}`);
-    } else {
-      // Row wrap: ease from one row to the next as a diagonal S-curve. The
-      // control points are offset mostly VERTICALLY from their own anchor
-      // (not horizontally toward the far end), so the curve eases smoothly
-      // without ballooning across the cards in between rows.
-      const bend = (cur.y - prev.y) * 0.6;
-      segments.push(`C ${prev.x} ${prev.y + bend}, ${cur.x} ${cur.y - bend}, ${cur.x} ${cur.y}`);
+      continue;
     }
+    const lane = cur.y - LANE_ABOVE;
+    segments.push(
+      `L ${right - BEND} ${prev.y} Q ${right} ${prev.y} ${right} ${prev.y + BEND}`,
+      `L ${right} ${lane - BEND} Q ${right} ${lane} ${right - BEND} ${lane}`,
+      `L ${left + BEND} ${lane} Q ${left} ${lane} ${left} ${lane + BEND}`,
+      `L ${left} ${cur.y - BEND} Q ${left} ${cur.y} ${left + BEND} ${cur.y}`,
+      `L ${cur.x} ${cur.y}`,
+    );
   }
   return segments.join(" ");
 }
 
-export function RoadGrid() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const nodeRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const [road, setRoad] = useState<Road | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
-  const still = useStill();
-  // Reuses the container ref for the "has this entered the viewport yet"
-  // trigger, since it's already the real, normally-rendered element.
-  const { ref: inViewRef, progress } = useUnfoldProgress(still);
+/** Center of an element relative to `container`, from layout and not transforms. */
+function centerWithin(el: HTMLElement, container: HTMLElement): Point {
+  let x = el.offsetWidth / 2;
+  let y = el.offsetHeight / 2;
+  let node: HTMLElement | null = el;
+  while (node && node !== container) {
+    x += node.offsetLeft;
+    y += node.offsetTop;
+    node = node.offsetParent as HTMLElement | null;
+  }
+  return { x, y };
+}
 
-  // Guards setRoad so a ResizeObserver firing on an unrelated reflow (a peek
-  // panel opening, focus scrolling, anything that nudges the container's box
-  // without truly changing the grid's shape) never triggers a state update.
-  // Without this, that state update re-renders every card mid-click and cuts
-  // off the panel's own opacity transition before the browser paints it.
-  const lastPathRef = useRef<string>("");
+/**
+ * The seven steps with everything written out: nothing waits for a hover or a
+ * tap. The road that joins them is measured from the icons' real positions and
+ * rebuilt when the layout changes; drawing itself once is the page's one motion.
+ */
+export function RoadGrid() {
+  const containerRef = useRef<HTMLOListElement>(null);
+  const iconRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const [road, setRoad] = useState<Road | null>(null);
+  const still = useStill();
+  const { ref: inViewRef, progress } = useUnfoldProgress(still);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
     const measure = () => {
-      const containerRect = container.getBoundingClientRect();
-      const points = nodeRefs.current.map((el) => {
-        if (!el) return { x: 0, y: 0 };
-        const r = el.getBoundingClientRect();
-        return { x: r.left - containerRect.left + r.width / 2, y: r.top - containerRect.top + r.height / 2 };
-      });
-      const path = buildConnectorPath(points);
-      const signature = `${Math.round(containerRect.width)}x${Math.round(containerRect.height)}:${path}`;
-      if (signature === lastPathRef.current) return;
-      lastPathRef.current = signature;
-      setRoad({
-        width: containerRect.width,
-        height: containerRect.height,
-        path,
-        branch: "",
-        nodes: points.map((p) => ({ ...p, side: "right" as const })),
-      });
+      const width = container.offsetWidth;
+      const height = container.offsetHeight;
+      const points = iconRefs.current.flatMap((el) => (el ? [centerWithin(el, container)] : []));
+      const path = buildConnectorPath(points, width);
+      setRoad((r) => (r && r.path === path && r.width === width && r.height === height ? r : { width, height, path, branch: "" }));
     };
 
     measure();
-    // Cards never resize on hover/tap (the detail is an overlay, not an
-    // inline expansion), so this only ever needs to fire on real reflow:
-    // a breakpoint change, font load, or window resize.
     const observer = new ResizeObserver(measure);
     observer.observe(container);
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
-
   return (
-    <div>
-      <div
-        ref={(el) => {
-          containerRef.current = el;
-          inViewRef.current = el;
-        }}
-        className="relative grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-8"
-        onPointerDown={(e) => {
-          if (e.target === e.currentTarget) setOpen(null);
-        }}
-      >
-        {road && <RoadCanvas road={road} progress={progress} branchProgress={progress} still={still} />}
-        {STEPS.map((step, i) => (
-          <StepCard
-            key={step.id}
-            step={step}
-            index={i}
-            open={open === step.id}
-            onOpen={setOpen}
-            bindRef={(el) => {
-              nodeRefs.current[i] = el;
-            }}
-          />
-        ))}
-      </div>
-
-    </div>
-  );
-}
-
-function StepCard({
-  step,
-  index,
-  open,
-  onOpen,
-  bindRef,
-}: {
-  step: (typeof STEPS)[number];
-  index: number;
-  open: boolean;
-  onOpen: (id: string | null) => void;
-  bindRef: (el: HTMLDivElement | null) => void;
-}) {
-  return (
-    <motion.div
-      ref={bindRef}
-      data-reveal
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.4 }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: index * 0.06 }}
-      className={cn("group relative flex flex-col items-center text-center", open ? "z-30" : "z-10")}
-    >
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={`paso-${step.id}`}
-        onClick={() => onOpen(open ? null : step.id)}
-        onPointerEnter={(e) => e.pointerType === "mouse" && onOpen(step.id)}
-        onPointerLeave={(e) => e.pointerType === "mouse" && onOpen(null)}
-        onFocus={() => onOpen(step.id)}
-        onBlur={() => onOpen(null)}
-        className="relative flex cursor-pointer flex-col items-center rounded-[1.15rem] bg-paper p-1 focus-visible:outline-offset-4"
-      >
-        <span className="relative block">
-          <IconTile icon={step.icon} tone={step.tone} size="lg" />
-          <span
-            aria-hidden="true"
-            className="tabular absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-linear-to-br from-accent to-fuchsia text-[11px] font-semibold text-accent-ink ring-2 ring-paper"
-          >
-            {step.number}
-          </span>
-        </span>
-        <span className="sr-only">
-          Paso {step.number}: {step.title}
-        </span>
-        <span aria-hidden="true" className="mt-2.5 block max-w-[9rem] text-[13px] font-semibold leading-tight text-ink">
-          {step.short}
-        </span>
-      </button>
-
-      <div
-        id={`paso-${step.id}`}
-        role="group"
-        aria-label={step.title}
-        aria-hidden={!open}
-        className={cn(
-          "pointer-events-none absolute top-full z-20 mt-2 rounded-[var(--radius-panel)] border border-accent/25 bg-surface p-4 text-left shadow-[0_28px_60px_-32px_rgb(28_16_48/0.6)]",
-          "transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
-          index % 2 === 0
-            ? "left-0 w-[min(260px,calc(100vw-2.5rem))] sm:w-auto sm:inset-x-0"
-            : "right-0 w-[min(260px,calc(100vw-2.5rem))] sm:w-auto sm:inset-x-0",
-          open ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0",
+    <div ref={inViewRef}>
+      <ol ref={containerRef} className="relative grid max-w-2xl gap-y-10 lg:max-w-none lg:grid-cols-4 lg:gap-x-8 lg:gap-y-16 lg:px-12">
+        {road && (
+          <li aria-hidden="true" role="presentation" className="pointer-events-none absolute inset-0">
+            <RoadCanvas road={road} progress={progress} branchProgress={progress} still={still} />
+          </li>
         )}
-      >
-        <p className={cn("text-[15px] font-semibold leading-snug", TONE[step.tone].text)}>
-          {step.number}. {step.title}
-        </p>
-        <p className="mt-2 text-sm leading-relaxed text-body">{step.detail}</p>
-      </div>
-    </motion.div>
+        {STEPS.map((step, i) => (
+          <li key={step.id} className="relative flex items-start gap-5 lg:flex-col lg:gap-4">
+            <span
+              ref={(el) => {
+                iconRefs.current[i] = el;
+              }}
+              className="relative block shrink-0 rounded-[1.15rem] bg-paper p-1"
+            >
+              <IconTile icon={step.icon} tone={step.tone} size="lg" />
+              <span
+                aria-hidden="true"
+                className="tabular absolute right-0 top-0 flex h-6 w-6 items-center justify-center rounded-full bg-linear-to-br from-accent to-fuchsia text-xs font-semibold text-accent-ink ring-2 ring-paper"
+              >
+                {i + 1}
+              </span>
+            </span>
+            <div className="pt-1 lg:pt-0">
+              <h2 className="text-xl font-semibold leading-snug text-ink">{step.title}</h2>
+              <p className="mt-1.5 max-w-[46ch] text-base leading-relaxed text-body">{step.detail}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }

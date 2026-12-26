@@ -65,6 +65,7 @@ export function SeeItWorking({ services }: { services: readonly Service[] }) {
         <Phone scene={scene.withUs} />
         <div>
           <p className="text-sm font-medium text-muted">Conversación de ejemplo</p>
+          <p className="mt-3 text-base font-semibold text-[var(--svc-ink)]">{service.descriptor}</p>
           <p className="mt-3 max-w-[22ch] font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">{scene.summary}</p>
           <Link href={service.href} className="mt-6 inline-flex items-center gap-2 text-base font-semibold text-[var(--svc-ink)] underline-offset-4 hover:underline">
             Conocer {service.name}

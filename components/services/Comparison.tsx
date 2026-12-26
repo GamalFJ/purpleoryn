@@ -31,10 +31,13 @@ function Pdf({ service }: { service: Service }) {
 }
 
 const Name = ({ service }: { service: Service }) => (
-  <Link href={service.href} className="font-display text-xl font-semibold text-[var(--svc-ink)] hover:underline">
-    {service.name}
-    {service.availability === "coming_soon" && <span className="ml-2 text-sm font-medium text-muted">(próximamente)</span>}
-  </Link>
+  <>
+    <Link href={service.href} className="font-display text-xl font-semibold text-[var(--svc-ink)] hover:underline">
+      {service.name}
+      {service.availability === "coming_soon" && <span className="ml-2 text-sm font-medium text-muted">(próximamente)</span>}
+    </Link>
+    <span className="mt-1 block text-[15px] font-normal text-body">{service.descriptor}</span>
+  </>
 );
 
 // No prices and no "recommended" column: three independent services.
@@ -54,7 +57,7 @@ export function Comparison({ services }: { services: readonly Service[] }) {
             <tr className="border-b border-line">
               <td className="w-[19%]" />
               {services.map((s) => (
-                <th key={s.id} scope="col" className={`${s.scope} p-5 align-bottom`}>
+                <th key={s.id} scope="col" className={`${s.scope} p-5 align-top`}>
                   <Name service={s} />
                 </th>
               ))}

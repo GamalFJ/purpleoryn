@@ -91,7 +91,7 @@ export function ServicesMenu({ services }: { services: readonly Service[] }) {
                             {s.name}
                             {s.availability === "coming_soon" && <ComingSoonBadge />}
                           </span>
-                          <span className="block text-sm leading-snug text-muted">{s.tagline}</span>
+                          <span className="block text-sm leading-snug text-muted">{s.descriptor}</span>
                         </span>
                         <ArrowRight size={18} className="shrink-0 text-[var(--svc-ink)] opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-1 group-hover:opacity-100" aria-hidden="true" />
                       </Link>

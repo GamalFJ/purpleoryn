@@ -11,7 +11,6 @@ import { buttonClass } from "@/components/ui/button";
 import { LEAD_FLAG, track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { PRICE_TEXT } from "@/lib/faq";
-import { MESSAGES_PER_DAY, START_WHEN } from "@/lib/lead-questions";
 import { BUSINESS_NICHE_SUGGESTIONS } from "@/lib/leads";
 import { calUrl, whatsappUrl } from "@/lib/links";
 import { whatsappMessage, type ServiceId } from "@/lib/services";
@@ -49,26 +48,6 @@ function Field({
   );
 }
 
-function Choices({ name, legend, options, error }: { name: string; legend: string; options: readonly string[]; error?: string }) {
-  return (
-    <fieldset className="sm:col-span-2" aria-invalid={Boolean(error)}>
-      <legend className="text-[15px] font-semibold text-ink">{legend}</legend>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {options.map((o) => (
-          <label
-            key={o}
-            className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line px-4 text-[15px] text-ink transition-colors hover:border-[var(--svc)]/60 has-[:checked]:border-[var(--svc)] has-[:checked]:bg-[var(--svc-soft)] has-[:checked]:font-semibold has-[:checked]:text-[var(--svc-ink)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--svc)]"
-          >
-            <input type="radio" name={name} value={o} className="sr-only" />
-            {o}
-          </label>
-        ))}
-      </div>
-      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
-    </fieldset>
-  );
-}
-
 /** One form for the three services. `earlyList` is the "Próximamente" state. */
 export function ServiceLeadForm({
   service,
@@ -82,7 +61,7 @@ export function ServiceLeadForm({
   marketId: string;
 }) {
   const router = useRouter();
-  const [consent, setConsent] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const [state, formAction, pending] = useActionState<ServiceLeadState, FormData>(submitServiceLead, { status: "idle" });
   const [attribution, setAttribution] = useState<Attribution | null>(null);
   const startedAt = useRef<number>(0);
@@ -103,6 +82,11 @@ export function ServiceLeadForm({
     // Only the service travels in the URL, never personal details.
     router.push(`/gracias?servicio=${state.service}${state.earlyList ? "&origen=lista" : ""}`);
   }, [state, router]);
+
+  // Take the visitor to the first thing that needs fixing.
+  useEffect(() => {
+    if (state.status === "error" && state.fieldErrors) formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [state]);
 
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
   const submit = earlyList ? "Quiero ser de los primeros" : "Quiero mi asesoría";
@@ -155,6 +139,7 @@ export function ServiceLeadForm({
           </div>
 
           <form
+            ref={formRef}
             // Submitted manually so React doesn't reset the fields when the
             // server returns validation errors.
             onSubmit={(e) => {
@@ -174,26 +159,18 @@ export function ServiceLeadForm({
               <Field label="WhatsApp" error={errors.whatsapp}>
                 {(p) => <input {...p} name="whatsapp" type="tel" inputMode="tel" autoComplete="tel" placeholder="809-555-1234" required className={fieldClass} />}
               </Field>
-              <Field label="Nombre del negocio" error={errors.business}>
-                {(p) => <input {...p} name="business" autoComplete="organization" required className={fieldClass} />}
-              </Field>
-              <Field label="Tipo de negocio" error={errors.businessType}>
-                {(p) => (
-                  <>
-                    <input {...p} name="businessType" list={`${service}-rubros`} autoComplete="off" required className={fieldClass} />
-                    <datalist id={`${service}-rubros`}>
-                      {BUSINESS_NICHE_SUGGESTIONS.map((n) => (
-                        <option key={n} value={n} />
-                      ))}
-                    </datalist>
-                  </>
-                )}
-              </Field>
-              <Choices name="messagesPerDay" legend="¿Cuántas personas le escriben en un día normal?" options={MESSAGES_PER_DAY} error={errors.messagesPerDay} />
-              {!earlyList && <Choices name="startWhen" legend="¿Cuándo le gustaría empezar?" options={START_WHEN} error={errors.startWhen} />}
               <div className="sm:col-span-2">
-                <Field label="Correo" optional error={errors.email}>
-                  {(p) => <input {...p} name="email" type="email" autoComplete="email" className={fieldClass} />}
+                <Field label="Tipo de negocio" error={errors.businessType}>
+                  {(p) => (
+                    <>
+                      <input {...p} name="businessType" list={`${service}-rubros`} autoComplete="off" required className={fieldClass} />
+                      <datalist id={`${service}-rubros`}>
+                        {BUSINESS_NICHE_SUGGESTIONS.map((n) => (
+                          <option key={n} value={n} />
+                        ))}
+                      </datalist>
+                    </>
+                  )}
                 </Field>
               </div>
               <div className="sm:col-span-2">
@@ -220,14 +197,14 @@ export function ServiceLeadForm({
               <input
                 type="checkbox"
                 name="consent"
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
+                required
                 aria-invalid={Boolean(errors.consent)}
+                aria-describedby={errors.consent ? "consentimiento-error" : undefined}
                 className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[var(--svc)]"
               />
               <span className="text-[15px] leading-relaxed text-ink">Acepto que me escriban por WhatsApp sobre este servicio.</span>
             </label>
-            {errors.consent && <p className="mt-2 text-sm text-danger">{errors.consent}</p>}
+            {errors.consent && <p id="consentimiento-error" className="mt-2 text-sm text-danger">{errors.consent}</p>}
 
             {state.status === "error" && (
               <p role="alert" className="mt-5 rounded-[var(--radius-field)] bg-danger/10 px-4 py-3 text-[15px] text-danger">
@@ -243,7 +220,7 @@ export function ServiceLeadForm({
                 </Link>
                 .
               </p>
-              <button type="submit" disabled={pending || !consent || state.status === "success"} className={buttonClass("svc", "lg", "shrink-0")}>
+              <button type="submit" disabled={pending || state.status === "success"} className={buttonClass("svc", "lg", "shrink-0")}>
                 {pending ? "Enviando..." : submit}
               </button>
             </div>
